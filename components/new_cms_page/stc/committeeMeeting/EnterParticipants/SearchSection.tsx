@@ -3,38 +3,10 @@ import { SearchContainer, SearchInnerContainer, SearchBar } from '@/components/n
 import { SearchType } from '.';
 import Button from '@/components/ui/new-cms/Button';
 import Label from '@/components/new_cms/common/form/Label';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import { findClosestNumber } from '@mantine/core';
 
-const ORG_DROPDOWN_ITEMS = [
-    '표준총회(TA)',
-    '운영위원회(CC)',
-    '프로젝트조정위원회(PCG)',
-    '전략계획위원회(SPC.)',
-    'IPR 전문위원회(WGSPC3)',
-    '작업방법 전문위원회(WGSPC5)',
-    `정보통신용어표준화위원회\n(WORDSTD)`,
-    '통신망 기술위원회(TC2)',
-    '광전송 프로젝트그룹(PG201)',
-    '전달망 트래픽 볼륨 예측(WG2017)',
-    `스마트홈 프로젝트그룹(PG214)`,
-    `통신설비 프로젝트그룹(PG216)`,
-    `이더넷 프로젝트 그룹(PG218)`,
-    `네트워크/서비스품질\n프로젝트그룹(PG221)`,
-    `통신망응용 프로젝트그룹(PG224)`,
-    `양자통신 프로젝트그룹(PG225)`,
-    `ICT 융합 기술위원회(TC4)`,
-    `공간정보 프로젝트 그룹(PG409)`,
-    `지능형 로봇 프로젝트그룹(PG413)`,
-    `지능형 디바이스\n프로젝트그룹(PG415)`,
-    `지능형 반도체 프로젝트 그룹(PG417)`,
-    `스마트헬스 프로젝트 그룹(PG419)`,
-    `공공정보서비스 프로젝트그룹\n(PG423)`,
-    `스마트 에너지/환경 프로젝트그룹\n(PG424)`,
-    `가시광 융합통신 프로젝트그룹\n(PG425)`,
-    `스마트 농축수산 프로젝트그룹\n(PG426)`,
-    `스마트 수산양식 프레임워크\n(WG4261)`,
-    `지능형 CCTV 프로젝트그룹(PG427)`,
-    `드론시스템 프로젝트그룹(PG428)`,
-];
 
 function handleMakeYeardDropDownItems() {
     let arr: number[] = [];
@@ -55,19 +27,43 @@ interface Props {
 }
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const onChangeDropdownLabel = (label: string, currentValue: string) => {
-        return `${currentValue !== label ? currentValue : label}`;
+
+    const {
+        data: commitCodeList,
+    } = useQuery({
+        queryKey: ['meeting', 'participant-registration', 'committee', 'list'],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/meeting/participant-registration/committee/list`;
+            const response = await axios.post(apiUrl);
+
+            return response.data;
+        },
+        select: (data) => data.body
+    })
+
+    const onChangeDropdownLabel = () => {
+        const findCodeLabel = (commitCodeList ?? [])?.find((item) => item.commitCode === searchState.org);
+        console.log(findCodeLabel)
+        return findCodeLabel?.korName ?? '위원회선택'
     };
+
+
+    const commiteCodeChange = (label: string) => {
+        const code = commitCodeList?.find((item) => item.korName === label)
+        if (code) {
+            onSearchChange('org', code.commitCode)
+        }
+    }
 
     return (
         <SearchContainer>
             <SearchInnerContainer>
                 <Label text="담당위원회" width="w-[65px]" className="whitespace-nowrap font-bold" />
                 <Dropdown
-                    label={onChangeDropdownLabel('위원회선택', searchState.org)}
-                    items={ORG_DROPDOWN_ITEMS}
+                    label={onChangeDropdownLabel()}
+                    items={(commitCodeList?.map((item) => item.korName) ?? [])}
                     currentValue={searchState.org}
-                    onChangeValue={(value) => onSearchChange('org', value)}
+                    onChangeValue={(value) => commiteCodeChange(value)}
                     className="h-[44px] min-w-[250px] max-w-[250px]"
                 />
             </SearchInnerContainer>
@@ -77,10 +73,10 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 <Label text="해당년도" width="w-[60px]" className="whitespace-nowrap font-bold" />
 
                 <Dropdown
-                    label={onChangeDropdownLabel('선택', searchState.year)}
+                    label={searchState.year ? searchState.year + '년도 회의' : '선택택'}
                     items={YEAR_DROPDOWN_ITEMS}
                     currentValue={searchState.year}
-                    onChangeValue={(value) => onSearchChange('year', value)}
+                    onChangeValue={(value) => onSearchChange('year', value.split('년도 회의')?.[0])}
                     className="h-[44px] min-w-[250px] max-w-[250px]"
                 />
             </SearchInnerContainer>

@@ -6,18 +6,41 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
     org: string;
     year: string;
 }
 
+
+interface SearchParamsStateType {
+    year?: string
+    commitCode?: string
+}
+
+interface TableDataType {
+    totalCount: number
+}
+
 const TITLE = `참가자입력`;
 
 const EnterParticipants = () => {
+    let pageSize = 10;
     const [searchState, setSearchState] = useState<SearchType>({
         org: `위원회선택`,
         year: `YYYY년도 회의`,
+    });
+
+
+    const [searchParamsState, setSearchParamsState] = useState<SearchParamsStateType>({
+        year: '2025'
+    })
+
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
     });
 
     const onSearchChange = (key: keyof SearchType, value: string) => {
@@ -32,119 +55,65 @@ const EnterParticipants = () => {
 
     const onSubmit = () => {
         // TODO: 추후 검색 기능 추가 시 사용
+        setSearchParamsState({
+            year: searchState.year,
+            commitCode: searchState.org
+        })
+
+        refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
         router.push(`/stc/committeeMeeting/enterParticipants?page=${pageNumber}`);
     };
+
     function onMoveDetail() {
         router.push('/stc/committeeMeeting/enterParticipants/detail');
     }
 
-    const mockData = [
-        {
-            회의번호: '0000-0000',
-            차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의종류: `정기회의`,
-            '참석자수 (참석/총원)': `00명/00명`,
-            회의장소: `온라인(예정)`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의종류: `정기회의`,
-            '참석자수 (참석/총원)': `00명/00명`,
-            회의장소: `TTA 9-A 회의실 또는 ETRI 서울사무소`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의종류: `정기회의`,
-            '참석자수 (참석/총원)': `00명/00명`,
-            회의장소: `TTA`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의종류: `정기회의`,
-            '참석자수 (참석/총원)': `00명/00명`,
-            회의장소: `한국통산학회`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의종류: `정기회의`,
-            '참석자수 (참석/총원)': `00명/00명`,
-            회의장소: `TTA, 지하1층 스튜디오 회의장`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의종류: `정기회의`,
-            '참석자수 (참석/총원)': `00명/00명`,
-            회의장소: `스페이스쉐어 서울역센터`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의종류: `정기회의`,
-            '참석자수 (참석/총원)': `00명/00명`,
-            회의장소: `ETRI 서울사무소`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의종류: `정기회의`,
-            '참석자수 (참석/총원)': `00명/00명`,
-            회의장소: `온라인 전자회의`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의종류: `정기회의`,
-            '참석자수 (참석/총원)': `00명/00명`,
-            회의장소: `TTA 9-A 회의실`,
-            onClick: onMoveDetail,
-        },
-        {
-            회의번호: '0000-0000',
-            차수: '제00차',
-            회의기간: `YYYY-MM-DD HH시 ~ YYYY-MM-DD HH시`,
-            회의종류: `정기회의`,
-            '참석자수 (참석/총원)': `00명/00명`,
-            회의장소: `TTA 11층 회의실`,
-            onClick: onMoveDetail,
-        },
-    ];
 
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
+    // table api 호출
+    const {
+        data: mettingList,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['meeting', 'participant-registration', 'list', { ...searchParamsState }],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/meeting/participant-registration/list`;
+            const response = await axios.post(apiUrl, {
+                currentPage,
+                pageSize,
+                ...searchParamsState
+            });
+
+
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
+
+            return response.data;
+        },
+        select: (data) => data.body.list.map((item) => ({
+            ...item,
+            period: `${item.meetingSdate}~${item.meetingEdate}`,
+            // 참석자수 (참석/총원)
+            count: `(${item.joinCnt}/${item.totCnt})`,
+            commitCode: searchParamsState.commitCode,
+            year: searchParamsState?.year,
+            id: item.rn
+        })),
+    });
+
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>{TITLE}</Title>
             <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
-            <TableSection mockData={mockDataWithId} totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <TableSection mockData={mettingList ?? []} totalCount={tableData.totalCount} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={pageSize} totalCount={Math.ceil(tableData.totalCount / pageSize)} />
         </>
     );
 };
