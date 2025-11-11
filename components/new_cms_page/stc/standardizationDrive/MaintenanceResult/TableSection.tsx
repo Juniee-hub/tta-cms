@@ -20,17 +20,17 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
     const [isCheckModalOpen, setIsCheckModalOpen] = useState(false);
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[60px]', className: `text-center` },
-        { key: '표준구분', label: '표준\n구분', width: 'w-[70px]', className: `text-center` },
-        { key: '구분', label: '구분', width: 'w-[110px]', className: `text-center` },
-        { key: '표준명', label: '표준명', width: 'w-[180px]', className: `text-center` },
-        { key: '제/개정일', label: '제/개정일', width: 'w-[110px]', className: `text-center` },
-        { key: '제정PG', label: '제정PG', width: 'w-[110px]', className: `text-center` },
-        { key: '현담당PG', label: '현담당PG', width: 'w-[110px]', className: `text-center` },
-        { key: 'input-검토결과', label: '검토결과', width: 'w-[130px]', className: `text-center` },
-        { key: 'input-완료예정일', label: '완료예정일', width: 'w-[130px]', className: `text-center` },
-        { key: 'input-검토내용(1)(2)', label: '검토내용(1)(2)', width: 'w-[300px]', className: `text-center` },
-        { key: 'input-비고', label: '비고', width: 'w-[130px]', className: `text-center` },
-        { key: '검토이력', label: '검토\n이력', width: 'w-[70px]', className: `text-center` },
+        { key: 'stdSection', label: '표준\n구분', width: 'w-[70px]', className: `text-center` },
+        { key: '', label: '구분', width: 'w-[110px]', className: `text-center` },
+        { key: 'korStandard', label: '표준명', width: 'w-[180px]', className: `text-center` },
+        { key: 'publishDate', label: '제/개정일', width: 'w-[110px]', className: `text-center` },
+        { key: '', label: '제정PG', width: 'w-[110px]', className: `text-center` },
+        { key: '', label: '현담당PG', width: 'w-[110px]', className: `text-center` },
+        { key: 'maintResultFlag', label: '검토결과', width: 'w-[130px]', className: `text-center` },
+        { key: '', label: '완료예정일', width: 'w-[130px]', className: `text-center` },
+        { key: '', label: '검토내용(1)(2)', width: 'w-[300px]', className: `text-center` },
+        { key: 'maintRemark', label: '비고', width: 'w-[130px]', className: `text-center` },
+        { key: '', label: '검토\n이력', width: 'w-[70px]', className: `text-center` },
     ];
     const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장

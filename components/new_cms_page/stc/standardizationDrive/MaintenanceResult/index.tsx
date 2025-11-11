@@ -6,6 +6,10 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
+
 
 export interface SearchType {
     standardClassification: string;
@@ -15,9 +19,15 @@ export interface SearchType {
     keywordValue: string;
 }
 
+interface TableDataType {
+    totalCount: number
+}
+
 const TITLE = `유지보수 결과`;
 
 const MaintenanceResult = () => {
+    const pageSize = 10;
+
     const [searchState, setSearchState] = useState<SearchType>({
         standardClassification: `일반표준`,
         yearCate: `선택`,
@@ -26,17 +36,22 @@ const MaintenanceResult = () => {
         keywordValue: ``,
     });
 
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
+    });
+
     const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
             ...prev,
             [key]: value,
         }));
     };
-    const totalNum = 30;
+
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
+
 
     const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
@@ -50,7 +65,9 @@ const MaintenanceResult = () => {
 
     const onSubmit = () => {
         // TODO: 추후 검색 기능 추가 시 사용
+        refetch();
     };
+
     function onClickResetButton() {
         setSearchState({
             standardClassification: `일반표준`,
@@ -65,174 +82,59 @@ const MaintenanceResult = () => {
         router.push(`/stc/standardizationDrive/maintenanceResult?page=${pageNumber}`);
     };
 
-    const mockData = [
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00\n.0000',
-            구분: '제정',
-            표준명: '정보통신단체표준\n작성지침(기술보고서)',
-            '제/개정일': `YYYY-\nMM-DD`,
-            제정PG: `PG201`,
-            현담당PG: `PG201`,
-            'input-검토결과': ``,
-            'input-완료예정일': ``,
-            'input-검토내용(1)(2)': [``, ``],
-            'input-비고': ``,
-            검토이력: `0`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00\n.0000',
-            구분: '제정',
-            표준명: '정보통신단체표준\n작성지침(기술보고서)',
-            '제/개정일': `YYYY-\nMM-DD`,
-            제정PG: `PG201`,
-            현담당PG: `PG201`,
-            'input-검토결과': ``,
-            'input-완료예정일': ``,
-            'input-검토내용(1)(2)': [``, ``],
-            'input-비고': ``,
-            검토이력: `0`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00\n.0000',
-            구분: '제정',
-            표준명: '정보통신단체표준\n작성지침(기술보고서)',
-            '제/개정일': `YYYY-\nMM-DD`,
-            제정PG: `PG201`,
-            현담당PG: `PG201`,
-            'input-검토결과': ``,
-            'input-완료예정일': ``,
-            'input-검토내용(1)(2)': [``, ``],
-            'input-비고': ``,
-            검토이력: `0`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00\n.0000',
-            구분: '제정',
-            표준명: '정보통신단체표준\n작성지침(기술보고서)',
-            '제/개정일': `YYYY-\nMM-DD`,
-            제정PG: `PG201`,
-            현담당PG: `PG201`,
-            'input-검토결과': ``,
-            'input-완료예정일': ``,
-            'input-검토내용(1)(2)': [``, ``],
-            'input-비고': ``,
-            검토이력: `0`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00\n.0000',
-            구분: '제정',
-            표준명: '정보통신단체표준\n작성지침(기술보고서)',
-            '제/개정일': `YYYY-\nMM-DD`,
-            제정PG: `PG201`,
-            현담당PG: `PG201`,
-            'input-검토결과': ``,
-            'input-완료예정일': ``,
-            'input-검토내용(1)(2)': [``, ``],
-            'input-비고': ``,
-            검토이력: `0`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00\n.0000',
-            구분: '제정',
-            표준명: '정보통신단체표준\n작성지침(기술보고서)',
-            '제/개정일': `YYYY-\nMM-DD`,
-            제정PG: `PG201`,
-            현담당PG: `PG201`,
-            'input-검토결과': ``,
-            'input-완료예정일': ``,
-            'input-검토내용(1)(2)': [``, ``],
-            'input-비고': ``,
-            검토이력: `0`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00\n.0000',
-            구분: '제정',
-            표준명: '정보통신단체표준\n작성지침(기술보고서)',
-            '제/개정일': `YYYY-\nMM-DD`,
-            제정PG: `PG201`,
-            현담당PG: `PG201`,
-            'input-검토결과': ``,
-            'input-완료예정일': ``,
-            'input-검토내용(1)(2)': [``, ``],
-            'input-비고': ``,
-            검토이력: `0`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00\n.0000',
-            구분: '제정',
-            표준명: '정보통신단체표준\n작성지침(기술보고서)',
-            '제/개정일': `YYYY-\nMM-DD`,
-            제정PG: `PG201`,
-            현담당PG: `PG201`,
-            'input-검토결과': ``,
-            'input-완료예정일': ``,
-            'input-검토내용(1)(2)': [``, ``],
-            'input-비고': ``,
-            검토이력: `0`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00\n.0000',
-            구분: '제정',
-            표준명: '정보통신단체표준\n작성지침(기술보고서)',
-            '제/개정일': `YYYY-\nMM-DD`,
-            제정PG: `PG201`,
-            현담당PG: `PG201`,
-            'input-검토결과': ``,
-            'input-완료예정일': ``,
-            'input-검토내용(1)(2)': [``, ``],
-            'input-비고': ``,
-            검토이력: `0`,
-        },
-        {
-            표준구분: '일반',
-            표준번호: 'TTAR-00\n.0000',
-            구분: '제정',
-            표준명: '정보통신단체표준\n작성지침(기술보고서)',
-            '제/개정일': `YYYY-\nMM-DD`,
-            제정PG: `PG201`,
-            현담당PG: `PG201`,
-            'input-검토결과': ``,
-            'input-완료예정일': ``,
-            'input-검토내용(1)(2)': [``, ``],
-            'input-비고': ``,
-            검토이력: `0`,
-        },
-    ];
+    const {
+        data: standardMaintenanceResultApiResponse,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard-maintenance-result-list', currentPage],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/maintenance/result/list`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+            });
 
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
 
-    const ids = mockDataWithId.map((item) => item.id);
+            return response.data;
+        },
+        select: (data) => data.body.list.map((item) => ({
+            ...item,
+            id: item.pk
+        })),
+    });
+
+    const ids = (standardMaintenanceResultApiResponse ?? []).map((item) => item.pk);
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>{TITLE}</Title>
-            <SearchSection totalNum={totalNum} searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} onReset={onClickResetButton} />
+            <SearchSection
+                totalNum={tableData.totalCount}
+                searchState={searchState}
+                onSearchChange={onSearchChange}
+                onSubmit={onSubmit}
+                onReset={onClickResetButton}
+            />
             <TableSection
-                mockData={mockDataWithId}
+                mockData={standardMaintenanceResultApiResponse ?? []}
                 ids={ids}
                 selectedRows={selectedRows}
                 onClickRowSelectButton={onClickRowSelectButton}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
-                totalCount={totalNum}
+                totalCount={tableData.totalCount}
             />
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}
-                renderCount={10}
-                totalCount={totalNum}
+                renderCount={pageSize}
+                totalCount={Math.ceil(tableData.totalCount / pageSize)}
                 selectedRows={selectedRows}
                 ids={ids}
                 onClickSelectAllButton={onClickSelectAllButton}
