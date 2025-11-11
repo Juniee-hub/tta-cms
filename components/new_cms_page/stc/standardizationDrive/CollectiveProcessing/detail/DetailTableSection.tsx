@@ -6,14 +6,19 @@ import Input from '@/components/ui/new-cms/Input';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 
-export default function DetailTableSection() {
+interface Props {
+    collectFeedbackDetail?: any;
+}
+
+export default function DetailTableSection({ collectFeedbackDetail }: Props) {
+
     //TODO: 담당위원회를 드롭으로 선택, 선택 시 해당하는 하위에 제안표준 리스트 표출
     const ORG_DROPDOWN_ITEMS = ['전체', 'TC011'];
     const [org, setOrg] = useState(ORG_DROPDOWN_ITEMS[1]);
     const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== label ? currentValue : label}`;
     };
-    const [docNum, setDocNum] = useState(`표준화본부`);
+    const [docNum, setDocNum] = useState(collectFeedbackDetail?.docNo);
     const TABLE_DATA = [
         {
             title: { width: 'w-[210px]', title: `의견수렴제목`, className: `font-semibold` },
@@ -26,7 +31,7 @@ export default function DetailTableSection() {
         [
             {
                 title: { width: 'w-[210px]', title: `의견수렴번호`, className: `font-semibold` },
-                content: <DataContent>D202-000</DataContent>,
+                content: <DataContent></DataContent>,
             },
             {
                 title: { width: 'w-[210px]', title: `내부문서번호`, className: `font-semibold` },
@@ -37,9 +42,9 @@ export default function DetailTableSection() {
             title: { width: 'w-[210px]', title: `의견수렴 시작일/종료일`, className: `font-semibold` },
             content: (
                 <div className={cn('flex items-center justify-center gap-[10px]')}>
-                    <FormInputCalendar name="표준개정일-시작일" width="w-[265px]" />
+                    <FormInputCalendar name="표준개정일-시작일" width="w-[265px]" value={collectFeedbackDetail?.ideaSdate} />
                     <span className="text-[15px] font-medium leading-[10%] text-[#1e2124]">~</span>
-                    <FormInputCalendar name="표준개정일-종료일" width="w-[265px]" />
+                    <FormInputCalendar name="표준개정일-종료일" width="w-[265px]" value={collectFeedbackDetail?.ideaEdate} />
                 </div>
             ),
             contentClassName: `items-start`,
@@ -47,20 +52,20 @@ export default function DetailTableSection() {
         [
             {
                 title: { width: 'w-[210px]', title: `담당자`, className: `font-semibold` },
-                content: <DataContent>홍길동</DataContent>,
+                content: <DataContent>{collectFeedbackDetail?.damdangName}</DataContent>,
             },
             {
                 title: { width: 'w-[210px]', title: `담당자 전화번호`, className: `font-semibold` },
-                content: <DataContent>010-0000-0000</DataContent>,
+                content: <DataContent>{collectFeedbackDetail?.damdangTel}</DataContent>,
             },
         ],
         {
             title: { width: 'w-[210px]', title: `담당자 전화번호`, className: `font-semibold` },
-            content: <DataContent>email@email.com</DataContent>,
+            content: <DataContent>{collectFeedbackDetail?.damdangEmail}</DataContent>,
         },
         {
-            title: { width: 'w-[210px]', title: `작성자`, className: `font-semibold` },
-            content: <DataContent>YYYY-MM-DD</DataContent>,
+            title: { width: 'w-[210px]', title: `작성일`, className: `font-semibold` },
+            content: <DataContent>{collectFeedbackDetail?.daentryDate}</DataContent>,
         },
     ];
     return (

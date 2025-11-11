@@ -6,12 +6,33 @@ import DetailTableSection from './DetailTableSection';
 import ListTableSection from './ListTableSection';
 import BottomSection from './BottomSection';
 import OpinionListModal from '@/components/new_cms/stc/modal/OpinionListModal';
+import { useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
 
 const TITLE = `의견수렴처리`;
 
 export default function CollectiveProcessingDetail() {
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
+
+    const searchParams = useSearchParams();
+    const ideaNo = searchParams.get('ideaNo');
+
+    const {
+        data: collectFeedbackDetail,
+    } = useQuery({
+        queryKey: ['standard', 'collect-feedback', 'detail', ideaNo],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/collect-feedback/dtl`;
+            const response = await axios.post(apiUrl, {
+                ideaNo
+            });
+
+            return response.data.body;
+        },
+        enabled: !!ideaNo
+    });
 
     const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
@@ -138,7 +159,7 @@ export default function CollectiveProcessingDetail() {
         <>
             <PageContentInnerContainer>
                 <Title>{TITLE}</Title>
-                <DetailTableSection />
+                <DetailTableSection collectFeedbackDetail={collectFeedbackDetail} />
                 <ListTableSection
                     mockData={mockDataWithId}
                     ids={ids}
