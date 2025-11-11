@@ -4,7 +4,7 @@ import { SearchType } from '.';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 
-const DROPDOWN_ITEMS = ['전체', '의견수렴번호', '의견수렴제목', '제안표준명', '관련 표준화위원회', '연락책임자', '처리단계'];
+export const DROPDOWN_ITEMS = ['전체', '의견수렴번호', '의견수렴제목', '제안표준명', '관련 표준화위원회', '연락책임자', '처리단계'];
 
 interface Props {
     searchState: SearchType;

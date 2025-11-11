@@ -9,15 +9,16 @@ interface Props {
     onClickRowSelectButton: (id: string) => void;
     onClickSelectAllButton: (id: string[]) => void;
     onClickUnSelectAllButton: () => void;
+    onDownloadExcel: () => void
     totalCount: number;
 }
 
-const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
+const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, onDownloadExcel, totalCount }: Props) => {
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[50px]', className: `text-center` },
-        { key: 'id', label: 'No.', width: 'w-[120px]', className: `text-center` },
-        { key: 'title', label: '의견수렴제목', width: 'w-[200px]', className: `text-center` },
-        { key: 'dateRange', label: '의견수렴기간', width: 'w-[420px]', className: `text-center` },
+        { key: 'rn', label: 'No.', width: 'w-[120px]', className: `text-center` },
+        { key: 'ideaNo', label: '의견수렴제목', width: 'w-[200px]', className: `text-center` },
+        { key: 'ideaSdate', label: '의견수렴기간', width: 'w-[420px]', className: `text-center` },
         { key: 'opinion', label: '의견서', width: 'w-[120px]', className: `text-center` },
         { key: 'standardName', label: '제안표준명', width: 'w-full', className: `text-center` },
         { key: 'org', label: '관련 표준화위원회', width: 'w-[140px]', className: `text-center` },
@@ -26,6 +27,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
     ];
     const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장
+        onDownloadExcel();
     };
     const onClickResortButton = () => {
         //TODO: 재정렬 기존 ‘출력검색‘
@@ -95,6 +97,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                                 onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
                                 columns={columns}
                                 onClick={data.onClick}
+                                redirectUrl={`/stc/standardizationDrive/collectiveProcessing/detail?ideaNo=${data.ideaNo}`}
                             />
                         );
                     })}
