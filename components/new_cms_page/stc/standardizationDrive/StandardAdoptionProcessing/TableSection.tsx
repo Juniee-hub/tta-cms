@@ -9,24 +9,28 @@ interface Props {
     onClickRowSelectButton: (id: string) => void;
     onClickSelectAllButton: (id: string[]) => void;
     onClickUnSelectAllButton: () => void;
+    onDownloadExcel: () => void;
     totalCount: number;
 }
 
-const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
+const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, onDownloadExcel, totalCount }: Props) => {
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[50px]', className: `text-center` },
-        { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center` },
-        { key: 'classificationSort', label: '과제종류', width: 'w-full', className: `text-center` },
-        { key: 'standardSort', label: '표준종류', width: 'w-full', className: `text-center` },
-        { key: 'taskNum', label: '과제번호', width: 'w-full', className: `text-center` },
-        { key: '제안표준명', label: '제안표준명', width: 'w-full', className: `text-center` },
-        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
-        { key: 'contact', label: '연락책임자', width: 'w-full', className: `text-center` },
-        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center` },
+        { key: 'rn', label: 'No.', width: 'w-[100px]', className: `text-center` },
+        { key: '', label: '과제종류', width: 'w-full', className: `text-center` },
+        { key: 'stdSectionName', label: '표준종류', width: 'w-full', className: `text-center` },
+        { key: '', label: '과제번호', width: 'w-full', className: `text-center` },
+        { key: 'proposeName', label: '제안표준명', width: 'w-full', className: `text-center` },
+        { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
+        { key: '', label: '연락책임자', width: 'w-full', className: `text-center` },
+        { key: 'dealingName', label: '처리단계', width: 'w-full', className: `text-center` },
     ];
+
     const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장
+        onDownloadExcel();
     };
+
     const onClickResortButton = () => {
         //TODO: 재정렬 기존 ‘출력검색‘
     };

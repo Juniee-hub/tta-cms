@@ -3,21 +3,34 @@
 import { useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
-import SearchSection from './SearchSection';
+import SearchSection, { DROPDOWN_ITEMS } from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
     cate: string;
     searchValue: string;
 }
 
+interface TableDataType {
+    totalCount: number
+}
+
 const TITLE = `표준채택처리`;
 
 const StandardAdoptionProcessing = () => {
+    const pageSize = 10;
+
     const [searchState, setSearchState] = useState<SearchType>({
         cate: `선택`,
         searchValue: ``,
+    });
+
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
     });
 
     const onSearchChange = (key: keyof SearchType, value: string) => {
@@ -31,6 +44,23 @@ const StandardAdoptionProcessing = () => {
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
+    const { mutateAsync: downloadExcel } = useMutation({
+        mutationFn: async () => {
+            let search: undefined | string = undefined;
+            if (searchState.cate !== '전체' && searchState.cate !== '선택') {
+                search = DROPDOWN_ITEMS.findIndex((item) => item === searchState.cate) * 10 + ''
+            }
+
+            const response = axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/adopt-standard/list/excel`, {
+                pageSize,
+                currentPage,
+                search,
+                data: searchState.searchValue
+            })
+            return (await response).data;
+        }
+    })
+
     const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
     };
@@ -43,6 +73,7 @@ const StandardAdoptionProcessing = () => {
 
     const onSubmit = () => {
         // TODO: 추후 검색 기능 추가 시 사용
+        refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
@@ -53,134 +84,62 @@ const StandardAdoptionProcessing = () => {
         router.push('/stc/standardizationDrive/standardAdoptionProcessing/adopt');
     }
 
-    const mockData = [
-        {
-            classificationSort: `제정`,
-            standardSort: '표준',
-            taskNum: '00000000',
-            제안표준명: '제안표준명 00',
-            org: `관련 표준화위원회`,
-            status: `운영위검토`,
-            contact: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            classificationSort: `개정`,
-            standardSort: '기술보고서',
-            taskNum: '00000000',
-            제안표준명: '제안표준명 00',
-            org: `관련 표준화위원회`,
-            status: `운영위검토`,
-            contact: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            classificationSort: `폐지`,
-            standardSort: '기술규격',
-            taskNum: '00000000',
-            제안표준명: '제안표준명 00',
-            org: `관련 표준화위원회`,
-            status: `운영위검토`,
-            contact: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            classificationSort: `제정`,
-            standardSort: '표준',
-            taskNum: '00000000',
-            제안표준명: '제안표준명 00',
-            org: `관련 표준화위원회`,
-            status: `운영위검토`,
-            contact: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            classificationSort: `개정`,
-            standardSort: '기술보고서',
-            taskNum: '00000000',
-            제안표준명: '제안표준명 00',
-            org: `관련 표준화위원회`,
-            status: `운영위검토`,
-            contact: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            classificationSort: `폐지`,
-            standardSort: '기술규격',
-            taskNum: '00000000',
-            제안표준명: '제안표준명 00',
-            org: `관련 표준화위원회`,
-            status: `운영위검토`,
-            contact: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            classificationSort: `제정`,
-            standardSort: '표준',
-            taskNum: '00000000',
-            제안표준명: '제안표준명 00',
-            org: `관련 표준화위원회`,
-            status: `운영위검토`,
-            contact: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            classificationSort: `개정`,
-            standardSort: '기술보고서',
-            taskNum: '00000000',
-            제안표준명: '제안표준명 00',
-            org: `관련 표준화위원회`,
-            status: `운영위검토`,
-            contact: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            classificationSort: `폐지`,
-            standardSort: '기술규격',
-            taskNum: '00000000',
-            제안표준명: '제안표준명 00',
-            org: `관련 표준화위원회`,
-            status: `운영위검토`,
-            contact: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            classificationSort: `제정`,
-            standardSort: '표준',
-            taskNum: '00000000',
-            제안표준명: '제안표준명 00',
-            org: `관련 표준화위원회`,
-            status: `운영위검토`,
-            contact: `홍길동`,
-            onClick: onMoveDetail,
-        },
-    ];
+    const {
+        data: standardAdoptStandardApiResponse,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard-adopt-standard-list', currentPage],
+        queryFn: async () => {
+            let search: undefined | string = undefined;
+            if (searchState.cate !== '전체' && searchState.cate !== '선택') {
+                search = DROPDOWN_ITEMS.findIndex((item) => item === searchState.cate) * 10 + ''
+            }
 
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/adopt-standard/list`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+                search,
+                data: searchState.searchValue
+            });
 
-    const ids = mockDataWithId.map((item) => item.id);
+
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
+            return response.data;
+        },
+        select: (data) => data.body.list.map((item) => ({
+            ...item,
+            id: item.pk
+        })),
+    });
+
+    const ids = (standardAdoptStandardApiResponse ?? []).map((item) => item.pk);
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
 
     return (
         <>
             <Title>{TITLE}</Title>
             <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <TableSection
-                mockData={mockDataWithId}
+                mockData={standardAdoptStandardApiResponse ?? []}
                 ids={ids}
                 selectedRows={selectedRows}
                 onClickRowSelectButton={onClickRowSelectButton}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
-                totalCount={10}
+                onDownloadExcel={downloadExcel}
+                totalCount={tableData.totalCount}
             />
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}
-                renderCount={10}
-                totalCount={30}
+                renderCount={pageSize}
+                totalCount={Math.ceil(tableData.totalCount / pageSize)}
                 selectedRows={selectedRows}
                 ids={ids}
                 onClickSelectAllButton={onClickSelectAllButton}
