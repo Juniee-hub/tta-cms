@@ -67,7 +67,6 @@ const AcceptanceAssignmentProposals = () => {
 
 
             setTableData({
-
                 totalCount: response.data.body.totalCnt
             })
             return response.data;
@@ -118,7 +117,7 @@ const AcceptanceAssignmentProposals = () => {
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}
-                renderCount={10}
+                renderCount={pageSize}
                 totalCount={Math.ceil(tableData.totalCount / pageSize)}
                 selectedRows={selectedRows}
                 ids={ids}
