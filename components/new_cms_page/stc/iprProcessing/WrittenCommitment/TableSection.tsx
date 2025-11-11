@@ -63,7 +63,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
                     );
                 })}
                 rows={mockData.map((data, idx) => {
-                    return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} onClick={data?.onClick} />;
+                    return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} onClick={data?.onClick} redirectUrl={`/stc/iprProcessing/writtenCommitment/detail?promiseNo=${data.promiseNo}`} />;
                 })}
             />
         </>
