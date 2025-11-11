@@ -2,107 +2,24 @@ import { useRouter } from 'next/navigation';
 import { TableContainer } from '@/components/new_cms/stc/container';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 
-const TableSection = () => {
+interface Props {
+    totalCount: number
+    data: any[]
+}
+
+const TableSection = ({ totalCount, data }: Props) => {
     const router = useRouter();
-    const totalCount = 0;
     const columns = [
-        { key: 'No', label: 'No', width: 'w-[120px]', className: `text-center` },
-        { key: '위원회 코드', label: '위원회 코드', width: 'w-[250px]', className: `text-center` },
-        { key: '위원회명(국문)', label: '위원회명(국문)', width: 'w-[505px]', className: `text-center` },
-        { key: '위원회명(영문)', label: '위원회명(영문)', width: 'w-[505px]', className: `text-center` },
-        { key: '담당자명', label: '담당자명', width: 'w-[200px]', className: `text-center` },
+        { key: 'rn', label: 'No', width: 'w-[120px]', className: `text-center` },
+        { key: 'commitCode', label: '위원회 코드', width: 'w-[250px]', className: `text-center` },
+        { key: 'korName', label: '위원회명(국문)', width: 'w-[505px]', className: `text-center` },
+        { key: 'engName', label: '위원회명(영문)', width: 'w-[505px]', className: `text-center` },
+        { key: 'damdangCode1', label: '담당자명', width: 'w-[200px]', className: `text-center` },
     ];
+
     function onMoveDetail() {
         router.push('/stc/committeeMember/manageCommitteeHistory/detail');
     }
-
-    const mockData = [
-        {
-            No: `0000-0000`,
-            '위원회 코드': 'AAAAAAA',
-            '위원회명(국문)': `정보통신용어표준화위원회`,
-            '위원회명(영문)': `ICT Tems Standardzation Committee`,
-            담당자명: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            No: `0000-0000`,
-            '위원회 코드': 'AAAAAAA',
-            '위원회명(국문)': `정보통신용어표준화위원회`,
-            '위원회명(영문)': `ICT Tems Standardzation Committee`,
-            담당자명: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            No: `0000-0000`,
-            '위원회 코드': 'AAAAAAA',
-            '위원회명(국문)': `정보통신용어표준화위원회`,
-            '위원회명(영문)': `ICT Tems Standardzation Committee`,
-            담당자명: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            No: `0000-0000`,
-            '위원회 코드': 'AAAAAAA',
-            '위원회명(국문)': `정보통신용어표준화위원회`,
-            '위원회명(영문)': `ICT Tems Standardzation Committee`,
-            담당자명: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            No: `0000-0000`,
-            '위원회 코드': 'AAAAAAA',
-            '위원회명(국문)': `정보통신용어표준화위원회`,
-            '위원회명(영문)': `ICT Tems Standardzation Committee`,
-            담당자명: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            No: `0000-0000`,
-            '위원회 코드': 'AAAAAAA',
-            '위원회명(국문)': `정보통신용어표준화위원회`,
-            '위원회명(영문)': `ICT Tems Standardzation Committee`,
-            담당자명: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            No: `0000-0000`,
-            '위원회 코드': 'AAAAAAA',
-            '위원회명(국문)': `정보통신용어표준화위원회`,
-            '위원회명(영문)': `ICT Tems Standardzation Committee`,
-            담당자명: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            No: `0000-0000`,
-            '위원회 코드': 'AAAAAAA',
-            '위원회명(국문)': `정보통신용어표준화위원회`,
-            '위원회명(영문)': `ICT Tems Standardzation Committee`,
-            담당자명: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            No: `0000-0000`,
-            '위원회 코드': 'AAAAAAA',
-            '위원회명(국문)': `정보통신용어표준화위원회`,
-            '위원회명(영문)': `ICT Tems Standardzation Committee`,
-            담당자명: `홍길동`,
-            onClick: onMoveDetail,
-        },
-        {
-            No: `0000-0000`,
-            '위원회 코드': 'AAAAAAA',
-            '위원회명(국문)': `정보통신용어표준화위원회`,
-            '위원회명(영문)': `ICT Tems Standardzation Committee`,
-            담당자명: `홍길동`,
-            onClick: onMoveDetail,
-        },
-    ];
-
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
 
     return (
         <>
@@ -117,7 +34,7 @@ const TableSection = () => {
                         </TitleTopHeadTableCell>
                     );
                 })}
-                rows={mockDataWithId.map((data, idx) => {
+                rows={data.map((data, idx) => {
                     return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} onClick={data?.onClick} />;
                 })}
             />
