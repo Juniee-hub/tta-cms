@@ -35,7 +35,7 @@ export default function MainTableSection({ iprPromiseDetail }: Props) {
                         </RowContainer>
                         <RowContainer className="gap-[12px]" noBorder={true}>
                             <GrayLabelContent label="이메일" className="w-[140px]">
-                                <DataContent>{iprPromiseDetail?.email}</DataContent>
+                                <DataContent>{iprPromiseDetail?.submitEmail}</DataContent>
                             </GrayLabelContent>
                         </RowContainer>
                     </>

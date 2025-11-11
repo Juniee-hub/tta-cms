@@ -22,7 +22,7 @@ export default function WrittenCommitmentDetail() {
         data: iprPromiseDetail,
         isLoading
     } = useQuery({
-        queryKey: ['standard', 'ipr', 'promise', 'detail'],
+        queryKey: ['standard', 'ipr', 'promise', 'detail', promiseNo],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/ipr/promise/detail`;
             const response = await axios.post(apiUrl, {
