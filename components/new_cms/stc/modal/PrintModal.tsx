@@ -7,11 +7,55 @@ import Button from '@/components/ui/new-cms/Button';
 import { SectionTitle } from '@/components/new_cms/stc/text';
 import { TitleLeftTable, DataContent } from '@/components/new_cms/stc/table';
 
-interface Props {
-    onClose: React.Dispatch<SetStateAction<boolean>>;
+
+/**
+ * PrintModal에 전달되는 데이터 인터페이스 정의
+ * 표준 제정 제안서 일괄출력 모달에 사용되는 각 데이터 필드를 명확하게 지정합니다.
+ *
+ * @property {string} comName         제안 단체 또는 개인 명칭
+ * @property {string} proposeMan      연락책임자 이름
+ * @property {string} tel             전화번호
+ * @property {string} fax             팩스번호
+ * @property {string} email           이메일 주소
+ * @property {string} address         주소
+ * @property {string} krName          표준명 (국문)
+ * @property {string} enName          표준명 (영문)
+ * @property {string} kindStd         과제 구분
+ * @property {string} nameType        국문/영문 구분 등
+ * @property {string} related         지적재산권 관련 여부
+ * @property {string} infoName        정보 입력자 이름
+ * @property {string} infoDate        정보 입력 일자
+ * @property {string} logoDate        승인 일자
+ * @property {string} logoToName      승인자 이름
+ * @property {string} proposeDate     제안서 제출일
+ * @property {string} entryName       입력자 이름
+ */
+export interface PrintData {
+    comName: string
+    proposeMan: string
+    tel: string
+    fax: string
+    email: string
+    address: string
+    krName: string
+    enName: string
+    kindStd: string
+    nameType: string
+    related: string
+    infoName: string
+    infoDate: string
+    logoDate: string
+    logoToName: string
+    proposeDate: string
+    entryName: string
 }
 
-export default function PrintModal({ onClose }: Props) {
+interface Props {
+    onClose: React.Dispatch<SetStateAction<boolean>>;
+    printData: PrintData
+}
+
+export default function PrintModal({ onClose, printData }: Props) {
     const id = useId();
     const PROPONENT_TABLE_DATA = [
         [
@@ -20,14 +64,14 @@ export default function PrintModal({ onClose }: Props) {
                     width: 'min-w-[170px] w-[170px]',
                     title: `제안 단체 또는 개인 명칭`,
                 },
-                content: <DataContent variant="gray">경희대학교(허의남), All@CLOUD 포럼, PG1003</DataContent>,
+                content: <DataContent variant="gray">{printData.comName}</DataContent>,
             },
             {
                 title: {
                     width: 'min-w-[170px] w-[170px]',
                     title: `연락책임자`,
                 },
-                content: <DataContent variant="gray">허의남</DataContent>,
+                content: <DataContent variant="gray">{printData.proposeMan}</DataContent>,
             },
         ],
         [
@@ -36,14 +80,14 @@ export default function PrintModal({ onClose }: Props) {
                     width: 'min-w-[170px] w-[170px]',
                     title: `전화`,
                 },
-                content: <DataContent variant="gray">031-201-3778</DataContent>,
+                content: <DataContent variant="gray">{printData.tel}</DataContent>,
             },
             {
                 title: {
                     width: 'min-w-[170px] w-[170px]',
                     title: `FAX`,
                 },
-                content: <DataContent variant="gray">031-202-1723</DataContent>,
+                content: <DataContent variant="gray">{printData.fax}</DataContent>,
             },
         ],
         [
@@ -52,14 +96,14 @@ export default function PrintModal({ onClose }: Props) {
                     width: 'min-w-[170px] w-[170px]',
                     title: `E-MAIL`,
                 },
-                content: <DataContent variant="gray">johnhuh@khu.ac.kr</DataContent>,
+                content: <DataContent variant="gray">{printData.email}</DataContent>,
             },
             {
                 title: {
                     width: 'min-w-[170px] w-[170px]',
                     title: `주소`,
                 },
-                content: <DataContent variant="gray">경기도 용인시 기흥구 덕영대로 1732 전자정보대학 313호</DataContent>,
+                content: <DataContent variant="gray">{printData.address}</DataContent>,
             },
         ],
     ];
@@ -69,14 +113,14 @@ export default function PrintModal({ onClose }: Props) {
                 width: 'min-w-[170px] w-[170px]',
                 title: `국문`,
             },
-            content: <DataContent variant="gray">라우드 컴퓨팅클라우드 네이티브 애플리케이션을 위한 PaaS 관리 기능 프레임워크</DataContent>,
+            content: <DataContent variant="gray">{printData.krName}</DataContent>,
         },
         {
             title: {
                 width: 'min-w-[170px] w-[170px]',
                 title: `영문`,
             },
-            content: <DataContent variant="gray">Cloud computing - Functional framework of Platform as a Service managemen for cloud native applications</DataContent>,
+            content: <DataContent variant="gray">{printData.enName}</DataContent>,
         },
     ];
     const CLASSIFICATION_TABLE_DATA = [
@@ -86,14 +130,14 @@ export default function PrintModal({ onClose }: Props) {
                     width: 'min-w-[170px] w-[170px]',
                     title: `과제구분`,
                 },
-                content: <DataContent variant="gray">일반과제</DataContent>,
+                content: <DataContent variant="gray">{printData.kindStd}</DataContent>,
             },
             {
                 title: {
                     width: 'min-w-[170px] w-[170px]',
                     title: `국문 / 영문`,
                 },
-                content: <DataContent variant="gray">영문</DataContent>,
+                content: <DataContent variant="gray">{printData.nameType}</DataContent>,
             },
         ],
     ];
@@ -103,7 +147,7 @@ export default function PrintModal({ onClose }: Props) {
                 width: 'min-w-[170px] w-[170px]',
                 title: `관련 여부`,
             },
-            content: <DataContent variant="gray">관련 있음</DataContent>,
+            content: <DataContent variant="gray">{printData.related}</DataContent>,
         },
     ];
 
@@ -129,8 +173,8 @@ export default function PrintModal({ onClose }: Props) {
             },
         ],
         bottom: {
-            info: { date: `2025-06-04`, name: `홍   길   동` },
-            logo: { date: `2025년 06월 04일`, to: `회장 귀하` },
+            info: { date: printData.infoDate, name: printData.infoName },
+            logo: { date: printData.logoDate, to: printData.logoToName },
             attachment: {
                 title: `<첨부서류>`,
                 content: [`1. 표준안에 관한 설명서 1부`, `2. 표준화 과제안 1부`],

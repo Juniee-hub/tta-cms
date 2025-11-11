@@ -3,36 +3,32 @@ import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table';
 
-interface Props {
-    onClose: React.Dispatch<SetStateAction<boolean>>;
+/**
+ * HistoryModal에 전달되는 데이터 인터페이스 정의
+ * @property {string} state 이력단계
+ * @property {string} date 처리일
+ * @property {string} content 처리내용용
+ * 
+ */
+interface HistoryListItem {
+    state: string
+    date: string
+    content: string
 }
 
-export default function HistoryModal({ onClose }: Props) {
+interface Props {
+    onClose: React.Dispatch<SetStateAction<boolean>>;
+    list?: HistoryListItem[]
+}
+
+export default function HistoryModal({ onClose, list = [] }: Props) {
     const columns = [
-        { key: 'level', label: '이력단계', width: 'w-full', className: `text-center` },
-        { key: 'linkText', label: '처리일', width: 'w-full', className: `text-center` },
+        { key: 'state', label: '이력단계', width: 'w-full', className: `text-center` },
+        { key: 'date', label: '처리일', width: 'w-full', className: `text-center` },
         { key: 'content', label: '처리내용', width: 'w-full', className: `text-center` },
     ];
 
-    const mockData = [
-        {
-            level: '신청중',
-            linkText: { data: 'YYYY-MM-DD' },
-            content: '신원재',
-        },
-        {
-            level: '보완요청',
-            linkText: { data: 'YYYY-MM-DD' },
-            content: '신원재',
-        },
-        {
-            level: '보완요청',
-            linkText: { data: 'YYYY-MM-DD' },
-            content: '제안단체명, 제안표준명, 표준구현\n제품서비스, 예상성과, 작성시기',
-        },
-    ];
-
-    const mockDataWithId = mockData.map((item, idx) => ({
+    const mockDataWithId = list.map((item, idx) => ({
         ...item,
         id: '0' + (idx + 1),
     }));
