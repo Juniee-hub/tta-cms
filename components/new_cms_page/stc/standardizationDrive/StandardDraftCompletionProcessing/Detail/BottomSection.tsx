@@ -1,13 +1,44 @@
 'use client';
 import { BottomContainer } from '@/components/new_cms/stc/container';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
 import { HistoryModal } from '@/components/new_cms/stc/modal';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
 
 export default function BottomSection() {
     const router = useRouter();
     const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
+
+
+    const searchParams = useSearchParams();
+    const choanNo = searchParams.get('choanNo');
+
+    const {
+        data: complteDraftHistory,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard', 'complete-draft', 'history', choanNo],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/complete-draft/history`;
+            const response = await axios.post(apiUrl, {
+                choanNo
+            });
+
+            return response.data.body;
+        },
+        select: (data) => data.historyList.map((item) => ({
+            ...item,
+            state: '',
+            date: item.changeDate,
+            content: item.changeCause,
+            id: item.primarykeyField
+        })),
+        enabled: !!choanNo
+    });
+
     const onClickListButton = () => {
         router.push('/stc/standardizationDrive/standardDraftCompletionProcessing');
     };
@@ -47,7 +78,7 @@ export default function BottomSection() {
                 }}
             />
 
-            {isHistoryModalOpen && <HistoryModal onClose={setIsHistoryModalOpen} />}
+            {isHistoryModalOpen && <HistoryModal list={complteDraftHistory} onClose={setIsHistoryModalOpen} />}
         </>
     );
 }

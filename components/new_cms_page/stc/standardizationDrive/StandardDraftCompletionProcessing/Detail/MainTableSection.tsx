@@ -11,8 +11,13 @@ import Checkbox from '@/components/new_cms/common/form/Checkbox';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Textarea from '@/components/ui/new-cms/Textarea';
 
-export default function MainTableSection() {
+interface Props {
+    complteDraftDetail?: any;
+}
+
+export default function MainTableSection({ complteDraftDetail }: Props) {
     const params = useSearchParams();
+
     const TableTop = () => {
         const standardTypeParam = params.get('sort');
         const STANDARD_TYPE_RADIO_DATA = [
@@ -33,19 +38,28 @@ export default function MainTableSection() {
             id: string;
         }
 
+        // TC코드
         const [tcCode, setTcCode] = useState(`TC코드`);
+        // PG 코드드
         const [pgCode, setPgCode] = useState(`PG코드`);
-        const [taskKor, setTaskKor] = useState(standardType === '기술규격' ? `` : `지원 제한적 노트 네트워크 기반`);
-        const [taskEng, setTaskEng] = useState(`IPv6 over Constrained Note`);
-        const [draftKor, setDraftKor] = useState(standardType === '기술규격' ? `` : `지원 제한적 노트 네트워크 기반`);
-        const [draftEng, setDraftEng] = useState(`IPv6 over Constrained Note`);
+        // 국문과제명
+        const [taskKor, setTaskKor] = useState(complteDraftDetail?.taskName);
+        // 영문과제명
+        const [taskEng, setTaskEng] = useState(complteDraftDetail?.taskNameEng);
+        // 국문초안명
+        const [draftKor, setDraftKor] = useState(complteDraftDetail?.choanName);
+        // 영문과제명명
+        const [draftEng, setDraftEng] = useState(complteDraftDetail?.choanNameEng);
+        // 개인 단체 또는 개인 명칭
         const [orgName, setOrgName] = useState(`한국정보통신기술협회`);
+        // 연락책임자
         const [contactName, setContactName] = useState(`홍길동`);
 
         const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now()));
 
-        const [mainEditor, setMainEditor] = useState<MainEditorType>({ name: '홍길동', org: '한국정보통신', email: 'email@email.com' });
-        const [editors, setEditors] = useState<EditorType[]>([{ id: newId(), name: '홍길동', org: '한국정보통신', email: 'email@email.com' }]);
+        // 주에디터 이름/소속속
+        const [mainEditor, setMainEditor] = useState<MainEditorType>({ name: complteDraftDetail?.maineditorName, org: complteDraftDetail?.maineditorPosition, email: complteDraftDetail?.maineditorEmail });
+        const [editors, setEditors] = useState<EditorType[]>([{ id: newId(), name: complteDraftDetail?.subeditorName, org: complteDraftDetail?.subeditorPosition, email: complteDraftDetail?.subeditorEmail }]);
 
         const onClickAddEditorButton = () => {
             setEditors((prev) => [...prev, { id: newId(), name: '', org: '', email: '' }]);
@@ -59,7 +73,7 @@ export default function MainTableSection() {
             setEditors((prev) => prev.map((e) => (e.id === id ? { ...e, [key]: value } : e)));
         };
 
-        const onClickSearchOrgButton = () => {};
+        const onClickSearchOrgButton = () => { };
 
         const APPLICABLE_CLASSIFICATION_RADIO_DATA = [
             { value: '고유표준', label: '고유표준' },
@@ -74,7 +88,8 @@ export default function MainTableSection() {
             { value: '국문', label: '국문' },
             { value: '영문', label: '영문' },
         ];
-        const [lang, setLang] = useState(LANG_RADIO_DATA[0].value);
+        // TODO: 어떻게 값이 오는지에 따라, 재적용 필요
+        const [lang, setLang] = useState(complteDraftDetail?.korEng);
         const onChangeLang = (value: string) => {
             setLang(value);
         };
@@ -83,8 +98,27 @@ export default function MainTableSection() {
             setStandardType(value);
         };
 
+        const RELATE_IN_KIND_DATA = [
+            {
+                value: '1',
+                label: '국제표준'
+            },
+            {
+                value: '2',
+                label: '국외포럼표준'
+            },
+            {
+                value: '3',
+                label: '지역/국가표준'
+            },
+            {
+                value: '4',
+                label: `기타(${'\u00A0'.repeat(50)})`
+            },
+        ];
+        const findRelatein = RELATE_IN_KIND_DATA.find((kind) => kind.value == complteDraftDetail?.relateIntkind)
         const APPLICATION_STANDARD_TYPE_CHECKBOX_DATA = [`국제표준`, `국외포럼표준`, `지역/국가표준`, `기타(${'\u00A0'.repeat(50)})`];
-        const [applicableStandardsType, setApplicableStandardsType] = useState(APPLICATION_STANDARD_TYPE_CHECKBOX_DATA[0]);
+        const [applicableStandardsType, setApplicableStandardsType] = useState(findRelatein?.label);
 
         const EditorRow = ({
             editor,
@@ -131,29 +165,29 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `과제번호` },
-                    content: <DataContent>0000-0000</DataContent>,
+                    content: <DataContent>{complteDraftDetail?.taskNo}</DataContent>,
                     contentClassName: `max-w-[167px] min-w-[167px]`,
                 },
                 {
                     title: { width: 'w-[167px]', title: `초안번호` },
-                    content: <DataContent>0000-0000-00</DataContent>,
+                    content: <DataContent>{complteDraftDetail?.choanNo}</DataContent>,
                     contentClassName: `max-w-[167px] min-w-[167px]`,
                 },
                 {
                     title: { width: 'w-[167px]', title: `제안번호` },
-                    content: <DataContent>0000-A0000</DataContent>,
+                    content: <DataContent>{complteDraftDetail?.proposeNo}</DataContent>,
                     contentClassName: `max-w-[167px] min-w-[167px]`,
                 },
             ],
             [
                 {
                     title: { width: 'w-[210px]', title: `등록일자` },
-                    content: <DataContent>YYYY-MM-DD</DataContent>,
+                    content: <DataContent>{complteDraftDetail?.entryDate}</DataContent>,
                     contentClassName: `w-[502.8px]`,
                 },
                 {
                     title: { width: 'w-[167px]', title: `등록자` },
-                    content: <DataContent>홍길동</DataContent>,
+                    content: <DataContent>{complteDraftDetail?.entryName}</DataContent>,
                     rowClassName: `w-auto`,
                     contentClassName: `max-w-[167px] min-w-[167px]`,
                 },
@@ -161,12 +195,12 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `수정일자` },
-                    content: <FormInputCalendar name="수정일자" width="w-full" />,
+                    content: <FormInputCalendar name="수정일자" width="w-full" defaultValue={complteDraftDetail?.modDate} />,
                     contentClassName: `w-[502.8px]`,
                 },
                 {
                     title: { width: 'w-[167px]', title: `수정자` },
-                    content: <DataContent>홍길동</DataContent>,
+                    content: <DataContent>{complteDraftDetail?.modName}</DataContent>,
                     rowClassName: `w-auto`,
                     contentClassName: `max-w-[167px] min-w-[167px]`,
                 },
@@ -202,21 +236,21 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `처리단계` },
-                    content: <DataContent>단체표준안심의</DataContent>,
+                    content: <DataContent>{complteDraftDetail?.dealingName}</DataContent>,
                 },
                 {
                     title: { width: 'w-[210px]', title: `처리일` },
-                    content: <DataContent>YYYY-MM-DD</DataContent>,
+                    content: <DataContent>-</DataContent>,
                 },
             ],
             [
                 {
                     title: { width: 'w-[210px]', title: `대분류` },
-                    content: <Input name="대분류" />,
+                    content: <Input name="대분류" defaultValue={complteDraftDetail?.kind1} />,
                 },
                 {
                     title: { width: 'w-[210px]', title: `소분류` },
-                    content: <Input name="소분류" />,
+                    content: <Input name="소분류" defaultValue={complteDraftDetail?.kind2} />,
                 },
             ],
             {
@@ -287,7 +321,7 @@ export default function MainTableSection() {
                                 </Button>
                             </BlueLabelContent>
                             <BlueLabelContent label="표준명" width="w-auto">
-                                <Input name="준용표준(주)-표준명" className="w-[131px]" />
+                                <Input name="준용표준(주)-표준명" defaultValue={complteDraftDetail?.relateIntmain} className="w-[131px]" />
                             </BlueLabelContent>
                             <BlueLabelContent label="표준번호" width="w-auto">
                                 <Input name="준용표준(주)-표준번호" className="w-[118px]" />
@@ -311,7 +345,7 @@ export default function MainTableSection() {
                                 </Button>
                             </BlueLabelContent>
                             <BlueLabelContent label="표준명" width="w-auto">
-                                <Input name="준용표준(부)-표준명" className="w-[131px]" />
+                                <Input name="준용표준(부)-표준명" defaultValue={complteDraftDetail?.relateIntsub} className="w-[131px]" />
                             </BlueLabelContent>
                             <BlueLabelContent label="표준번호" width="w-auto">
                                 <Input name="준용표준(부)-표준번호" className="w-[118px]" />
@@ -344,8 +378,8 @@ export default function MainTableSection() {
                 title: { width: 'w-[210px]', title: `준용표준의 종류` },
                 content: (
                     <div className="flex items-center gap-[20px]">
-                        {APPLICATION_STANDARD_TYPE_CHECKBOX_DATA.map((item, idx) => (
-                            <Checkbox label={item} isChecked={applicableStandardsType === item} key={idx + item} setIsChecked={() => setApplicableStandardsType(item)} />
+                        {RELATE_IN_KIND_DATA.map((item, idx) => (
+                            <Checkbox label={item.label} isChecked={applicableStandardsType === item.value} key={idx + item.value} setIsChecked={() => setApplicableStandardsType(item.value)} />
                         ))}
                     </div>
                 ),
