@@ -68,7 +68,9 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, re
                     ),
                 }}
             />
+            {/* 과제통합 */}
             {isJoinTaskModalOpen && <JoinTaskModal onClose={setIsJoinTaskModalOpen} />}
+            {/* 과제폐지 */}
             {isAbolishTaskModal && <AbolishTaskModal onClose={setIsAbolishTaskModal} />}
         </>
     );
