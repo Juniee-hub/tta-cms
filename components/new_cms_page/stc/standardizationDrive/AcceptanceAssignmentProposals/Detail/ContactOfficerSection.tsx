@@ -4,10 +4,17 @@ import { SectionTitle } from '@/components/new_cms/stc/text';
 import { TitleLeftTable, DataContent, RowContainer, GrayLabelContent } from '@/components/new_cms/stc/table';
 import Button from '@/components/ui/new-cms/Button';
 import { SearchMemberModal } from '@/components/new_cms/stc/modal';
+import { useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
+import axios from 'axios';
 
 const TITLE = ` 연락책임자`;
 
 export default function ContactOfficerSection() {
+    const searchParams = useSearchParams();
+    const pk = searchParams.get('pk');
+    const proposeNo = searchParams.get('proposeNo');
+
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [data, setData] = useState(`성명 (표출)`);
     const onClickResetButton = () => {
@@ -17,6 +24,29 @@ export default function ContactOfficerSection() {
         setIsModalOpen(true);
     };
 
+    const {
+        data: proposalDetail,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard-submit-proposal-detail', pk, proposeNo],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/dtl`;
+            const response = await axios.post(apiUrl, {
+                pk,
+                proposeNo,
+                // 상세조회
+                printSel: 'propose'
+            });
+
+            return response.data.body;
+        },
+        // select: (data) => data.body.list.map((item) => ({
+        //     ...item,
+        //     id: item.pk
+        // })),
+    });
+
     useEffect(() => {
         setIsModalOpen(false);
     }, [data]);
@@ -24,35 +54,35 @@ export default function ContactOfficerSection() {
     const TABLE_DATA = [
         {
             title: { width: 'w-[210px]', title: `성명` },
-            content: <DataContent>{data}</DataContent>,
+            content: <DataContent>{proposalDetail?.proposeMan} (표출)</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `소속명` },
-            content: <DataContent>PG201 (표출)</DataContent>,
+            content: <DataContent>{proposalDetail?.commitCodeSub} (표출)</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `부서` },
-            content: <DataContent>부서명 (표출) </DataContent>,
+            content: <DataContent>{proposalDetail?.proposeDept} (표출) </DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `직위` },
-            content: <DataContent>직위명 (표출)</DataContent>,
+            content: <DataContent>{proposalDetail?.proposePosition} (표출)</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `연락처` },
-            content: <DataContent>010-0000-0000</DataContent>,
+            content: <DataContent>{proposalDetail?.proposeTel}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `이메일` },
-            content: <DataContent>email@email.com</DataContent>,
+            content: <DataContent>{proposalDetail?.proposeEmail}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `주소` },
-            content: <DataContent>경기도 성남시 분당구 분당로 47 한국정보통신기술협회</DataContent>,
+            content: <DataContent>{proposalDetail?.proposeAddress}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `비고` },
-            content: <DataContent>비고 내용</DataContent>,
+            content: <DataContent>..</DataContent>,
         },
         {
             title: {
