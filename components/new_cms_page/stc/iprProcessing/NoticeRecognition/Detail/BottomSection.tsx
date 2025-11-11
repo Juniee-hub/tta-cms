@@ -4,7 +4,12 @@ import { useRouter } from 'next/navigation';
 import Button from '@/components/ui/new-cms/Button';
 import { BottomContainer } from '@/components/new_cms/stc/container';
 
-export default function BottomSection() {
+
+interface Props {
+    iprNotifyDetail: any
+}
+
+export default function BottomSection({ iprNotifyDetail }: Props) {
     const router = useRouter();
     const onClickListButton = () => {
         router.push('/stc/iprProcessing/noticeRecognition');

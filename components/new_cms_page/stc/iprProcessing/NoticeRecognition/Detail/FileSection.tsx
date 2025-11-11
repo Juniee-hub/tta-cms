@@ -2,7 +2,10 @@
 import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import { SingleFileInput } from '@/components/new_cms/stc/input';
 
-export default function FileSection() {
+interface Props {
+    iprNotifyDetail: any
+}
+export default function FileSection({ iprNotifyDetail }: Props) {
     const TableTop = () => {
         const TABLE_DATA_TOP = [
             {
