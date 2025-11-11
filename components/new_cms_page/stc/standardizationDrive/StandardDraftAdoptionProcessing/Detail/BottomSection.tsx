@@ -1,13 +1,42 @@
 'use client';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
 import { HistoryModal } from '@/components/new_cms/stc/modal';
 import { BottomContainer } from '@/components/new_cms/stc/container';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
 
 export default function BottomSection() {
     const router = useRouter();
     const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
+    const searchParams = useSearchParams();
+    const choanNo = searchParams.get('choanNo')
+
+    // 이력관리 
+    const {
+        data: adoptDraftHistory,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard', 'adopt-draft', 'history', choanNo],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/adopt-draft/history`;
+            const response = await axios.post(apiUrl, {
+                choanNo,
+            });
+
+            return response.data;
+        },
+        select: (data) => data.historyList.map((item) => ({
+            ...item,
+            state: item.dealingName,
+            date: item.chuchuDate,
+            content: item.content,
+            id: item.primarykeyField
+        })),
+        enabled: !!choanNo,
+    });
 
     const onClickListButton = () => {
         router.push('/stc/standardizationDrive/standardDraftAdoptionProcessing');
@@ -48,7 +77,7 @@ export default function BottomSection() {
                 }}
             />
 
-            {isHistoryModalOpen && <HistoryModal onClose={setIsHistoryModalOpen} />}
+            {isHistoryModalOpen && <HistoryModal list={adoptDraftHistory} onClose={setIsHistoryModalOpen} />}
         </>
     );
 }
