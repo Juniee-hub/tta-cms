@@ -15,6 +15,7 @@ interface Props {
 
 const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
     const router = useRouter();
+
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[60px]', className: `text-center` },
         { key: 'rn', label: 'No.', width: 'w-[60px]', className: `text-center` },
@@ -100,6 +101,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                                 isSelected={selectedRows.includes(String(data.id))}
                                 onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
                                 columns={columns}
+                                redirectUrl={`/stc/standardizationDrive/processTaskProposalReview/detail?pk=${data.id}&proposeNo=${data.proposeNo}`}
                             />
                         );
                     })}
