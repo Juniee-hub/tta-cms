@@ -1,5 +1,6 @@
 import Title from '@/components/ui/new-cms/Title';
 import Button from '@/components/ui/new-cms/Button';
+
 export default function TitleSection() {
     const TITLE = `정보통신단체표준`;
     return (

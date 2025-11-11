@@ -10,17 +10,21 @@ import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalenda
 import { SingleFileInput } from '@/components/new_cms/stc/input';
 import { InformationCommunicationSortModal } from '@/components/new_cms/stc/modal';
 
-export default function TableSection() {
+interface Props {
+    associationStandardDetail?: any
+}
+export default function TableSection({ associationStandardDetail }: Props) {
     const [isModalOpen, setIsModalOpen] = useState(false);
+
     const [data, setData] = useState({
-        '기능 Domain 분류-대분류-D': 'D',
-        '기능 Domain 분류-대분류': '',
-        '기능 Domain 분류-소분류-D2': 'D2',
-        '기능 Domain 분류-소분류': '',
-        'Technology Domain 분류-대분류-I': 'I',
-        'Technology Domain 분류-대분류': '',
-        'Technology Domain 분류-소분류-I1': 'I1',
-        'Technology Domain 분류-소분류': '',
+        '기능 Domain 분류-대분류-D': associationStandardDetail?.aValueL,
+        '기능 Domain 분류-대분류': associationStandardDetail?.aValueL,
+        '기능 Domain 분류-소분류-D2': associationStandardDetail?.aValueM,
+        '기능 Domain 분류-소분류': associationStandardDetail?.aValueM,
+        'Technology Domain 분류-대분류-I': associationStandardDetail?.sValueL,
+        'Technology Domain 분류-대분류': associationStandardDetail?.sValueL,
+        'Technology Domain 분류-소분류-I1': associationStandardDetail?.sValueM,
+        'Technology Domain 분류-소분류': associationStandardDetail?.sValueM,
     });
 
     const SORTCODE_DROPDOWN_ITEMS = [
@@ -40,8 +44,9 @@ export default function TableSection() {
         '전기통신기반분야',
     ];
     const [sortCode, setSortCode] = useState('공통기반기술분야');
-    const [classification, setClassification] = useState('선택');
-    const [isAbolition, setIsAboliton] = useState('선택');
+    // 구분
+    const [classification, setClassification] = useState(associationStandardDetail?.section);
+    const [isAbolition, setIsAboliton] = useState(associationStandardDetail?.ownedSection === 'Y' ? '폐지' : '폐지아님님');
 
     function onChangeData(key: string, data: string) {
         setData((prev) => ({ ...prev, [key]: data }));
@@ -64,6 +69,18 @@ export default function TableSection() {
     const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== label ? currentValue : label}`;
     };
+
+    // 오류 정정 테이블 데이터 생성
+    const corNoList = ((associationStandardDetail?.corNo ?? '').split('$')) ?? []
+    const fileNameList = ((associationStandardDetail?.filenameCor ?? '').split('$')) ?? []
+    const corDate = ((associationStandardDetail?.corDate ?? '').split('$')) ?? []
+    const error_data_list = corNoList.map((item, index) => {
+        return ({
+            corNo: item,
+            fileName: fileNameList?.[index] ?? '',
+            date: corDate?.[index] ?? ''
+        })
+    })
 
     const standard_history_table_columns = [
         { key: '표준명', label: '표준명', width: 'w-full', className: `text-center` },
@@ -139,54 +156,67 @@ export default function TableSection() {
         },
     ];
 
-    const [ttsStandardNum, setTtsStandardNum] = useState('TTA-00-0000');
-    const [ttsDate, setTtsDate] = useState('YYYY-MM-DD');
-    const [manageNum, setManageNum] = useState('TTA0000000');
-    const [seq, setSeq] = useState('001');
-    const [manageMaxNum, setManageMaxNum] = useState('TTA0000000');
-    const [orgNum, setOrgNum] = useState('00');
-    const [orgName, setOrgName] = useState('전략계획위원회');
-    const [chargeOrgLeft, setChargeOrgLeft] = useState('SPC.');
-    const [chargeOrgRight, setChargeOrgRight] = useState('SPC.');
-    const [page, setPage] = useState(`00`);
-    const [publishOrg, setPublishOrg] = useState('한국정보통신기술협회(TTA)');
-    const [standardKor, setStandardKor] = useState(`정보통신단체표준 작성지침(기술보고서)`);
-    const [standardEng, setStandardEng] = useState(`Guideline for TTA Standard Drafting(Techneal Report)`);
+
+    // TTAS 표준번호
+    const [ttsStandardNum, setTtsStandardNum] = useState(associationStandardDetail?.standardNoUp);
+    // TTAS 제/개정일
+    const [ttsDate, setTtsDate] = useState(associationStandardDetail?.publishDate);
+    // 관리번호
+    const [manageNum, setManageNum] = useState(associationStandardDetail?.managementNo);
+    const [seq, setSeq] = useState(associationStandardDetail?.managementSeq);
+    const [manageMaxNum, setManageMaxNum] = useState(associationStandardDetail?.maxManagementNo);
+    // 채택위원회 차
+    const [orgNum, setOrgNum] = useState(associationStandardDetail?.taChasu);
+    // 채택위원회
+    const [orgName, setOrgName] = useState(associationStandardDetail?.commitName);
+    // 담당위원회
+    const [chargeOrgLeft, setChargeOrgLeft] = useState(associationStandardDetail?.cCommitCode);
+    // 담당위원회
+    const [chargeOrgRight, setChargeOrgRight] = useState(associationStandardDetail?.cCommitCodeSub);
+    const [page, setPage] = useState(associationStandardDetail?.totalPage);
+    // 발행기관
+    const [publishOrg, setPublishOrg] = useState(associationStandardDetail?.publishOrg);
+    // 국문표준명
+    const [standardKor, setStandardKor] = useState(associationStandardDetail?.korStandard);
+    // 영문표준명
+    const [standardEng, setStandardEng] = useState(associationStandardDetail?.engStandard);
+    // 국문내용요약
     const [summaryKor, setSummaryKor] = useState(
-        '이 기술보고서는 정보통신단체표준 작성지침을 기술한 것으로, 제5절에서는 표준 서식, 일반 작성 원칙 등 표준 작성 일반 사항에 대해, 제6절에서는 표준의 구성 요소별 작성 방법에 대해 세부적으로 기술한다.\n아울러, 부록에는 흔히 일어날 수 있는 오류 사례들과 이에 대한 올바른 장성 예시를 포함한다. 이 기술보고서는 SBG-0032/R07:2203, 「정보통신단체표준 작성요령」을 기반으로 작성되었다.'
+        associationStandardDetail?.korDesc
     );
+    // 영문내용요약
     const [summaryEng, setSummaryEng] = useState(
-        'This technical report describes the guidelines for preparing standards for information and communication organizations, and Section 5 describes general matters for standard\npreparation such as standard forms and general principles, and Section 6 describes in detail how to prepare standards for each component. In addition, the appendix includes\nexamples of common errors and examples of correct generalities. This technical report was prepared based on SBG-0032/R07:2203, 「How to prepare standards for information\nand communication organizations」.'
+        associationStandardDetail?.engDesc
     );
     const TABLE_DATA = [
         [
             {
                 title: { width: 'w-[210px]', title: `등록일자` },
-                content: <DataContent>YYYY-MM-DD</DataContent>,
+                content: <DataContent>{associationStandardDetail?.registDate}</DataContent>,
             },
             {
                 title: { width: 'w-[210px]', title: `등록자` },
-                content: <DataContent>홍길동</DataContent>,
+                content: <DataContent>{associationStandardDetail?.inpName}</DataContent>,
             },
         ],
         [
             {
                 title: { width: 'w-[210px]', title: `수정일자` },
-                content: <DataContent>YYYY-MM-DD</DataContent>,
+                content: <DataContent>-</DataContent>,
             },
             {
                 title: { width: 'w-[210px]', title: `수정자` },
-                content: <DataContent>홍길동</DataContent>,
+                content: <DataContent>-</DataContent>,
             },
         ],
         [
             {
                 title: { width: 'w-[210px]', title: `자료코드` },
-                content: <Input name="자료코드" />,
+                content: <Input name="자료코드" value={associationStandardDetail?.materialCode} />,
             },
             {
                 title: { width: 'w-[210px]', title: `과제번호` },
-                content: <Input name="과제번호" />,
+                content: <Input name="과제번호" value={associationStandardDetail?.subjectCode} />,
             },
         ],
         [
@@ -229,7 +259,7 @@ export default function TableSection() {
             },
             {
                 title: { width: 'w-[210px]', title: `소트번호` },
-                content: <Input name="소트번호" />,
+                content: <Input name="소트번호" defaultValue={associationStandardDetail?.snum} />,
             },
         ],
         {
@@ -366,17 +396,17 @@ export default function TableSection() {
         [
             {
                 title: { width: 'w-[210px]', title: `구표준번호` },
-                content: <Input name="구표준번호" />,
+                content: <Input name="구표준번호" defaultValue={associationStandardDetail?.releaseStd} />,
             },
             {
                 title: { width: 'w-[210px]', title: `구표준 제개정일` },
-                content: <Input name="구표준 제개정일" />,
+                content: <Input name="구표준 제개정일" defaultValue={associationStandardDetail?.releaseDate} />,
             },
         ],
         [
             {
                 title: { width: 'w-[210px]', title: `국제관련표준` },
-                content: <Input name="국제관련표준" />,
+                content: <Input name="국제관련표준" defaultValue={associationStandardDetail?.releaseIntstd} />,
             },
             {
                 title: { width: 'w-[210px]', title: `구분` },
@@ -458,11 +488,11 @@ export default function TableSection() {
         [
             {
                 title: { width: 'w-[210px]', title: `입고일자` },
-                content: <Input name="입고일자" />,
+                content: <Input name="입고일자" defaultValue={associationStandardDetail?.wareDate} />,
             },
             {
                 title: { width: 'w-[210px]', title: `폐지일자` },
-                content: <Input name="폐지일자" />,
+                content: <Input name="폐지일자" defaultValue={associationStandardDetail?.disueDate} />,
             },
         ],
         {
@@ -483,7 +513,7 @@ export default function TableSection() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {standard_history_table_mock_datas.map((data, idx) => {
+                                {error_data_list.map((data, idx) => {
                                     return <TitleTopTableRowCell key={data.id + idx} data={data} columns={standard_history_table_columns} />;
                                 })}
                             </tbody>
