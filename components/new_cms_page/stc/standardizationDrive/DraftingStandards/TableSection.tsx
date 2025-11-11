@@ -1,6 +1,8 @@
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 
 import Button from '@/components/ui/new-cms/Button';
+import axios from '@/lib/axios';
+import { useMutation } from '@tanstack/react-query';
 import Image from 'next/image';
 
 interface Props {
@@ -10,26 +12,30 @@ interface Props {
     onClickRowSelectButton: (id: string) => void;
     onClickSelectAllButton: (id: string[]) => void;
     onClickUnSelectAllButton: () => void;
+    onDownloadExcel: () => void
     totalCount: number;
 }
 
-const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
+
+const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, onDownloadExcel, totalCount }: Props) => {
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[50px]', className: `text-center` },
-        { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center` },
-
-        { key: 'taskNum', label: '과제번호', width: 'w-full', className: `text-center` },
-        { key: 'draftNum', label: '초안번호', width: 'w-full', className: `text-center` },
-        { key: 'classification', label: '과제 구분', width: 'w-[100px]', className: `text-center` },
-        { key: 'sort', label: '표준 종류', width: 'w-[130px]', className: `text-center` },
-        { key: 'linkText', label: '초안명', width: 'w-[400px]', className: `text-center` },
-        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
+        { key: 'rn', label: 'No.', width: 'w-[100px]', className: `text-center` },
+        { key: 'taskNo', label: '과제번호', width: 'w-full', className: `text-center` },
+        { key: 'choanNo', label: '초안번호', width: 'w-full', className: `text-center` },
+        { key: 'kindStdNm', label: '과제 구분', width: 'w-[100px]', className: `text-center` },
+        { key: 'stdSectionName', label: '표준 종류', width: 'w-[130px]', className: `text-center` },
+        { key: 'choanName', label: '초안명', width: 'w-[400px]', className: `text-center` },
+        { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
         { key: 'editor', label: '주에디터', width: 'w-full', className: `text-center` },
-        { key: 'status', label: '처리단계', width: 'w-full', className: `text-center` },
+        { key: 'dealingName', label: '처리단계', width: 'w-full', className: `text-center` },
     ];
+
     const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장
+        onDownloadExcel();
     };
+
     const onClickResortButton = () => {
         //TODO: 재정렬 기존 ‘출력검색‘
     };
@@ -97,6 +103,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                                 isSelected={selectedRows.includes(String(data.id))}
                                 onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
                                 columns={columns}
+                                redirectUrl={`/stc/standardizationDrive/draftingStandards/detail?choanNo=${data.choanNo}`}
                             />
                         );
                     })}

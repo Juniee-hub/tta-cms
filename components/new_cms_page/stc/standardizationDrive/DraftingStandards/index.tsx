@@ -3,22 +3,35 @@
 import { useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
-import SearchSection from './SearchSection';
+import SearchSection, { DROPDOWN_ITEMS } from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
     cate: string;
     searchValue: string;
 }
 
+interface TableDataType {
+    totalCount: number
+}
+
 const TITLE = `표준초안작성`;
 
 const DraftingStandards = () => {
+    const pageSize = 10;
+
     const [searchState, setSearchState] = useState<SearchType>({
         cate: `선택`,
         searchValue: ``,
     });
+
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
+    })
 
     const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -31,6 +44,27 @@ const DraftingStandards = () => {
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
+    const { mutateAsync: downloadExcel } = useMutation({
+        mutationFn: async () => {
+            let search: undefined | string = undefined;
+            if (searchState.cate !== '전체' && searchState.cate !== '선택') {
+                search = DROPDOWN_ITEMS.findIndex((item) => item === searchState.cate) * 10 + ''
+            }
+
+            const response = axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/prepare-draft/list/excel`, {
+                pageSize,
+                currentPage,
+                search,
+                data: searchState.searchValue
+            })
+            return (await response).data;
+        }
+    })
+
+    const onDownloadExcel = () => {
+        downloadExcel();
+    }
+
     const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
     };
@@ -42,141 +76,68 @@ const DraftingStandards = () => {
     };
 
     const onSubmit = () => {
-        // TODO: 추후 검색 기능 추가 시 사용
+        refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
         router.push(`/stc/standardizationDrive/draftingStandards?page=${pageNumber}`);
     };
 
-    const mockData = [
-        {
-            taskNum: '00000000',
-            draftNum: '0000-0000-00',
-            classification: `제정`,
-            sort: `표준`,
-            linkText: { link: `/stc/standardizationDrive/draftingStandards/detail`, data: `초안명 00`, param: { sort: `(구분_표준)` } },
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-            draftNum: '0000-0000-00',
-            classification: `개정`,
-            sort: `기술보고서`,
-            linkText: { link: `/stc/standardizationDrive/draftingStandards/detail`, data: `초안명 00`, param: { sort: `(구분_기술보고서)` } },
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-            draftNum: '0000-0000-00',
-            classification: `폐지`,
-            sort: `기술규격`,
-            linkText: { link: `/stc/standardizationDrive/draftingStandards/detail`, data: `초안명 00`, param: { sort: `(구분_기술규격)` } },
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-            draftNum: '0000-0000-00',
-            classification: `제정`,
-            sort: `표준`,
-            linkText: { link: `/stc/standardizationDrive/draftingStandards/detail`, data: `초안명 00`, param: { sort: `(구분_표준)` } },
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-            draftNum: '0000-0000-00',
-            classification: `개정`,
-            sort: `기술보고서`,
-            linkText: { link: `/stc/standardizationDrive/draftingStandards/detail`, data: `초안명 00`, param: { sort: `(구분_기술보고서)` } },
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-            draftNum: '0000-0000-00',
-            classification: `폐지`,
-            sort: `기술규격`,
-            linkText: { link: `/stc/standardizationDrive/draftingStandards/detail`, data: `초안명 00`, param: { sort: `(구분_기술규격)` } },
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-            draftNum: '0000-0000-00',
-            classification: `제정`,
-            sort: `표준`,
-            linkText: { link: `/stc/standardizationDrive/draftingStandards/detail`, data: `초안명 00`, param: { sort: `(구분_표준)` } },
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-            draftNum: '0000-0000-00',
-            classification: `개정`,
-            sort: `기술보고서`,
-            linkText: { link: `/stc/standardizationDrive/draftingStandards/detail`, data: `초안명 00`, param: { sort: `(구분_기술보고서)` } },
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-            draftNum: '0000-0000-00',
-            classification: `폐지`,
-            sort: `기술규격`,
-            linkText: { link: `/stc/standardizationDrive/draftingStandards/detail`, data: `초안명 00`, param: { sort: `(구분_기술규격)` } },
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-        {
-            taskNum: '00000000',
-            draftNum: '0000-0000-00',
-            classification: `제정`,
-            sort: `표준`,
-            linkText: { link: `/stc/standardizationDrive/draftingStandards/detail`, data: `초안명 00`, param: { sort: `(구분_표준)` } },
-            org: `관련 표준화위원회`,
-            editor: `홍길동`,
-            status: `초안작성중`,
-        },
-    ];
+    const {
+        data: standardPrepareDraftApiResponse,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard-prepare-draft-list', currentPage],
+        queryFn: async () => {
+            let search: undefined | string = undefined;
+            if (searchState.cate !== '전체' && searchState.cate !== '선택') {
+                search = DROPDOWN_ITEMS.findIndex((item) => item === searchState.cate) * 10 + ''
+            }
 
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/prepare-draft/list`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+                search,
+                data: searchState.searchValue
+            });
 
-    const ids = mockDataWithId.map((item) => item.id);
+
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
+            return response.data;
+        },
+        select: (data) => data.body.list.map((item) => ({
+            ...item,
+            id: item.pk
+        })),
+    });
+
+    const ids = (standardPrepareDraftApiResponse ?? []).map((item) => item.pk);
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>{TITLE}</Title>
             <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <TableSection
-                mockData={mockDataWithId}
+                mockData={standardPrepareDraftApiResponse ?? []}
                 ids={ids}
                 selectedRows={selectedRows}
                 onClickRowSelectButton={onClickRowSelectButton}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
-                totalCount={10}
+                onDownloadExcel={onDownloadExcel}
+                totalCount={tableData.totalCount}
             />
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}
-                renderCount={10}
-                totalCount={30}
+                renderCount={pageSize}
+                totalCount={Math.ceil(tableData.totalCount / pageSize)}
                 selectedRows={selectedRows}
                 ids={ids}
                 onClickSelectAllButton={onClickSelectAllButton}
