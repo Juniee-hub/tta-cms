@@ -1,7 +1,9 @@
+'use client';
 import { useRouter } from 'next/navigation';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
+
 
 interface Props {
     mockData: { [key: string]: any }[];
@@ -16,8 +18,11 @@ interface Props {
 const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
     const router = useRouter();
 
-    const onMoveDetail = () => {
-        router.push('/stc/standardizationDrive/acceptanceAssignmentProposals/detail');
+    const onMoveDetail = (data) => {
+        const url = `/stc/standardizationDrive/acceptanceAssignmentProposals/detail?pk=${encodeURIComponent(data.pk)}&proposeNo=${encodeURIComponent(
+            data.proposeNo,
+        )}`;
+        router.push(url);
     };
 
     const columns = [
@@ -118,7 +123,10 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                                 data={data}
                                 isSelected={selectedRows.includes(String(data.id))}
                                 onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
-                                columns={columns}
+                                columns={columns.map((column) => ({
+                                    ...column,
+                                    onClick: () => column.onClick(data)
+                                }))}
                             />
                         );
                     })}
