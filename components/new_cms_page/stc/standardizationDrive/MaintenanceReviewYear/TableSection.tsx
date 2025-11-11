@@ -4,7 +4,6 @@ import { useId } from 'react';
 import { MultiTableThCell, MultiTableTdCell } from '@/components/new_cms/stc/table';
 
 import { cn } from '@/lib/utils';
-import { s } from '@fullcalendar/core/internal-common';
 
 const TableSection = () => {
     const id = useId();
