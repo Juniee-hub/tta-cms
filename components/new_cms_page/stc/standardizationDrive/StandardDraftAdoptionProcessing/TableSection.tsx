@@ -9,26 +9,29 @@ interface Props {
     onClickRowSelectButton: (id: string) => void;
     onClickSelectAllButton: (id: string[]) => void;
     onClickUnSelectAllButton: () => void;
+    onExcelDownload: () => void
     totalCount: number;
 }
 
-const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
+const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, onExcelDownload, totalCount }: Props) => {
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[50px]', className: `text-center` },
-        { key: 'id', label: 'No.', width: 'w-[88px]', className: `text-center` },
-        { key: 'taskClassification', label: '과제구분', width: 'w-[100px]', className: `text-center` },
-        { key: 'standardSort', label: '표준종류', width: 'w-[100px]', className: `text-center` },
-        { key: 'taskNum', label: '과제번호', width: 'w-[130px]', className: `text-center` },
-        { key: '표준명', label: '표준명', width: 'w-full', className: `text-center` },
-        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
-        { key: 'status', label: '처리단계', width: 'w-[140px]', className: `text-center` },
-        { key: 'dateRange', label: '의견수렴기간', width: 'w-[360px]', className: `text-center` },
-        { key: 'opinion', label: '의견서', width: 'w-[100px]', className: `text-center` },
-        { key: 'contact', label: '연락책임자', width: 'w-[120px]', className: `text-center` },
+        { key: 'rn', label: 'No.', width: 'w-[88px]', className: `text-center` },
+        { key: 'kindStdNm', label: '과제구분', width: 'w-[100px]', className: `text-center` },
+        { key: 'stdSectionName', label: '표준종류', width: 'w-[100px]', className: `text-center` },
+        { key: '', label: '과제번호', width: 'w-[130px]', className: `text-center` },
+        { key: 'proposeName', label: '표준명', width: 'w-full', className: `text-center` },
+        { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
+        { key: 'dealingName', label: '처리단계', width: 'w-[140px]', className: `text-center` },
+        { key: '', label: '의견수렴기간', width: 'w-[360px]', className: `text-center` },
+        { key: '', label: '의견서', width: 'w-[100px]', className: `text-center` },
+        { key: '', label: '연락책임자', width: 'w-[120px]', className: `text-center` },
     ];
     const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장
+        onExcelDownload();
     };
+
     const onClickResortButton = () => {
         //TODO: 재정렬 기존 ‘출력검색‘
     };
