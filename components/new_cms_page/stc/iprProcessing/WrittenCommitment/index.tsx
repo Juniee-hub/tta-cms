@@ -3,22 +3,45 @@
 import { useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
-import SearchSection from './SearchSection';
+import SearchSection, { DROPDOWN_ITEMS } from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
     cate: string;
     searchValue: string;
 }
 
+interface SearchParams {
+    search: undefined | string;
+    data: undefined | string;
+}
+
+interface TableDataType {
+    totalCount: number
+}
+
 const TITLE = `IPR 확약서`;
 
 const WrittenCommitment = () => {
+    const pageSize = 10;
+
     const [searchState, setSearchState] = useState<SearchType>({
         cate: `선택`,
         searchValue: ``,
     });
+
+    const [searchParamsState, setSearchParamsState] = useState<SearchParams>({
+        search: undefined,
+        data: undefined,
+    });
+
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
+    })
 
     const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -26,115 +49,84 @@ const WrittenCommitment = () => {
             [key]: value,
         }));
     };
+
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
     const onSubmit = () => {
-        // TODO: 추후 검색 기능 추가 시 사용
+        if (searchState.cate !== '전체' && searchState.cate !== '선택') {
+            if (searchState.searchValue == '') {
+                return;
+            }
+
+            let search: undefined | string = undefined;
+            if (searchState.cate !== '전체' && searchState.cate !== '선택') {
+                search = DROPDOWN_ITEMS.find((item) => item.label === searchState.cate)?.value ?? '';
+            }
+
+            setSearchParamsState({
+                search: search,
+                data: searchState.searchValue,
+            })
+        } else {
+            setSearchParamsState({
+                search: undefined,
+                data: undefined,
+            })
+        }
+
+        refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
         router.push(`/stc/iprProcessing/writtenCommitment?page=${pageNumber}`);
     };
-    function onMoveDetail() {
-        router.push('/stc/iprProcessing/writtenCommitment/detail');
-    }
 
-    const mockData = [
-        {
-            '관련 번호': '0000-0000',
-            '관련 표준명': '표준명',
-            지식재산권자: '한국전자기술연구원',
-            '건 수': `00`,
-            제출일: `YYYY-MM-DD`,
-            onClick: onMoveDetail,
-        },
-        {
-            '관련 번호': '0000-0000',
-            '관련 표준명': '표준명',
-            지식재산권자: '㈜위니텍',
-            '건 수': `00`,
-            제출일: `YYYY-MM-DD`,
-            onClick: onMoveDetail,
-        },
-        {
-            '관련 번호': '0000-0000',
-            '관련 표준명': '표준명',
-            지식재산권자: '한국전자기술연구원',
-            '건 수': `00`,
-            제출일: `YYYY-MM-DD`,
-            onClick: onMoveDetail,
-        },
-        {
-            '관련 번호': '0000-0000',
-            '관련 표준명': '표준명',
-            지식재산권자: '전승주',
-            '건 수': `00`,
-            제출일: `YYYY-MM-DD`,
-            onClick: onMoveDetail,
-        },
-        {
-            '관련 번호': '0000-0000',
-            '관련 표준명': '표준명',
-            지식재산권자: '세종대학교산학협력단',
-            '건 수': `00`,
-            제출일: `YYYY-MM-DD`,
-            onClick: onMoveDetail,
-        },
-        {
-            '관련 번호': '0000-0000',
-            '관련 표준명': '표준명',
-            지식재산권자: '한국전자기술연구원',
-            '건 수': `00`,
-            제출일: `YYYY-MM-DD`,
-            onClick: onMoveDetail,
-        },
-        {
-            '관련 번호': '0000-0000',
-            '관련 표준명': '표준명',
-            지식재산권자: '한국전자기술연구원',
-            '건 수': `00`,
-            제출일: `YYYY-MM-DD`,
-            onClick: onMoveDetail,
-        },
-        {
-            '관련 번호': '0000-0000',
-            '관련 표준명': '표준명',
-            지식재산권자: '한국전자기술연구원',
-            '건 수': `00`,
-            제출일: `YYYY-MM-DD`,
-            onClick: onMoveDetail,
-        },
-        {
-            '관련 번호': '0000-0000',
-            '관련 표준명': '표준명',
-            지식재산권자: '서울외국어대학원대학교 산학협력단',
-            '건 수': `00`,
-            제출일: `YYYY-MM-DD`,
-            onClick: onMoveDetail,
-        },
-        {
-            '관련 번호': '0000-0000',
-            '관련 표준명': '표준명',
-            지식재산권자: '한국전자기술연구원',
-            '건 수': `00`,
-            제출일: `YYYY-MM-DD`,
-            onClick: onMoveDetail,
-        },
-    ];
+    // table api 호출
+    const {
+        data: iprPromiseList,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard', 'ipr', 'promise', 'list', currentPage, searchParamsState.search, searchParamsState.data],
+        queryFn: async () => {
 
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/ipr/promise/list`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+                ...searchParamsState
+            });
+
+
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
+            return response.data;
+        },
+        select: (data) => data.body.list.map((item) => ({
+            ...item,
+            id: item.pk
+        })),
+    });
+
+    const ids = (iprPromiseList ?? []).map((item) => item.pk);
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
 
     return (
         <>
             <Title>{TITLE}</Title>
             <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
-            <TableSection mockData={mockDataWithId} totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <TableSection mockData={iprPromiseList ?? []} totalCount={tableData.totalCount} />
+            <BottomSection
+                currentPage={currentPage}
+                onPageChange={onPageChange}
+                renderCount={pageSize}
+                totalCount={Math.ceil(tableData.totalCount / pageSize)}
+            />
         </>
     );
 };

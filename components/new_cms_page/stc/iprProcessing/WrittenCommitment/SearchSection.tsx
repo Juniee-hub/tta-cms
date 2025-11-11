@@ -4,7 +4,19 @@ import { SearchType } from '.';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 
-const DROPDOWN_ITEMS = ['전체', '관련 번호', '관련 표준명', '지식재산권자', '건 수', '제출일'];
+export const DROPDOWN_ITEMS = [{
+    label: '전체', value: undefined
+}, {
+    label: '관련 번호', value: 'std_no'
+}, {
+    label: '관련 표준명', value: 'std_name'
+}, {
+    label: '지식재산권자', value: 'cap_name '
+}, {
+    label: '건 수', value: 'count'
+}, {
+    label: '제출일', value: 'submit_date'
+}];
 
 interface Props {
     searchState: SearchType;
@@ -14,15 +26,20 @@ interface Props {
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     const onChangeDropdownLabel = (label: string, currentValue: string) => {
-        return `${currentValue !== label ? currentValue : label}`;
+        if (currentValue === undefined) {
+            return currentValue;
+        }
+
+        const item = DROPDOWN_ITEMS.find((item) => item.label === currentValue);
+        return item?.label ?? label;
     };
 
     return (
         <SearchContainer>
             <SearchInnerContainer>
                 <Dropdown
-                    label={onChangeDropdownLabel('10', searchState.cate)}
-                    items={DROPDOWN_ITEMS}
+                    label={onChangeDropdownLabel('선택', searchState.cate)}
+                    items={DROPDOWN_ITEMS.map((item) => item.label)}
                     currentValue={searchState.cate}
                     onChangeValue={(value) => onSearchChange('cate', value)}
                     className="min-w-[250px]"
