@@ -9,12 +9,14 @@ export default function BottomSection() {
     function onClickBackButton() {
         router.push('/stc/committeeMeeting/registerMeetingSchedule');
     }
+
     function onClickRegisterButton() {
         if (window.confirm('수정하시겠습니까?')) {
             //TODO: 수정 이벤트 추가
             router.push('/stc/committeeMeeting/registerMeetingSchedule');
         }
     }
+
     function onClickDeleteButton() {
         if (window.confirm('삭제하시겠습니까?')) {
             //TODO: 수정 이벤트 추가

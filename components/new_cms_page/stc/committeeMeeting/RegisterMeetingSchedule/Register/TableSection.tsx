@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Input from '@/components/ui/new-cms/Input';
@@ -7,7 +8,30 @@ import Textarea from '@/components/ui/new-cms/Textarea';
 import { SingleFileInput } from '@/components/new_cms/stc/input';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
 
+import Button from '@/components/ui/new-cms/Button';
+import { BottomContainer } from '@/components/new_cms/stc/container';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import dayjs from 'dayjs';
+
+interface MeetingRegisterData {
+    "meetingSdate"?: string
+    "meetingEdate"?: string
+    "entryDate"?: string
+    "commitCode"?: string
+    "meetingKind"?: string
+    "meetingChasu"?: number
+    "meetingSection"?: string
+    "meetingPlace"?: string
+    "meetingContents"?: string
+    "entryName"?: string
+    "startTime"?: string
+    "endTime"?: string
+}
+
 export default function TableSection() {
+    const router = useRouter();
+
     const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== label ? currentValue : label}`;
     };
@@ -15,10 +39,22 @@ export default function TableSection() {
         해당위원회: `표준총회(TA)`,
         회의구분: `정기회의`,
         회의형태: `대면회의`,
+        회의차수: undefined,
+        회의시작일자: undefined,
+        회의종료일자: undefined,
+        회의시작시간: undefined,
+        회의종료시간: undefined,
+        회의장소: undefined,
+        회의내용: undefined,
     });
 
     function onChangeFormData(key: string, value: string) {
+        console.log(key, value);
         setFormData((prev) => ({ ...prev, [key]: value }));
+    }
+
+    function onClickBackButton() {
+        router.push('/stc/committeeMeeting/registerMeetingSchedule');
     }
 
     const ORG_DROPDOWN_ITEMS = [
@@ -96,36 +132,104 @@ export default function TableSection() {
         },
         {
             title: { width: `w-[210px]`, title: `회의차수` },
-            content: <Input name="회의차수" className="w-[492px]" />,
+            content: <Input name="회의차수" className="w-[492px]" value={formData.회의차수} onChange={(e) => onChangeFormData('회의차수', e.currentTarget.value)} />,
         },
         {
             title: { width: `w-[210px]`, title: `회의시작일자` },
-            content: <FormInputCalendar width="w-[492px]" name="회의시작일자" />,
+            content: <FormInputCalendar name="회의시작일자" value={formData.회의시작일자 ? formData.회의시작일자 : ''} onChange={(value) => onChangeFormData('회의시작일자', dayjs(value).format('YYYY-MM-DD'))} width="w-[492px]" />,
         },
         {
             title: { width: `w-[210px]`, title: `회의종료일자` },
-            content: <FormInputCalendar width="w-[492px]" name="회의종료일자" />,
+            content: <FormInputCalendar name="회의종료일자" value={formData.회의종료일자 ? formData.회의종료일자 : ''} onChange={(value) => onChangeFormData('회의종료일자', dayjs(value).format('YYYY-MM-DD'))} width="w-[492px]" />,
         },
         {
             title: { width: `w-[210px]`, title: `회의시작시간` },
-            content: <Input name="회의시작시간" className="w-[492px]" />,
+            content: <Input name="회의시작시간" className="w-[492px]" value={formData.회의시작시간} onChange={(e) => onChangeFormData('회의시작시간', e.currentTarget.value)} />,
         },
         {
             title: { width: `w-[210px]`, title: `회의종료시간` },
-            content: <Input name="회의종료시간" className="w-[492px]" />,
+            content: <Input name="회의종료시간" className="w-[492px]" value={formData.회의종료시간} onChange={(e) => onChangeFormData('회의종료시간', e.currentTarget.value)} />,
         },
         {
             title: { width: `w-[210px]`, title: `회의장소` },
-            content: <Input name="회의장소" className="w-[492px]" />,
+            content: <Input name="회의장소" className="w-[492px]" value={formData.회의장소} onChange={(e) => onChangeFormData('회의장소', e.currentTarget.value)} />,
         },
         {
             title: { width: `w-[210px]`, title: `회의내용` },
-            content: <Textarea className="h-[110px] max-w-[492px]" name="회의내용" />,
+            content: <Textarea className="h-[110px] w-[492px]" name="회의내용" value={formData.회의내용} onChange={(e) => onChangeFormData('회의내용', e.currentTarget.value)} />,
         },
         {
             title: { width: `w-[210px]`, title: `파일첨부` },
             content: <SingleFileInput height="h-[44px]" />,
         },
     ];
-    return <TitleLeftTable data={table_data} variant="gray" className="border-t-[1px] border-t-[#131416]" />;
+
+    const queryClient = useQueryClient();
+
+    const { mutateAsync: registerMeeting } = useMutation({
+        mutationFn: async (data: MeetingRegisterData) => {
+            const url = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/meeting/register`
+            const response = await axios.post(url, data)
+            return response.data;
+        }
+    })
+
+
+    async function refetch() {
+        await queryClient.invalidateQueries({
+            queryKey: ['standard', 'meeting', 'list']
+        })
+    }
+
+
+    async function onClickRegisterButton() {
+        if (window.confirm('등록하시겠습니까?')) {
+            try {
+                await registerMeeting({
+                    meetingSdate: formData.회의시작시간,
+                    meetingEdate: formData.회의종료일자,
+                    meetingKind: formData.회의구분,
+                    meetingChasu: formData.회의차수,
+                    meetingSection: formData.회의형태,
+                    meetingContents: formData.회의내용,
+                    startTime: formData.회의시작시간,
+                    endTime: formData.회의종료시간,
+                    meetingPlace: formData.회의장소,
+                })
+
+                await refetch();
+
+                //TODO: 등록 이벤트 추가
+                alert('등록되었습니다.')
+                router.push('/stc/committeeMeeting/registerMeetingSchedule');
+            } catch (error) {
+                alert('등록에 실패했습니다.')
+            }
+        }
+    }
+
+    return (
+        <>
+            <TitleLeftTable data={table_data} variant="gray" className="border-t-[1px] border-t-[#131416]" />
+            <BottomContainer
+                variant="buttons"
+                buttons={{
+                    justify: `between`,
+                    mt: `mt-0`,
+                    left: (
+                        <Button width="w-[120px]" variant="default" onClick={onClickBackButton} fontWeight="bold">
+                            뒤로
+                        </Button>
+                    ),
+                    right: (
+                        <>
+                            <Button width="w-[120px]" variant="navy" onClick={onClickRegisterButton} fontWeight="bold">
+                                등록
+                            </Button>
+                        </>
+                    ),
+                }}
+            />
+        </>
+    )
 }

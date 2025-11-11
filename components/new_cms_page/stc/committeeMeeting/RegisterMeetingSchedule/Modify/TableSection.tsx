@@ -6,22 +6,37 @@ import Input from '@/components/ui/new-cms/Input';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import { SingleFileInput } from '@/components/new_cms/stc/input';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
+import { BottomContainer } from '@/components/new_cms/stc/container';
+import Button from '@/components/ui/new-cms/Button';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import axios from '@/lib/axios';
 
-export default function TableSection() {
+
+interface Props {
+    meetingDetail: any
+}
+
+export default function TableSection({ meetingDetail }: Props) {
+    const router = useRouter()
+    const searchParams = useSearchParams();
+    const meetingNo = searchParams.get('meetingNo')
+
     const onChangeDropdownLabel = (label: string, currentValue: string) => {
         return `${currentValue !== label ? currentValue : label}`;
     };
+
     const [formData, setFormData] = useState({
-        해당위원회: `운영위원회(CC)`,
-        회의구분: `정기회의`,
-        회의형태: `대면회의`,
-        회의차수: `000`,
-        회의시작일자: new Date(),
-        회의종료일자: new Date(),
-        회의시작시간: `HH:MM`,
-        회의종료시간: `HH:MM`,
-        회의장소: `미정`,
-        회의내용: `000차 운영위원회`,
+        해당위원회: meetingDetail?.korName,
+        회의구분: meetingDetail?.meetingKind,
+        회의형태: meetingDetail?.meetingSection,
+        회의차수: meetingDetail?.meetingChasu,
+        회의시작일자: meetingDetail?.meetingSdate ? new Date(meetingDetail?.meetingSdate) : new Date(),
+        회의종료일자: meetingDetail?.meetingEdate ? new Date(meetingDetail?.meetingEdate) : new Date(),
+        회의시작시간: meetingDetail?.startTime,
+        회의종료시간: meetingDetail?.endTime,
+        회의장소: meetingDetail?.meetingPlace,
+        회의내용: meetingDetail?.meetingContents,
     });
 
     function onChangeFormData(key: string, value: any) {
@@ -134,5 +149,109 @@ export default function TableSection() {
             content: <SingleFileInput height="h-[44px]" />,
         },
     ];
-    return <TitleLeftTable data={table_data} variant="gray" className="border-t-[1px] border-t-[#131416]" />;
+
+
+    const queryClient = useQueryClient();
+
+    const { mutateAsync: updateMeeting } = useMutation({
+        mutationFn: async (data) => {
+            const url = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/meeting/update`
+            const response = await axios.post(url, data)
+            return response.data;
+        }
+    })
+
+    const { mutateAsync: deleteMeeting } = useMutation({
+        mutationFn: async () => {
+            const url = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/meeting/delete`
+            const response = await axios.post(url, {
+                meetingNo
+            })
+            return response.data;
+        }
+    })
+
+
+    async function refetch() {
+        await queryClient.invalidateQueries({
+            queryKey: ['standard', 'meeting', 'list']
+        })
+    }
+
+    function onClickBackButton() {
+        router.push('/stc/committeeMeeting/registerMeetingSchedule');
+    }
+
+    async function onClickRegisterButton() {
+        if (window.confirm('수정하시겠습니까?')) {
+            try {
+                await updateMeeting({
+                    ...meetingDetail,
+                    "meetingSdate": formData.회의시작시간,
+                    "meetingEdate": formData.회의종료일자,
+                    "meetingKind": formData.회의구분,
+                    "meetingChasu": formData.회의차수,
+                    "meetingSection": formData.회의형태,
+                    "meetingContents": formData.회의내용,
+                    // "modDate": "2023-11-15",
+                    // "modName": "홍길동",
+                    "startTime": formData.회의시작시간,
+                    "endTime": formData.회의종료시간,
+                    // "meetingStime": "14:00",
+                    "meetingPlace": formData.회의장소,
+                    // "leader": "김리더",
+                    // "lpeCode": "LPE001"
+                });
+                await refetch();
+                alert('수정되었습니다.')
+                router.push('/stc/committeeMeeting/registerMeetingSchedule');
+            } catch (error) {
+                alert('회의 일정 수정정 실패했습니다.')
+
+            }
+        }
+    }
+
+    async function onClickDeleteButton() {
+        if (window.confirm('삭제하시겠습니까?')) {
+            try {
+                await deleteMeeting();
+                await refetch();
+                alert('삭제제되었습니다.');
+                router.push('/stc/committeeMeeting/registerMeetingSchedule');
+
+            } catch (error) {
+                alert('회의 일정 삭제에 실패했습니다.')
+            }
+        }
+    }
+
+    return (
+        <>
+            <TitleLeftTable data={table_data} variant="gray" className="border-t-[1px] border-t-[#131416]" />
+            <BottomContainer
+                variant="buttons"
+                buttons={{
+                    justify: `between`,
+                    mt: `mt-0`,
+                    left: (
+                        <Button width="w-[120px]" variant="default" onClick={onClickBackButton} fontWeight="bold">
+                            뒤로
+                        </Button>
+                    ),
+                    right: (
+                        <>
+                            {' '}
+                            <Button width="w-[120px]" variant="red" onClick={onClickDeleteButton} fontWeight="bold">
+                                삭제
+                            </Button>
+                            <Button width="w-[120px]" variant="navy" onClick={onClickRegisterButton} fontWeight="bold">
+                                수정
+                            </Button>
+                        </>
+                    ),
+                }}
+            />
+        </>
+    );
 }

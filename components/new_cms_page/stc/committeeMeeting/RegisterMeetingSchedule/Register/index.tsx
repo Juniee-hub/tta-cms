@@ -10,7 +10,6 @@ export default function RegisterMeetingScheduleRegister() {
         <PageContentInnerContainer>
             <Title>{TITLE}</Title>
             <TableSection />
-            <BottomSection />
         </PageContentInnerContainer>
     );
 }
