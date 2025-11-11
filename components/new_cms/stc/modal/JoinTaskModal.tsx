@@ -4,13 +4,31 @@ import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '../table';
 import Textarea from '@/components/ui/new-cms/Textarea';
+import { useMutation } from '@tanstack/react-query';
+import axios from '@/lib/axios';
 
+// 이 모달은 표준화 추진 > 과제처리에서만 사용됨됨
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
 }
 
 export default function JoinTaskModal({ onClose }: Props) {
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
+
+    // TODO: API 
+    const { mutateAsync: execMutationAsync } = useMutation({
+        mutationFn: () => axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/exec/exec`, {
+            // 과제 통합
+            mode: 'insert',
+            dealingCode: '',
+            commitCode: '',
+            reason,
+            newContent: '',
+            execList: selectedRows
+        })
+    })
+
+
     const ListTable = () => {
         const columns = [
             { key: 'checkbox', label: '', width: 'w-[100px]', className: `text-center` },
