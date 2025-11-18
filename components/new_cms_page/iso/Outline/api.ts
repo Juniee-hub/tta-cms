@@ -68,7 +68,7 @@ export const useGetOverviewList = (params: OverviewListParams) => {
         queryFn: async () => {
             // Next.js 프록시를 통한 API 호출
             const endpoint = '/api/iso/overviewManage/GetOverviewList';
-            
+
             if (process.env.NODE_ENV === 'development') {
                 console.log('📋 [useGetOverviewList] 요청 시작:', {
                     endpoint,
@@ -156,7 +156,7 @@ export const useGetOverviewDetails = (tbExpCmtRef: string | number) => {
         queryFn: async () => {
             // Next.js 프록시를 통한 API 호출
             const endpoint = '/api/iso/overviewManage/GetOverviewDetails';
-            
+
             if (process.env.NODE_ENV === 'development') {
                 console.log('📄 [useGetOverviewDetails] 요청 시작:', {
                     endpoint,
@@ -173,7 +173,12 @@ export const useGetOverviewDetails = (tbExpCmtRef: string | number) => {
                 if (process.env.NODE_ENV === 'development') {
                     console.log('✅ [useGetOverviewDetails] 응답 성공:', {
                         status: response.status,
-                        data: response.data,
+                        fullResponse: response.data,
+                        result: response.data.result,
+                        secretaryList: response.data.result?.secretaryList,
+                        chairList: response.data.result?.chairList,
+                        wgList: response.data.result?.wgList,
+                        overviewContent: response.data.result?.overviewContent,
                     });
                 }
 
@@ -184,7 +189,25 @@ export const useGetOverviewDetails = (tbExpCmtRef: string | number) => {
                 }
 
                 // 응답에서 result 부분만 반환
-                return response.data.result;
+                const result = response.data.result;
+
+                // 데이터가 비어있는 경우 로깅
+                if (process.env.NODE_ENV === 'development') {
+                    if (!result.secretaryList || result.secretaryList.length === 0) {
+                        console.warn('⚠️ [useGetOverviewDetails] secretaryList가 비어있습니다.');
+                    }
+                    if (!result.chairList || result.chairList.length === 0) {
+                        console.warn('⚠️ [useGetOverviewDetails] chairList가 비어있습니다.');
+                    }
+                    if (!result.wgList || result.wgList.length === 0) {
+                        console.warn('⚠️ [useGetOverviewDetails] wgList가 비어있습니다.');
+                    }
+                    if (!result.overviewContent) {
+                        console.warn('⚠️ [useGetOverviewDetails] overviewContent가 null입니다.');
+                    }
+                }
+
+                return result;
             } catch (error: any) {
                 console.error('❌ [useGetOverviewDetails] 요청 실패:', {
                     message: error.message,
@@ -192,7 +215,18 @@ export const useGetOverviewDetails = (tbExpCmtRef: string | number) => {
                     status: error.response?.status,
                     tbExpCmtRef,
                 });
-                throw error;
+
+                // 백엔드에서 반환한 에러 메시지가 있으면 사용
+                const errorMessage = error.response?.data?.message
+                    || error.response?.data?.error
+                    || error.message
+                    || '요청 처리 중 오류가 발생했습니다.';
+
+                const enhancedError = new Error(errorMessage);
+                // 원본 에러 정보 유지
+                (enhancedError as any).response = error.response;
+                (enhancedError as any).status = error.response?.status;
+                throw enhancedError;
             }
         },
         enabled: !!tbExpCmtRef,
@@ -209,11 +243,9 @@ export interface UpdateOverviewParams {
 }
 
 export interface UpdateOverviewResponse {
-    status: number;
-    result: {
-        message?: string;
-        success?: boolean;
-    };
+    resultMsg?: string; // 성공 응답
+    code?: number; // 에러 응답
+    message?: string; // 에러 메시지
 }
 
 /**
@@ -221,7 +253,7 @@ export interface UpdateOverviewResponse {
  */
 export const updateOverview = async (params: UpdateOverviewParams): Promise<void> => {
     const endpoint = '/api/iso/overviewManage/overview';
-    
+
     if (process.env.NODE_ENV === 'development') {
         console.log('✏️ [updateOverview] 요청 시작:', {
             endpoint,
@@ -244,11 +276,21 @@ export const updateOverview = async (params: UpdateOverviewParams): Promise<void
         });
 
         if (process.env.NODE_ENV === 'development') {
-            console.log('✅ [updateOverview] 수정 성공:', response.data);
+            console.log('✅ [updateOverview] 응답 받음:', {
+                status: response.status,
+                data: response.data,
+            });
         }
 
-        if (response.data.status !== 200) {
-            throw new Error('수정에 실패했습니다.');
+        // 에러 응답 체크 (code가 있으면 에러)
+        if (response.data.code !== undefined) {
+            const errorMessage = response.data.message || '수정에 실패했습니다.';
+            throw new Error(errorMessage);
+        }
+
+        // 성공 응답 (resultMsg가 있으면 성공)
+        if (process.env.NODE_ENV === 'development' && response.data.resultMsg) {
+            console.log('✅ [updateOverview] 수정 성공:', response.data.resultMsg);
         }
     } catch (error: any) {
         console.error('❌ [updateOverview] 수정 실패:', {

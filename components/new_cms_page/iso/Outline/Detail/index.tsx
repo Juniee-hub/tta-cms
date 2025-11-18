@@ -24,7 +24,7 @@ const OutlineDetail = () => {
     const id = params?.id as string;
     const router = useRouter();
     const { toast } = useToast();
-    
+
     const [currentTap, setCurrentTap] = useState<TapType>('JTC1');
     const [content, setContent] = useState<string>('');
     const [isUpdating, setIsUpdating] = useState(false);
@@ -88,7 +88,7 @@ const OutlineDetail = () => {
 
     const SecretarySection = () => {
         const secretaryList = data?.secretaryList || [];
-        
+
         return (
             <>
                 <SubTitle>간사</SubTitle>
@@ -128,7 +128,7 @@ const OutlineDetail = () => {
 
     const ChairSection = () => {
         const chairList = data?.chairList || [];
-        
+
         return (
             <>
                 <SubTitle>의장</SubTitle>
@@ -158,7 +158,7 @@ const OutlineDetail = () => {
                                         <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.BELONG_CODE_NAME || '-'}</td>
                                         <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.USER_NAME || '-'}</td>
                                         <td className="py-3 text-center text-[15px]">
-                                            {item.TENURE_DAY_START && item.TENURE_DAY_END 
+                                            {item.TENURE_DAY_START && item.TENURE_DAY_END
                                                 ? `${formatDate(item.TENURE_DAY_START)} ~ ${formatDate(item.TENURE_DAY_END)}`
                                                 : '-'}
                                         </td>
@@ -174,7 +174,7 @@ const OutlineDetail = () => {
 
     const WGSection = () => {
         const wgList = data?.wgList || [];
-        
+
         return (
             <>
                 <SubTitle>WG</SubTitle>
@@ -208,7 +208,7 @@ const OutlineDetail = () => {
                                         <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.COUNTRY_CODE_NAME || '-'}</td>
                                         <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.USER_NAME || '-'}</td>
                                         <td className="py-3 text-center text-[15px]">
-                                            {item.TENURE_DAY_START && item.TENURE_DAY_END 
+                                            {item.TENURE_DAY_START && item.TENURE_DAY_END
                                                 ? `${formatDate(item.TENURE_DAY_START)} ~ ${formatDate(item.TENURE_DAY_END)}`
                                                 : '-'}
                                         </td>
@@ -233,31 +233,7 @@ const OutlineDetail = () => {
         );
     }
 
-    if (isError) {
-        const errorMessage = error instanceof Error ? error.message : '알 수 없는 오류';
-        return (
-            <>
-                <Title>개요 관리</Title>
-                <div className="mt-10 flex flex-col items-center gap-4">
-                    <div className="text-center text-[#6D7882]">
-                        데이터를 불러오는 중 오류가 발생했습니다.
-                    </div>
-                    <div className="text-sm text-[#999]">
-                        tbExpCmtRef: {id}
-                    </div>
-                    {process.env.NODE_ENV === 'development' && (
-                        <div className="max-w-2xl rounded bg-red-50 p-4 text-sm text-red-600">
-                            <p className="font-bold">개발자 정보:</p>
-                            <p className="mt-2">{errorMessage}</p>
-                            <p className="mt-2">
-                                해결방법: 백엔드 개발자에게 tbExpCmtRef={id}로 조회 시 2개 이상의 결과가 반환되는 문제 확인 요청
-                            </p>
-                        </div>
-                    )}
-                </div>
-            </>
-        );
-    }
+    // 에러가 발생해도 화면은 그대로 표시하고 데이터는 빈 값으로 처리
 
     return (
         <>
@@ -284,11 +260,11 @@ const OutlineDetail = () => {
 
             <section>
                 <SubTitle>개요내용</SubTitle>
-                <Textarea 
-                    name="content" 
-                    placeholder="개요 내용을 입력하세요." 
-                    className="my-[10px] h-[708px]" 
-                    value={content} 
+                <Textarea
+                    name="content"
+                    placeholder="개요 내용을 입력하세요."
+                    className="my-[10px] h-[708px]"
+                    value={content}
                     onChange={(e) => setContent(e.target.value)}
                 />
             </section>
