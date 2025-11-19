@@ -3,6 +3,13 @@ const url = new URL(process.env.NEXT_PUBLIC_BASE_URL);
 const advisorySystemUrl = new URL(process.env.NEXT_PUBLIC_ADVISORY_SYSTEM_URL);
 const iseApiUrl = process.env.NEXT_PUBLIC_ISE_API_URL ? new URL(process.env.NEXT_PUBLIC_ISE_API_URL) : null;
 
+// ISO API URL 처리: 환경 변수가 이미 /api/v1/ISO/cms를 포함하는지 확인
+const isoApiUrl = process.env.NEXT_PUBLIC_ISO_API_URL || 'http://211.253.241.175:8050';
+// 환경 변수에 이미 /api/v1/ISO/cms가 포함되어 있으면 그대로 사용, 없으면 추가
+const isoApiBaseUrl = isoApiUrl.includes('/api/v1/ISO/cms')
+    ? isoApiUrl
+    : `${isoApiUrl}/api/v1/ISO/cms`;
+
 const nextConfig = {
     reactStrictMode: false, // 개발 모드 최적화
     eslint: {
@@ -79,13 +86,18 @@ const nextConfig = {
                 },
                 ...(iseApiUrl
                     ? [
-                          {
-                              source: '/api/v1/ISE/:path*',
-                              destination: `${process.env.NEXT_PUBLIC_ISE_API_URL}/api/v1/ISE/:path*`,
-                              basePath: false,
-                          },
-                      ]
+                        {
+                            source: '/api/v1/ISE/:path*',
+                            destination: `${process.env.NEXT_PUBLIC_ISE_API_URL}/api/v1/ISE/:path*`,
+                            basePath: false,
+                        },
+                    ]
                     : []),
+                {
+                    source: '/api/iso/:path*',
+                    destination: `${isoApiBaseUrl}/:path*`,
+                    basePath: false,
+                },
             ],
         };
     },
