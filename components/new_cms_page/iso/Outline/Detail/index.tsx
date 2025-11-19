@@ -14,8 +14,9 @@ import { ISO } from '@/constants/routes';
 import { useToast } from '@/hooks/use-toast';
 
 const formatDate = (dateString: string | undefined) => {
-    if (!dateString) return 'YYYY-MM-DD';
+    if (!dateString) return '-';
     const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return '-';
     return date.toISOString().split('T')[0];
 };
 
@@ -57,10 +58,29 @@ const OutlineDetail = () => {
 
         setIsUpdating(true);
 
+        const contentId = data?.overviewContent?.contentId ?? undefined;
+        const menuIdFromDetail = data?.overviewContent?.menuId ?? undefined;
+        const fallbackMenuId = (() => {
+            const numericId = Number(id);
+            return Number.isFinite(numericId) ? numericId : undefined;
+        })();
+
+        if (!contentId && !menuIdFromDetail && !fallbackMenuId) {
+            toast({
+                title: '수정 불가',
+                description: '식별할 수 있는 개요 정보가 없어 수정할 수 없습니다. 담당자에게 문의해주세요.',
+                variant: 'destructive',
+            });
+            setIsUpdating(false);
+            return;
+        }
+
         try {
             // API 호출
             await updateOverview({
-                menuId: Number(id), // tbExpCmtRef를 menuId로 사용
+                ...(contentId ? { contentId } : {}),
+                ...(!contentId && menuIdFromDetail ? { menuId: menuIdFromDetail } : {}),
+                ...(!contentId && !menuIdFromDetail && fallbackMenuId ? { menuId: fallbackMenuId } : {}),
                 content: content,
                 updater: data?.overviewContent?.modifier || undefined,
             });

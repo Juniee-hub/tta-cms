@@ -9,6 +9,7 @@ import BottomSection from './BottomSection';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { ISE } from '@/constants/routes';
 import { useGetMeetingList, useUpdateMeetingList } from '../hooks';
+import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
 
 export interface SearchType {
     searchValue: string;
@@ -51,6 +52,9 @@ const MentoringMeeting = () => {
     
     // 회의 목록 수정 mutation
     const updateMeetingMutation = useUpdateMeetingList();
+    
+    // 반려사유 입력 mutation
+    const insertRejectReasonMutation = useInsertRejectReason();
 
     const handleSearchChange = (key: keyof SearchType, value: string | number) => {
         setSearchState((prev) => ({
@@ -67,35 +71,39 @@ const MentoringMeeting = () => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
-    const onSaveReject = () => {
+    const onSaveReject = async () => {
         if (!rejectReason.trim()) {
             alert('반려 사유를 입력해주세요.');
             return;
         }
 
+        if (selectedRows.length === 0) {
+            alert('선택된 항목이 없습니다.');
+            return;
+        }
+
         const isConfirmed = window.confirm('반려 하시겠습니까?');
         if (isConfirmed) {
-            const updateData = selectedRows.map((seq) => ({
-                stu: '03', // 반려
-                mtrgCommSeq: seq,
-                userId: 'admin', // TODO: 실제 사용자 ID로 변경 필요
-            }));
+            try {
+                // 반려 사유 저장 (반려 사유 API만 호출, 상태 변경은 API에서 처리)
+                await insertRejectReasonMutation.mutateAsync({
+                    targetKey: selectedRows[0], // 반려는 1건만 가능
+                    rejectReason: rejectReason,
+                    menuId: 'MENTORING_MEETING',
+                    targetTable: 'ISE_TB_MTRG_COMM',
+                    stuBefore: '01',
+                    stuAfter: '03', // 03: 반려
+                });
 
-            updateMeetingMutation.mutate(
-                { updateMeetingList: updateData },
-                {
-                    onSuccess: () => {
-                        alert('반려되었습니다.');
-                        setIsModalOpen(false);
-                        setSelectedRows([]);
-                        setRejectReason('');
-                        refetch();
-                    },
-                    onError: () => {
-                        alert('반려 처리 중 오류가 발생했습니다.');
-                    },
-                }
-            );
+                alert('반려되었습니다.');
+                setIsModalOpen(false);
+                setSelectedRows([]);
+                setRejectReason('');
+                refetch();
+            } catch (error) {
+                console.error('반려 처리 실패:', error);
+                alert('반려 처리 중 오류가 발생했습니다.');
+            }
         }
     };
 

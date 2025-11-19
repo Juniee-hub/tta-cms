@@ -110,14 +110,14 @@ const FileDownloadButton = ({
                     variant="fileDownloadBlue"
                     fontWeight="bold"
                     className={`${className} cursor-pointer px-4 max-w-full`}
-                    leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
+                    leftIcon={<Image src="/cms/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
                     onClick={() => handleDownload(file)}
                     disabled={isDownloading === file.fileId}
                 >
                     <div className="flex items-center gap-2 min-w-0">
                         <span className="truncate">{file.originalName}</span>
                         <Image
-                            src="/assets/newIcon/download.svg"
+                            src="/cms/assets/newIcon/download.svg"
                             alt="download icon"
                             width={12}
                             height={13.5}

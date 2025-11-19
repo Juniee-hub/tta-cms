@@ -116,8 +116,8 @@ const Sidebar = () => {
     return (
         <aside className="flex h-screen w-[260px] flex-col gap-[34px] overflow-y-auto bg-[#052561] p-[24px_16px] text-white">
             <section className="flex items-center gap-[3px]">
-                <Image src="/assets/newIcon/logo.svg" alt="Logo" width={49} height={24} />
-                <Image src="/assets/newIcon/logoTitle.svg" alt="Logo Title" width={133} height={16} />
+                <Image src="/cms/assets/newIcon/logo.svg" alt="Logo" width={49} height={24} />
+                <Image src="/cms/assets/newIcon/logoTitle.svg" alt="Logo Title" width={133} height={16} />
             </section>
             {menuData.map((menu) => (
                 <Link key={menu.id} href={menu.href} className="flex flex-col items-start gap-[14px] self-stretch">

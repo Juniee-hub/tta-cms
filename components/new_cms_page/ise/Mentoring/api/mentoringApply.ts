@@ -200,6 +200,7 @@ export interface GetTargetStndOrgListResponse {
 export interface ApplyUpdateItem {
     stu: string;            // 상태
     mtrgReqSeq: string;     // 멘토링 신청 시퀀스
+    apprDd?: string | null; // 승인일시 (승인 시 필수, 미승인/반려 시 null)
 }
 
 /**
@@ -349,8 +350,7 @@ export const useIseMentoringApplyApi = () => {
      * @param params - updateApplyList (수정 대상 목록 - stu, mtrgReqSeq 배열) - required
      * @returns { resultMsg: string }
      * 
-     * PUT이지만 Query Parameters로 전송됨
-     * updateApplyList는 JSON string으로 인코딩되어 전송됨
+     * Request Body로 JSON 전송
      */
     const updateApplyList = async (params: UpdateApplyListParams): Promise<UpdateApplyListResponse['result']> => {
         const endpoint = `${BASE_URL}/UpdateApplyList`;
@@ -360,15 +360,14 @@ export const useIseMentoringApplyApi = () => {
             params,
         });
 
-        // updateApplyList를 JSON string으로 변환하여 query parameter로 전송
-        const queryParams = {
-            updateApplyList: JSON.stringify(params.updateApplyList)
-        };
-
         const response = await axios.put<UpdateApplyListResponse>(
             endpoint,
-            null,
-            { params: queryParams }
+            params,
+            {
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                },
+            }
         );
 
         console.log('✅ [updateApplyList] 응답 받음:', response.data);

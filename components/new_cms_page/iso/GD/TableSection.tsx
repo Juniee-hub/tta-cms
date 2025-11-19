@@ -30,6 +30,13 @@ const columns = [
     { key: 'acquireDate', label: '취득일', width: 'w-[140px]' },
 ];
 
+const MEMBER_TYPE_LABELS: Record<string, string> = {
+    G: '대표 전문위원',
+    U: '전문위원',
+    A: '관리자',
+    '': '',
+};
+
 const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSelectedRows, loading, searchState }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
@@ -203,10 +210,15 @@ const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSe
                         </tr>
                     ) : (
                         gdList.map((data, index) => {
+                            const displayMemberType = MEMBER_TYPE_LABELS[data.memberType] ?? data.memberType;
+                            const displayAcquireDate = data.regDate || data.acquireDate || '';
+
                             // TableRowCell에 필요한 id 속성 추가
                             const rowData = {
                                 ...data,
                                 id: data.gdId,
+                                memberType: displayMemberType,
+                                acquireDate: displayAcquireDate,
                             };
 
                             // 고유한 key 생성: no 필드 사용 (없으면 index와 gdId 조합)

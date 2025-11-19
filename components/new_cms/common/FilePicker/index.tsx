@@ -98,7 +98,7 @@ const FilePicker = ({
                         {previewUrl ? (
                             <Image src={previewUrl} alt="previewa" width={200} height={200} className="object-cover" />
                         ) : (
-                            <Image src="/assets/newIcon/preview.svg" alt="file" width={50} height={50} />
+                            <Image src="/cms/assets/newIcon/preview.svg" alt="file" width={50} height={50} />
                         )}
                     </div>
                 )}
@@ -113,44 +113,43 @@ const FilePicker = ({
 
                     {files.length > 0 ? (
                         files.map((file, index) => (
-                            <React.Fragment key={`${file.name}-${index}`}>
-                                {isDownload ? (
-                                    <Button
-                                        width="w-fit"
-                                        variant="fileDownloadBlue"
-                                        fontWeight="bold"
-                                        className={`${className} cursor-default px-4 max-w-full`}
-                                        onClose={isDownloadOnly ? undefined : () => handleRemoveFile(file.name)}
-                                        leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
-                                    >
-                                        <div className="flex items-center gap-2 min-w-0">
-                                            <span className="truncate">{file.name}</span>
-                                            <Image
-                                                src="/assets/newIcon/download.svg"
-                                                alt="download icon"
-                                                width={12}
-                                                height={13.5}
-                                                className="ml-2 flex-shrink-0 cursor-pointer"
-                                                onClick={() => handleDownload(file)}
-                                            />
-                                        </div>
-                                    </Button>
-                                ) : (
-                                    <Button
-                                        width="w-fit"
-                                        variant="bgGray"
-                                        fontWeight="bold"
-                                        className="cursor-default px-4 max-w-full"
-                                        onClose={() => handleRemoveFile(file.name)}
-                                        leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="flex-shrink-0" />}
-                                    >
-                                        <span className="truncate">{file.name}</span>
-                                    </Button>
+                            <div
+                                key={`${file.name}-${index}`}
+                                className="flex items-center gap-2 px-4 py-2 border border-[#D4D4D4] rounded bg-white hover:bg-gray-50 max-w-full min-w-0"
+                            >
+                                <Image 
+                                    src="/cms/assets/newIcon/file.svg" 
+                                    alt="file icon" 
+                                    width={20} 
+                                    height={20} 
+                                    className="flex-shrink-0" 
+                                />
+                                <span className="flex-1 truncate text-sm text-[#1E2124]">
+                                    {file.name}
+                                </span>
+                                {isDownload && (
+                                    <Image
+                                        src="/cms/assets/newIcon/download.svg"
+                                        alt="download icon"
+                                        width={12}
+                                        height={13.5}
+                                        className="flex-shrink-0 cursor-pointer"
+                                        onClick={() => handleDownload(file)}
+                                    />
                                 )}
-                            </React.Fragment>
+                                {!isDownloadOnly && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleRemoveFile(file.name)}
+                                        className="flex-shrink-0 ml-2 text-gray-400 hover:text-gray-600"
+                                    >
+                                        ✕
+                                    </button>
+                                )}
+                            </div>
                         ))
                     ) : (
-                        <p className="place-content-center">선택된 파일 없음</p>
+                        <p className="place-content-center text-gray-500">선택된 파일 없음</p>
                     )}
                 </div>
             </div>

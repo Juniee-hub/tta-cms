@@ -29,7 +29,7 @@ const ttaRows = [
 
 const InternationalTravelExpenseSection = () => {
     // API hooks
-    const { data: foreignTripCostData, error: foreignTripCostError, isLoading } = useGetForeignTripCostList();
+    const { data: foreignTripCostData, error: foreignTripCostError, isLoading, refetch } = useGetForeignTripCostList();
     const updateMutation = useUpdateForeignTripCostList();
 
     const [rowData, setRowData] = useState({
@@ -47,14 +47,20 @@ const InternationalTravelExpenseSection = () => {
 
     // API 데이터로 초기화
     useEffect(() => {
-        if (foreignTripCostData && foreignTripCostData.length > 0) {
+        const foreignTripCostList = Array.isArray(foreignTripCostData)
+            ? foreignTripCostData
+            : Array.isArray((foreignTripCostData as any)?.result)
+            ? (foreignTripCostData as any).result
+            : [];
+
+        if (foreignTripCostList.length > 0) {
             // API 데이터를 UI 형식으로 변환
             const transformedData = {
                 책임급: [] as any[],
                 선임급: [] as any[],
             };
 
-            foreignTripCostData.forEach((item: any) => {
+            foreignTripCostList.forEach((item: any) => {
                 const ddEpn = item.ddEpn || 0;
                 const fdEpn = item.fdEpn || 0;
                 const stayEpn = item.stayEpn || 0;
@@ -166,6 +172,8 @@ const InternationalTravelExpenseSection = () => {
             await updateMutation.mutateAsync({
                 updateForeignTripCostList: updateList,
             });
+
+            await refetch();
 
             alert('저장되었습니다.');
         } catch (error) {

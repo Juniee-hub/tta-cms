@@ -32,6 +32,10 @@ const TableSection = ({ data, totalCount, selectedRows, handleRowSelect, setSele
 
     // 상태 코드를 한글로 변환
     const getStateLabel = (stu?: string) => {
+        if (!stu) {
+            return '-';
+        }
+
         switch (stu) {
             case '01':
                 return '대기';
@@ -40,7 +44,7 @@ const TableSection = ({ data, totalCount, selectedRows, handleRowSelect, setSele
             case '03':
                 return '반려';
             default:
-                return '대기';
+                return stu;
         }
     };
 

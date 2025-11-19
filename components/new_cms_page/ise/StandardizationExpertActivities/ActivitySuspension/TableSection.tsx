@@ -7,8 +7,7 @@ import CheckBox from '@/components/new_cms/common/CheckBox';
 import Button from '@/components/ui/new-cms/Button';
 import NewCmsIconExcel from '@/components/icon/new_cms/icon-excel';
 import { ISE } from '@/constants/routes';
-import { ActStopInfo } from '../api/expertActivities';
-import { SearchType } from './index';
+import type { ActStopInfo, GetActStopListParams } from '../api/expertActivities';
 import { useDownExcelActStopList } from '../hooks/useExpertActivitiesQueries';
 
 interface Props {
@@ -18,7 +17,7 @@ interface Props {
     selectedRows: string[];
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
-    searchState: SearchType;
+    downloadParams: Pick<GetActStopListParams, 'nm' | 'unit' | 'orderBy' | 'orderDir'>;
 }
 
 const columns = [
@@ -33,7 +32,26 @@ const columns = [
     { key: 'approvalDate', label: '승인일', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ data, isLoading, totalCount, selectedRows, handleRowSelect, setSelectedRows, searchState }: Props) => {
+const STATUS_DISPLAY_MAP: Record<string, string> = {
+    '01': '비선정',
+    '02': '선정',
+    '03': '신청',
+    '신청': '신청',
+    '선정': '선정',
+    '비선정': '비선정',
+    '미승인': '비선정',
+    '승인': '선정',
+    '반려': '신청',
+};
+
+const mapStatusToDisplay = (status?: string) => {
+    if (!status) {
+        return '-';
+    }
+    return STATUS_DISPLAY_MAP[status] ?? status;
+};
+
+const TableSection = ({ data, isLoading, totalCount, selectedRows, handleRowSelect, setSelectedRows, downloadParams }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
     const downExcelMutation = useDownExcelActStopList();
 
@@ -56,12 +74,7 @@ const TableSection = ({ data, isLoading, totalCount, selectedRows, handleRowSele
 
     const handleExcelDownload = async () => {
         try {
-            await downExcelMutation.mutateAsync({
-                nm: searchState.nm,
-                unit: searchState.unit,
-                orderBy: searchState.orderBy,
-                orderDir: searchState.orderDir,
-            });
+            await downExcelMutation.mutateAsync(downloadParams);
         } catch (error) {
             console.error('엑셀 다운로드 실패:', error);
             alert('엑셀 다운로드에 실패했습니다.');
@@ -75,7 +88,7 @@ const TableSection = ({ data, isLoading, totalCount, selectedRows, handleRowSele
         position: item.pstn || '-',
         affiliation: item.unit || '-',
         email: item.eml || '-',
-        state: item.stu || '-',
+        state: mapStatusToDisplay(item.stu),
         createdAt: item.regDd ? new Date(item.regDd).toLocaleDateString('ko-KR') : '-',
         approvalDate: item.apprDd ? new Date(item.apprDd).toLocaleDateString('ko-KR') : '-',
     }));

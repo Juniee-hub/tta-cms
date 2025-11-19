@@ -1,270 +1,184 @@
 'use client';
 
 import axios from '@/lib/axios';
+import qs from 'qs';
 
 /**
  * ISE CMS 카테고리 관리 -> 체재비 지급 기준 API
- * 
- * 직급별 계상기준, 국외여비정액표 관리
+ *
+ * - 직급별 계상기준
+ *   - 목록 조회: GET  /GetPositionStandardList
+ *   - 삽입:     POST /InsertPositionStandard      (Query 전송)
+ *   - 수정:     PUT  /UpdatePositionStandard      (JSON Body 전송)
+ *
+ * - 국외여비정액표
+ *   - 목록 조회: GET  /GetForeignTripCostList
+ *   - 수정:     PUT  /UpdateForeignTripCostList   (JSON Body 전송)
  */
 
 // ============================================================================
 // Types & Interfaces - 직급별 계상기준
 // ============================================================================
 
-/**
- * 직급별 계상 기준 정보
- */
 export interface PositionStandard {
-    lel: string;                            // 레벨
-    universityCriteria: string;             // 대학 기준 (예: "교수")
-    nationalResearchInstCriteria: string;   // 국가연구소 기준 (예: "책임연구원")
-    govResearchInstCriteria: string;        // 정부연구소 기준 (예: "수석연구원")
-    companyCriteria: string;                // 기업 기준 (예: "부장")
+  lel: string;                          // '책임급' | '선임급' 등 (표시 문자열)
+  universityCriteria: string | null;
+  nationalResearchInstCriteria: string | null;
+  govResearchInstCriteria: string | null;
+  companyCriteria: string | null;
+  [key: string]: any;
 }
 
 export interface GetPositionStandardListResponse {
-    status: number;
-    result: PositionStandard[];  // 항상 배열로 반환
+  status: number;
+  result: PositionStandard[];
 }
 
-/**
- * 직급별 계상 기준 삽입 파라미터
- */
 export interface InsertPositionStandardParams {
-    insertPositionStandardList: Array<{
-        lel?: string;
-        universityCriteria?: string;
-        nationalResearchInstCriteria?: string;
-        govResearchInstCriteria?: string;
-        companyCriteria?: string;
-        [key: string]: any;
-    }>;
+  insertPositionStandardList: Array<{
+    lel?: string;   // ✅ '책임급' / '선임급' 같은 표시 문자열로 보낼 것
+    universityCriteria?: string;
+    nationalResearchInstCriteria?: string;
+    govResearchInstCriteria?: string;
+    companyCriteria?: string;
+    [key: string]: any;
+  }>;
 }
 
 export interface InsertPositionStandardResponse {
-    status: number;
-    result: {
-        resultMsg: string;  // 예: "직급별 계상 기준 등록에 실패하였습니다."
-    };
+  status: number;
+  result: {
+    resultMsg: string;
+    [key: string]: any;
+  };
 }
 
-/**
- * 직급별 계상 기준 수정 파라미터
- */
 export interface UpdatePositionStandardParams {
-    updatePositionStandardList: Array<{
-        lel?: string;
-        universityCriteria?: string;
-        nationalResearchInstCriteria?: string;
-        govResearchInstCriteria?: string;
-        companyCriteria?: string;
-        [key: string]: any;
-    }>;
+  updatePositionStandardList: Array<{
+    lel?: string;   // ✅ '책임급' / '선임급' 같은 표시 문자열로 보낼 것
+    universityCriteria?: string;
+    nationalResearchInstCriteria?: string;
+    govResearchInstCriteria?: string;
+    companyCriteria?: string;
+    [key: string]: any;
+  }>;
 }
 
 export interface UpdatePositionStandardResponse {
-    status: number;
-    result: {
-        resultMsg: string;  // 예: "직급별 계상 기준 수정에 실패하였습니다."
-    };
+  status: number;
+  result: {
+    resultMsg: string;
+    [key: string]: any;
+  };
 }
 
 // ============================================================================
 // Types & Interfaces - 국외여비정액표
 // ============================================================================
 
-/**
- * 국외 여비 정액표 정보
- */
 export interface ForeignTripCost {
-    seq: number;           // 순번
-    lel: string;          // 레벨 (책임급/선임급)
-    areaLel: string;      // 지역별 등급 (가/나/다)
-    ddEpn: number;        // 일비
-    fdEpn: number;        // 식비
-    stayEpn: number;      // 숙박비
-    regDd: string;        // 등록일시
-    regNm: string;        // 등록자명
-    uptDd: string;        // 수정일시
-    uptNm: string;        // 수정자명
-    useYn: 'Y' | 'N';     // 사용여부
+  seq: number;
+  lel: string;
+  areaLel: string;
+  ddEpn: number;
+  fdEpn: number;
+  stayEpn: number;
+  regDd: string | null;
+  regNm: string | null;
+  uptDd: string | null;
+  uptNm: string | null;
+  useYn: 'Y' | 'N';
+  [key: string]: any;
 }
 
 export interface GetForeignTripCostListResponse {
-    status: number;
-    result: ForeignTripCost[];  // 항상 배열로 반환
+  status: number;
+  result: ForeignTripCost[];
 }
 
-/**
- * 국외 여비 정액표 목록 수정 파라미터
- */
 export interface UpdateForeignTripCostListParams {
-    updateForeignTripCostList: Array<{
-        ddEpn?: string;      // 일비
-        fdEpn?: string;      // 식비  
-        stayEpn?: string;    // 숙박비
-        seq?: string;        // 순번
-        [key: string]: any;
-    }>;
+  updateForeignTripCostList: Array<{
+    seq?: string | number;
+    ddEpn?: string | number;
+    fdEpn?: string | number;
+    stayEpn?: string | number;
+    [key: string]: any;
+  }>;
 }
 
 export interface UpdateForeignTripCostListResponse {
-    status: number;
-    result: {
-        resultMsg: string;
-        costId: string;
-    };
+  status: number;
+  result: {
+    resultMsg: string;
+    costId?: string;
+    [key: string]: any;
+  };
 }
 
 // ============================================================================
-// API Functions
+// API Hook
 // ============================================================================
 
-/**
- * ISE CMS 카테고리 관리 -> 체재비 지급 기준 API Hook
- */
 export const useIseExpensePaymentStandardApi = () => {
-    const BASE_URL = `${process.env.NEXT_PUBLIC_ISE_API_URL || ''}/api/v1/ISE/cms/categoryManage/systemCost`;
+  const BASE_URL = `${process.env.NEXT_PUBLIC_ISE_API_URL || ''}/api/v1/ISE/cms/categoryManage/systemCost`;
 
-    // ========================================================================
+  // -------------------------- 직급별 계상기준 ------------------------------
+
+  /** 목록 조회 */
+  const getPositionStandardList = async (): Promise<PositionStandard[]> => {
+    const endpoint = `${BASE_URL}/GetPositionStandardList`;
+    const res = await axios.get<GetPositionStandardListResponse>(endpoint);
+    return res.data?.result ?? [];
+  };
+
+  /** 삽입 (Query 전송) */
+  const insertPositionStandard = async (
+    params: InsertPositionStandardParams
+  ): Promise<InsertPositionStandardResponse['result']> => {
+    const endpoint = `${BASE_URL}/InsertPositionStandard`;
+
+    // 스웨거 스펙: insertPositionStandardList 를 쿼리스트링으로
+    const query = qs.stringify(params, { arrayFormat: 'indices' });
+    const url = `${endpoint}?${query}`;
+
+    const res = await axios.post<InsertPositionStandardResponse>(url);
+    return res.data.result;
+  };
+
+  /** 수정 (JSON Body) */
+  const updatePositionStandard = async (
+    params: UpdatePositionStandardParams
+  ): Promise<UpdatePositionStandardResponse['result']> => {
+    const endpoint = `${BASE_URL}/UpdatePositionStandard`;
+    const res = await axios.put<UpdatePositionStandardResponse>(endpoint, params);
+    return res.data.result;
+  };
+
+  // -------------------------- 국외 여비 정액표 ------------------------------
+
+  /** 목록 조회 */
+  const getForeignTripCostList = async (): Promise<ForeignTripCost[]> => {
+    const endpoint = `${BASE_URL}/GetForeignTripCostList`;
+    const res = await axios.get<GetForeignTripCostListResponse>(endpoint);
+    return res.data?.result ?? [];
+  };
+
+  /** 수정 (JSON Body) */
+  const updateForeignTripCostList = async (
+    params: UpdateForeignTripCostListParams
+  ): Promise<UpdateForeignTripCostListResponse['result']> => {
+    const endpoint = `${BASE_URL}/UpdateForeignTripCostList`;
+    const res = await axios.put<UpdateForeignTripCostListResponse>(endpoint, params);
+    return res.data.result;
+  };
+
+  return {
     // 직급별 계상기준
-    // ========================================================================
-
-    /**
-     * 직급별 계상 기준 목록 조회
-     * GET /api/v1/ISE/cms/categoryManage/systemCost/GetPositionStandardList
-     * 
-     * @returns PositionStandard[]
-     */
-    const getPositionStandardList = async (): Promise<PositionStandard[]> => {
-        const endpoint = `${BASE_URL}/GetPositionStandardList`;
-
-        console.log('📊 [getPositionStandardList] 요청 시작:', { endpoint });
-
-        const response = await axios.get<GetPositionStandardListResponse>(endpoint);
-
-        console.log('✅ [getPositionStandardList] 응답 받음:', response.data);
-
-        // 항상 배열로 반환
-        return response.data.result || [];
-    };
-
-    /**
-     * 직급별 계상 기준 삽입
-     * POST /api/v1/ISE/cms/categoryManage/systemCost/InsertPositionStandard
-     * 
-     * @param params - insertPositionStandardList (array[object]) - query parameter로 전송
-     * @returns { resultMsg: string }
-     * 
-     * POST지만 Query Parameters로 전송됨
-     */
-    const insertPositionStandard = async (params: InsertPositionStandardParams): Promise<InsertPositionStandardResponse['result']> => {
-        const endpoint = `${BASE_URL}/InsertPositionStandard`;
-
-        console.log('➕ [insertPositionStandard] 요청 시작:', {
-            endpoint,
-            params,
-        });
-
-        // POST지만 query parameter로 전송
-        const response = await axios.post<InsertPositionStandardResponse>(
-            endpoint,
-            null,
-            { params }
-        );
-
-        console.log('✅ [insertPositionStandard] 응답 받음:', response.data);
-
-        return response.data.result;
-    };
-
-    /**
-     * 직급별 계상 기준 수정
-     * PUT /api/v1/ISE/cms/categoryManage/systemCost/UpdatePositionStandard
-     * 
-     * @param params - updatePositionStandardList (array[object]) - query parameter로 전송
-     * @returns { resultMsg: string }
-     * 
-     * PUT이지만 Query Parameters로 전송됨
-     */
-    const updatePositionStandard = async (params: UpdatePositionStandardParams): Promise<UpdatePositionStandardResponse['result']> => {
-        const endpoint = `${BASE_URL}/UpdatePositionStandard`;
-
-        console.log('✏️ [updatePositionStandard] 요청 시작:', {
-            endpoint,
-            params,
-        });
-
-        // PUT이지만 query parameter로 전송
-        const response = await axios.put<UpdatePositionStandardResponse>(
-            endpoint,
-            null,
-            { params }
-        );
-
-        console.log('✅ [updatePositionStandard] 응답 받음:', response.data);
-
-        return response.data.result;
-    };
-
-    // ========================================================================
+    getPositionStandardList,
+    insertPositionStandard,
+    updatePositionStandard,
     // 국외여비정액표
-    // ========================================================================
-
-    /**
-     * 국외 여비 정액표 목록 조회
-     * GET /api/v1/ISE/cms/categoryManage/systemCost/GetForeignTripCostList
-     */
-    const getForeignTripCostList = async (): Promise<ForeignTripCost[]> => {
-        const endpoint = `${BASE_URL}/GetForeignTripCostList`;
-
-        console.log('💰 [getForeignTripCostList] 요청 시작:', { endpoint });
-
-        const response = await axios.get<GetForeignTripCostListResponse>(endpoint);
-
-        console.log('✅ [getForeignTripCostList] 응답 받음:', response.data);
-
-        // 항상 배열로 반환
-        return response.data.result || [];
-    };
-
-    /**
-     * 국외 여비 정액표 목록 수정
-     * PUT /api/v1/ISE/cms/categoryManage/systemCost/UpdateForeignTripCostList
-     * 
-     * @param params - updateForeignTripCostList (array[object]) - query parameter로 전송
-     * 
-     * PUT이지만 Query Parameters로 전송됨
-     */
-    const updateForeignTripCostList = async (params: UpdateForeignTripCostListParams): Promise<UpdateForeignTripCostListResponse['result']> => {
-        const endpoint = `${BASE_URL}/UpdateForeignTripCostList`;
-
-        console.log('✏️ [updateForeignTripCostList] 요청 시작:', {
-            endpoint,
-            params,
-        });
-
-        // PUT이지만 query parameter로 전송
-        const response = await axios.put<UpdateForeignTripCostListResponse>(
-            endpoint,
-            null,
-            { params }
-        );
-
-        console.log('✅ [updateForeignTripCostList] 응답 받음:', response.data);
-
-        return response.data.result;
-    };
-
-    return {
-        // 직급별 계상기준
-        getPositionStandardList,
-        insertPositionStandard,
-        updatePositionStandard,
-        // 국외여비정액표
-        getForeignTripCostList,
-        updateForeignTripCostList,
-    };
+    getForeignTripCostList,
+    updateForeignTripCostList,
+  };
 };
-

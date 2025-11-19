@@ -23,6 +23,14 @@ export const useGetApplyList = (params?: GetApplyListParams) => {
         queryKey: ['mentoringApplyList', params],
         queryFn: () => api.getApplyList(params),
         staleTime: 5 * 60 * 1000, // 5분
+        retry: (failureCount, error: any) => {
+            // 401 에러(인증 실패)인 경우 재시도하지 않음
+            if (error?.response?.status === 401) {
+                return false;
+            }
+            // 그 외의 경우 최대 3번까지 재시도
+            return failureCount < 3;
+        },
     });
 };
 
@@ -37,6 +45,14 @@ export const useGetApplyDetail = (params: GetApplyDetailParams) => {
         queryFn: () => api.getApplyDetail(params),
         enabled: !!params.mtrgReqSeq,
         staleTime: 5 * 60 * 1000, // 5분
+        retry: (failureCount, error: any) => {
+            // 401 에러(인증 실패)인 경우 재시도하지 않음
+            if (error?.response?.status === 401) {
+                return false;
+            }
+            // 그 외의 경우 최대 3번까지 재시도
+            return failureCount < 3;
+        },
     });
 };
 
@@ -76,6 +92,14 @@ export const useGetMentorList = () => {
         queryKey: ['mentorList'],
         queryFn: () => api.getMentorList(),
         staleTime: 10 * 60 * 1000, // 10분 - 멘토 목록은 자주 변경되지 않음
+        retry: (failureCount, error: any) => {
+            // 401 에러(인증 실패)인 경우 재시도하지 않음
+            if (error?.response?.status === 401) {
+                return false;
+            }
+            // 그 외의 경우 최대 3번까지 재시도
+            return failureCount < 3;
+        },
     });
 };
 
@@ -89,6 +113,14 @@ export const useGetTargetStndOrgList = () => {
         queryKey: ['targetStndOrgList'],
         queryFn: () => api.getTargetStndOrgList(),
         staleTime: 10 * 60 * 1000, // 10분 - 표준화 기구 목록은 자주 변경되지 않음
+        retry: (failureCount, error: any) => {
+            // 401 에러(인증 실패)인 경우 재시도하지 않음
+            if (error?.response?.status === 401) {
+                return false;
+            }
+            // 그 외의 경우 최대 3번까지 재시도
+            return failureCount < 3;
+        },
     });
 };
 

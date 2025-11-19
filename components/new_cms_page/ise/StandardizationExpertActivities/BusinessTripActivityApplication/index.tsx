@@ -34,6 +34,7 @@ const BusinessTripActivityApplication = () => {
         searchText: searchState.searchValue || undefined,
         orderColumn: 'REG_DD',
         orderDirection: 'DESC',
+        // dmdReshSsnSeq: 수요조사 세션 시퀀스 - 필요시 추가
         page: currentPage - 1,
         size: 20,
     });
@@ -152,6 +153,8 @@ const BusinessTripActivityApplication = () => {
                 setSelectedRows={setSelectedRows} 
                 handleRowSelect={handleRowSelect}
                 isLoading={isLoading}
+                searchText={searchState.searchValue}
+                dmdReshSsnSeq={undefined}
             />
             <BottomSection
                 currentPage={currentPage}

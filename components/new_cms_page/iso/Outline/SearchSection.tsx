@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -7,24 +7,18 @@ import { OUTLINE } from '@/lib/data/iso/dropdown';
 
 interface Props {
     searchState: SearchType;
-    onSearchChange: (key: keyof SearchType, value: string) => void;
-    onSubmit: () => void;
+    onSubmit: (searchState: SearchType) => void;
 }
 
-type DropdownItemType = {
-    type: string;
-};
+const SearchSection = ({ searchState, onSubmit }: Props) => {
+    const [localSearchState, setLocalSearchState] = useState<SearchType>(searchState);
 
-const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        type: '전체',
-    });
+    useEffect(() => {
+        setLocalSearchState(searchState);
+    }, [searchState]);
 
-    const labelHandler = (key: keyof DropdownItemType, label: string) => {
-        if (dropdownItems[key] === '전체') {
-            return label;
-        }
-        return `${dropdownItems[key]}`;
+    const handleSubmit = () => {
+        onSubmit(localSearchState);
     };
 
     return (
@@ -35,16 +29,37 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     label="전문위원회"
                     width="w-[250px]"
                     items={OUTLINE.SPECIALIZED_COMMITTEE_TYPE}
-                    currentValue={dropdownItems.type}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, type: value })}
+                    currentValue={localSearchState.specializedCommittee}
+                    onChangeValue={(value) =>
+                        setLocalSearchState((prev) => ({
+                            ...prev,
+                            specializedCommittee: value,
+                        }))
+                    }
                 />
             </div>
 
             <div className="w-full border-t bg-[#CDD1D0]" />
 
             <div className="flex w-full gap-[10px] *:h-11">
-                <Input name="searchValue" placeholder="검색어를 입력하세요." className="flex-[1_0_0]" value={searchState.searchValue} onChange={(e) => onSearchChange('searchValue', e.target.value)} />
-                <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
+                <Input
+                    name="searchKeyword"
+                    placeholder="검색어를 입력하세요."
+                    className="flex-[1_0_0]"
+                    value={localSearchState.searchKeyword}
+                    onChange={(e) =>
+                        setLocalSearchState((prev) => ({
+                            ...prev,
+                            searchKeyword: e.target.value,
+                        }))
+                    }
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            handleSubmit();
+                        }
+                    }}
+                />
+                <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={handleSubmit}>
                     검색
                 </Button>
             </div>

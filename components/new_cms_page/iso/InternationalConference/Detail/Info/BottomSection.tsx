@@ -5,33 +5,38 @@ import { ISO } from '@/constants/routes';
 
 interface Props {
     isCreate: boolean;
+    onSubmit?: () => void;
+    isLoading?: boolean;
 }
 
-const BottomSection = ({ isCreate }: Props) => {
+const BottomSection = ({ isCreate, onSubmit, isLoading }: Props) => {
     const router = useRouter();
 
     const onRedirect = () => {
         router.push(ISO.INTERNATIONAL_CONFERENCE);
     };
 
-    const onConfirm = (message: string, callback: () => void) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            callback();
-        }
-
-        return;
-    };
-
     const actions = {
         onCreate: () => {
-            onConfirm('등록 하시겠습니까?', onRedirect);
+            if (!onSubmit) {
+                return;
+            }
+            if (window.confirm('등록 하시겠습니까?')) {
+                onSubmit();
+            }
         },
         onUpdate: () => {
-            onConfirm('수정 하시겠습니까?', onRedirect);
+            if (!onSubmit) {
+                return;
+            }
+            if (window.confirm('수정 하시겠습니까?')) {
+                onSubmit();
+            }
         },
         onDelete: () => {
-            onConfirm('삭제 하시겠습니까?', onRedirect);
+            if (window.confirm('삭제 하시겠습니까?')) {
+                onRedirect();
+            }
         },
     };
 
@@ -41,8 +46,14 @@ const BottomSection = ({ isCreate }: Props) => {
                 <Button width="w-[120px]" fontWeight="bold" onClick={onRedirect}>
                     취소
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.onCreate}>
-                    등록
+                <Button
+                    width="w-[120px]"
+                    fontWeight="bold"
+                    variant="navy"
+                    onClick={actions.onCreate}
+                    disabled={isLoading}
+                >
+                    {isLoading ? '처리중...' : '등록'}
                 </Button>
             </section>
         );
@@ -57,8 +68,14 @@ const BottomSection = ({ isCreate }: Props) => {
                 <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={actions.onDelete}>
                     삭제
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.onUpdate}>
-                    수정
+                <Button
+                    width="w-[120px]"
+                    fontWeight="bold"
+                    variant="navy"
+                    onClick={actions.onUpdate}
+                    disabled={isLoading}
+                >
+                    {isLoading ? '처리중...' : '수정'}
                 </Button>
             </div>
         </section>

@@ -72,7 +72,7 @@ const TableSection = ({ totalCount, data }: Props) => {
                 <tbody>
                     {tableData.length > 0 ? (
                         tableData.map((item, index) => (
-                            <TableRowCell key={index} data={item} columns={columns} redirectUrl={`${ISO.AFFILIATION_CHANGE_REQUEST}/${item.loginId}?status=${item.status}`} />
+                            <TableRowCell key={index} data={item} columns={columns} redirectUrl={`${ISO.AFFILIATION_CHANGE_REQUEST}/${item.loginId}?status=${item.status}&loginId=${item.loginId}`} />
                         ))
                     ) : (
                         <tr>

@@ -6,12 +6,22 @@ import FilePicker from '@/components/new_cms/common/FilePicker';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
 import { useGetActStopDetail } from '../../hooks/useExpertActivitiesQueries';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
 
 const ActivitySuspensionDetail = () => {
     const params = useParams();
     const expDropReqSeq = params?.id as string;
 
     const { data: detailData, isLoading } = useGetActStopDetail({ expDropReqSeq });
+
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            if (!detailData?.nm) {
+                return '활동중지';
+            }
+            return `활동중지_${detailData.nm}`;
+        },
+    });
 
     if (isLoading) {
         return (
@@ -49,6 +59,7 @@ const ActivitySuspensionDetail = () => {
 
     return (
         <>
+            <div ref={contentRef}>
             <section>
                 <Title>활동중지</Title>
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
@@ -116,8 +127,9 @@ const ActivitySuspensionDetail = () => {
                     </div>
                 </section>
             )}
+            </div>
 
-            <BottomSection expDropReqSeq={expDropReqSeq} />
+            <BottomSection expDropReqSeq={expDropReqSeq} onPdf={handlePrint} isPdfLoading={isProcessing} />
         </>
     );
 };

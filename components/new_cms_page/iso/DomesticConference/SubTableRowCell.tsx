@@ -6,9 +6,10 @@ interface Props {
     };
     onClick?: () => void;
     onDelete?: () => void;
+    onDownload?: () => void;
 }
 
-const SubTableRowCell = ({ row, onClick, onDelete }: Props) => {
+const SubTableRowCell = ({ row, onClick, onDelete, onDownload }: Props) => {
     const variantHandler = (key: string) => {
         switch (key) {
             case 'search':
@@ -16,6 +17,12 @@ const SubTableRowCell = ({ row, onClick, onDelete }: Props) => {
                     <div className="cursor-pointer text-[#0B50D0] underline" style={{ textUnderlineOffset: '4px' }} onClick={onClick}>
                         찾기
                     </div>
+                );
+            case 'download':
+                return (
+                    <Button width="w-24" fontWeight="bold" onClick={onDownload}>
+                        {row[key] || '다운로드'}
+                    </Button>
                 );
             case 'delete':
                 return (

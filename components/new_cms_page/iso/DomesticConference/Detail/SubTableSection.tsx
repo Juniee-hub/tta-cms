@@ -1,12 +1,14 @@
 import Image from 'next/image';
-import { useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import SubTableRowCell from '../SubTableRowCell';
 import Button from '@/components/ui/new-cms/Button';
 import MemberSearchModalContent, { MemberSearchModalDataType } from './MemberSearchModalContent';
+import { useIsoCmsCommonApi } from '@/components/new_cms_page/iso/common/api';
 
-type ContributionFileRowType = {
+interface FileRow {
+    id: string;
     name: string;
     extension: string;
     type: string;
@@ -14,7 +16,9 @@ type ContributionFileRowType = {
     downloadCount: string;
     download: string;
     delete: string;
-};
+    fileId?: string;
+    groupId?: string;
+}
 
 type ContributionRegistrantRowType = {
     id: string;
@@ -32,134 +36,310 @@ interface Props {
     type: 'contributionFile' | 'contributionRegistrant' | 'agenda' | 'outcome';
     title: string;
     data?: any;
-    onFileUpload?: (fileId: string) => void;
+    onFileUpload?: (fileInfo: { fileId: string; groupId?: string; fileName?: string }) => void;
     onDelete?: () => void;
 }
 
+const MAX_FILE_COUNT = 5;
+
+const formatFileSize = (size?: number): string => {
+    if (!size || Number.isNaN(size)) return '-';
+    if (size < 1024) return `${size}B`;
+    const kb = size / 1024;
+    if (kb < 1024) return `${kb.toFixed(1)}KB`;
+    const mb = kb / 1024;
+    if (mb < 1024) return `${mb.toFixed(1)}MB`;
+    const gb = mb / 1024;
+    return `${gb.toFixed(1)}GB`;
+};
+
+const normalizeFileRows = (raw: any): FileRow[] => {
+    if (!raw) return [];
+    const items = Array.isArray(raw) ? raw : [raw];
+    return items
+        .filter(Boolean)
+        .map((item: any, index: number) => {
+            const originalName = item.originalName || item.fileName || item.name || '-';
+            const extension = item.ext || originalName.split('.').pop() || '';
+            const size = Number(item.fileSize ?? item.size);
+            return {
+                id: String(item.fileId ?? item.id ?? index),
+                name: originalName,
+                extension: extension ? extension.toUpperCase() : '-',
+                type: item.contentType || item.type || '-',
+                size: formatFileSize(size),
+                downloadCount: item.downCnt != null ? String(item.downCnt) : '-',
+                download: '다운로드',
+                delete: '삭제',
+                fileId: item.fileId ? String(item.fileId) : undefined,
+                groupId: item.groupId ? String(item.groupId) : undefined,
+            };
+        });
+};
+
+const normalizeRegistrantRows = (raw: any): ContributionRegistrantRowType[] => {
+    if (!raw) return [];
+    const items = Array.isArray(raw) ? raw : [raw];
+    return items.map((item: any, index: number) => ({
+        id: String(item.id ?? item.no ?? index + 1),
+        user_id: item.userId ?? item.memberId ?? '-',
+        name: item.name ?? item.memberName ?? '-',
+        phone: item.phone ?? '-',
+        email: item.email ?? '-',
+        affiliation: item.affiliation ?? '-',
+        position: item.position ?? '-',
+        search: '찾기',
+        delete: '삭제',
+    }));
+};
+
 const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) => {
-    const contributionFileColumns = [
-        { key: 'name', label: '파일명', width: 'flex-[1_0_0]' },
-        { key: 'extension', label: '확장자', width: 'flex-[1_0_0]' },
-        { key: 'type', label: '타입', width: 'flex-[1_0_0]' },
-        { key: 'size', label: '용량', width: 'flex-[1_0_0]' },
-        { key: 'downloadCount', label: '다운로드 수', width: 'flex-[1_0_0]' },
-        { key: 'download', label: '다운로드', width: 'flex-[1_0_0]' },
-        { key: 'delete', label: '삭제', width: 'w-[86px]' },
-    ];
+    const { uploadFile, downloadFile } = useIsoCmsCommonApi();
 
-    const contributionRegistrantColumns = [
-        { key: 'id', label: 'No', width: 'flex-[1_0_0]' },
-        { key: 'user_id', label: '아이디', width: 'flex-[1_0_0]' },
-        { key: 'name', label: '위원명', width: 'flex-[1_0_0]' },
-        { key: 'phone', label: '연락처', width: 'flex-[1_0_0]' },
-        { key: 'email', label: '대표 이메일', width: 'flex-[1_0_0]' },
-        { key: 'affiliation', label: '소속', width: 'flex-[1_0_0]' },
-        { key: 'position', label: '직위', width: 'flex-[1_0_0]' },
-        { key: 'search', label: '회원찾기', width: 'w-[120px]' },
-        { key: 'delete', label: '삭제', width: 'w-[86px]' },
-    ];
+    const contributionFileColumns = useMemo(
+        () => [
+            { key: 'name', label: '파일명', width: 'flex-[1_0_0]' },
+            { key: 'extension', label: '확장자', width: 'flex-[1_0_0]' },
+            { key: 'type', label: '타입', width: 'flex-[1_0_0]' },
+            { key: 'size', label: '용량', width: 'flex-[1_0_0]' },
+            { key: 'downloadCount', label: '다운로드 수', width: 'flex-[1_0_0]' },
+            { key: 'download', label: '다운로드', width: 'flex-[1_0_0]' },
+            { key: 'delete', label: '삭제', width: 'w-[86px]' },
+        ],
+        []
+    );
 
-    const columns = {
-        contributionFile: contributionFileColumns,
-        agenda: contributionFileColumns,
-        contributionRegistrant: contributionRegistrantColumns,
-        outcome: contributionFileColumns,
-    };
+    const contributionRegistrantColumns = useMemo(
+        () => [
+            { key: 'id', label: 'No', width: 'flex-[1_0_0]' },
+            { key: 'user_id', label: '아이디', width: 'flex-[1_0_0]' },
+            { key: 'name', label: '위원명', width: 'flex-[1_0_0]' },
+            { key: 'phone', label: '연락처', width: 'flex-[1_0_0]' },
+            { key: 'email', label: '대표 이메일', width: 'flex-[1_0_0]' },
+            { key: 'affiliation', label: '소속', width: 'flex-[1_0_0]' },
+            { key: 'position', label: '직위', width: 'flex-[1_0_0]' },
+            { key: 'search', label: '회원찾기', width: 'w-[120px]' },
+            { key: 'delete', label: '삭제', width: 'w-[86px]' },
+        ],
+        []
+    );
 
-    const contributionFileRowData = [
-        {
-            name: '파일명',
-            extension: '확장자명',
-            type: '타입명',
-            size: '-',
-            downloadCount: '-',
-            download: '-',
-            delete: '삭제',
-        },
-    ];
+    const columnsMap = useMemo(
+        () => ({
+            contributionFile: contributionFileColumns,
+            agenda: contributionFileColumns,
+            contributionRegistrant: contributionRegistrantColumns,
+            outcome: contributionFileColumns,
+        }),
+        [contributionFileColumns, contributionRegistrantColumns]
+    );
 
-    const contributionRegistrantRowData = [
-        {
-            id: '1',
-            user_id: '아이디명',
-            name: '위원명',
-            phone: '연락처',
-            email: '대표 이메일',
-            affiliation: '소속명',
-            position: '직위명',
-            search: '찾기',
-            delete: '삭제',
-        },
-    ];
+    const isFileType = type !== 'contributionRegistrant';
 
+    const [fileRows, setFileRows] = useState<FileRow[]>(() => (isFileType ? normalizeFileRows(data) : []));
+    const [registrantRows, setRegistrantRows] = useState<ContributionRegistrantRowType[]>(
+        () => (!isFileType ? normalizeRegistrantRows(data) : [])
+    );
+    const [currentGroupId, setCurrentGroupId] = useState<string | undefined>(() => fileRows[0]?.groupId);
     const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
     const [currentRowIndex, setCurrentRowIndex] = useState(0);
-    const isFileType = type !== 'contributionRegistrant';
-    
-    // API 데이터가 있으면 사용, 없으면 빈 배열로 초기화
-    const initialRows = (() => {
-        // API 데이터가 있는 경우
-        if (data && Array.isArray(data)) {
-            return data;
+
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+    useEffect(() => {
+        if (isFileType) {
+            const normalized = normalizeFileRows(data);
+            setFileRows(normalized);
+            setCurrentGroupId(normalized[0]?.groupId);
+        } else {
+            const normalized = normalizeRegistrantRows(data);
+            setRegistrantRows(normalized.length > 0 ? normalized : []);
         }
-        
-        // API 데이터가 없으면 빈 배열
-        return [];
-    })();
-    
-    const [rows, setRows] = useState<ContributionFileRowType[] | ContributionRegistrantRowType[]>(initialRows);
-    
-    // 파일 업로드 핸들러 (임시)
-    const handleFileUploadClick = () => {
-        // TODO: 실제 파일 업로드 모달이나 input을 구현해야 합니다
-        // 지금은 테스트를 위해 임시 fileId를 생성합니다
-        const tempFileId = `FILE_${Date.now()}`;
-        console.log('📤 파일 업로드 시뮬레이션 - fileId:', tempFileId);
-        
-        if (onFileUpload) {
-            onFileUpload(tempFileId);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [data, isFileType]);
+
+    const handleOpenFileDialog = () => {
+        if (fileRows.length >= MAX_FILE_COUNT) {
+            alert(`첨부파일은 최대 ${MAX_FILE_COUNT}개까지 등록 가능합니다.`);
+            return;
         }
-        
-        alert('파일 업로드 기능은 구현 중입니다.\n임시 fileId: ' + tempFileId);
+        fileInputRef.current?.click();
     };
-    
-    const actions = {
-        add: () => {
-            setRows((prev) => {
-                if (isFileType) {
-                    return [...(prev as ContributionFileRowType[]), ...contributionFileRowData];
+
+    const handleFileInputChange = async (event: ChangeEvent<HTMLInputElement>) => {
+        const files = event.target.files;
+        if (!files || files.length === 0) {
+            return;
+        }
+
+        const availableSlots = MAX_FILE_COUNT - fileRows.length;
+        const selectedFiles = Array.from(files).slice(0, availableSlots);
+
+        if (selectedFiles.length === 0) {
+            alert(`첨부파일은 최대 ${MAX_FILE_COUNT}개까지 등록 가능합니다.`);
+            event.target.value = '';
+            return;
+        }
+
+        try {
+            for (const file of selectedFiles) {
+                const uploadResult = await uploadFile(file, {
+                    groupId: currentGroupId,
+                    siteCodeId: '10',
+                    entity: 'COMMON',
+                    type: 'ATTA',
+                });
+                const newGroupId = uploadResult.groupId || currentGroupId;
+
+                if (!newGroupId) {
+                    alert('업로드 결과에 그룹 ID가 없습니다. 관리자에게 문의해주세요.');
+                    continue;
                 }
-                // TODO: 첨부파일 등록은 다운로드 수, 다운로드 등 파일 등록만으로는 찾기 어려운 데이터 추후 서버에서 조율 후 추가 필요
-                return [...(prev as ContributionRegistrantRowType[]), ...contributionRegistrantRowData];
-            });
-        },
-        delete: (id: number) => {
-            setRows((prev) => {
-                if (isFileType) {
-                    return (prev as ContributionFileRowType[]).filter((_, index) => index !== id);
-                }
-                return (prev as ContributionRegistrantRowType[]).filter((_, index) => index !== id);
-            });
-            
-            // 전체 삭제 (안건 삭제)
-            if (onDelete && type === 'agenda') {
-                onDelete();
+
+                const newRow: FileRow = {
+                    id: uploadResult.fileId ?? `${Date.now()}`,
+                    name: uploadResult.fileName ?? file.name,
+                    extension: (uploadResult.fileName ?? file.name).split('.').pop()?.toUpperCase() || '-',
+                    type: uploadResult.contentType ?? file.type ?? '-',
+                    size: formatFileSize(uploadResult.fileSize ?? file.size),
+                    downloadCount: '0',
+                    download: '다운로드',
+                    delete: '삭제',
+                    fileId: uploadResult.fileId,
+                    groupId: newGroupId,
+                };
+
+                setFileRows((prev) => [...prev, newRow]);
+                setCurrentGroupId(newGroupId);
+
+                onFileUpload?.({
+                    fileId: newGroupId,
+                    groupId: newGroupId,
+                    fileName: newRow.name,
+                });
             }
-        },
+        } catch (error) {
+            console.error('파일 업로드 실패:', error);
+            alert('파일 업로드 중 오류가 발생했습니다. 다시 시도해주세요.');
+        } finally {
+            event.target.value = '';
+        }
     };
 
-    const handleSearchModalOpen = (id: number) => {
+    const handleZipDownload = async () => {
+        if (!currentGroupId) {
+            alert('다운로드할 파일이 없습니다.');
+            return;
+        }
+
+        try {
+            const { blob, fileName } = await downloadFile({ groupId: currentGroupId, zip: 'Y' });
+            const downloadName = fileName || `${title.replace(/\s+/g, '_')}.zip`;
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = downloadName;
+            document.body.appendChild(anchor);
+            anchor.click();
+            document.body.removeChild(anchor);
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('ZIP 다운로드 실패:', error);
+            alert('ZIP 다운로드 중 오류가 발생했습니다.');
+        }
+    };
+
+    const handleFileDownload = async (row: FileRow) => {
+        try {
+            const { blob, fileName } = await downloadFile({ fileId: row.fileId, groupId: row.groupId });
+            const downloadName = fileName || row.name;
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = downloadName;
+            document.body.appendChild(anchor);
+            anchor.click();
+            document.body.removeChild(anchor);
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('파일 다운로드 실패:', error);
+            alert('파일 다운로드 중 오류가 발생했습니다.');
+        }
+    };
+
+    const handleFileDelete = (index: number) => {
+        if (type === 'agenda' && onDelete) {
+            onDelete();
+            return;
+        }
+
+        setFileRows((prev) => {
+            const next = prev.filter((_, i) => i !== index);
+            if (next.length === 0) {
+                setCurrentGroupId(undefined);
+                onFileUpload?.({ fileId: '', groupId: undefined });
+            }
+            return next;
+        });
+    };
+
+    const handleSearchModalOpen = (index: number) => {
         setIsSearchModalOpen(true);
-        setCurrentRowIndex(id);
+        setCurrentRowIndex(index);
     };
 
-    const getRows = (row: MemberSearchModalDataType) => {
-        setRows((prev) =>
+    const handleRegistrantSelect = (row: MemberSearchModalDataType) => {
+        setRegistrantRows((prev) =>
             prev.map((item, index) =>
-                index === currentRowIndex ? { ...item, user_id: row.userId, name: row.committeeName, phone: row.phone, email: row.email, affiliation: row.affiliation, position: row.position } : item
+                index === currentRowIndex
+                    ? {
+                          ...item,
+                          user_id: row.userId,
+                          name: row.committeeName,
+                          phone: row.phone,
+                          email: row.email,
+                          affiliation: row.affiliation,
+                          position: row.position,
+                      }
+                    : item
             )
         );
     };
+
+    const handleAddRegistrant = () => {
+        setRegistrantRows((prev) => [
+            ...prev,
+            {
+                id: String(prev.length + 1),
+                user_id: '-',
+                name: '-',
+                phone: '-',
+                email: '-',
+                affiliation: '-',
+                position: '-',
+                search: '찾기',
+                delete: '삭제',
+            },
+        ]);
+    };
+
+    const handleRegistrantDelete = (index: number) => {
+        setRegistrantRows((prev) => prev.filter((_, i) => i !== index));
+    };
+
+    const rowsToRender = isFileType
+        ? fileRows.map((row) => ({
+              name: row.name,
+              extension: row.extension,
+              type: row.type,
+              size: row.size,
+              downloadCount: row.downloadCount,
+              download: row.download,
+              delete: row.delete,
+          }))
+        : registrantRows;
+
+    const tableColumns = columnsMap[type];
 
     const TitleSection = () => {
         if (isFileType) {
@@ -169,12 +349,18 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
                     <div className="flex w-full items-center justify-between gap-[10px]">
                         <li className="text-[15px] text-[#58616A]">첨부파일은 최대 5개, 100MB이하만 등록 가능합니다.</li>
                         <div className="flex items-center gap-[10px]">
-                            <Button width="w-[140px]" fontWeight="bold">
+                            <Button width="w-[140px]" fontWeight="bold" onClick={handleZipDownload} disabled={!currentGroupId}>
                                 ZIP파일 다운로드
                             </Button>
-                            <Button width="w-[113px]" fontWeight="bold" variant="navy" onClick={handleFileUploadClick}>
+                            <Button width="w-[113px]" fontWeight="bold" variant="navy" onClick={handleOpenFileDialog}>
                                 첨부파일 등록
                             </Button>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                className="hidden"
+                                onChange={handleFileInputChange}
+                            />
                         </div>
                     </div>
                 </section>
@@ -185,12 +371,14 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
             return (
                 <section className="mt-[20px] flex w-full items-center justify-between">
                     <SubTitle>{title}</SubTitle>
-                    <Button width="w-[113px]" fontWeight="bold" variant="navy" onClick={actions.add}>
+                    <Button width="w-[113px]" fontWeight="bold" variant="navy" onClick={handleAddRegistrant}>
                         기고자 추가
                     </Button>
                 </section>
             );
         }
+
+        return null;
     };
 
     return (
@@ -200,34 +388,43 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
                 <table className="w-full table-fixed">
                     <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                         <tr>
-                            {columns[type].map((column) => {
-                                return (
-                                    <TableHeaderCell key={column.key} width={column.width}>
-                                        {column.label}
-                                    </TableHeaderCell>
-                                );
-                            })}
+                            {tableColumns.map((column) => (
+                                <TableHeaderCell key={column.key} width={column.width}>
+                                    {column.label}
+                                </TableHeaderCell>
+                            ))}
                         </tr>
                     </thead>
                     <tbody>
-                        {rows.length > 0 ? (
-                            rows.map((row, index) => {
-                                return <SubTableRowCell key={index} row={row} onClick={() => row.search && handleSearchModalOpen(index)} onDelete={() => actions.delete(index)} />;
-                            })
+                        {rowsToRender.length > 0 ? (
+                            rowsToRender.map((row, index) => (
+                                <SubTableRowCell
+                                    key={index}
+                                    row={row}
+                                    onClick={row.search ? () => handleSearchModalOpen(index) : undefined}
+                                    onDelete={() => (isFileType ? handleFileDelete(index) : handleRegistrantDelete(index))}
+                                    onDownload={row.download ? () => handleFileDownload(fileRows[index]) : undefined}
+                                />
+                            ))
                         ) : (
                             <tr>
-                                <td colSpan={columns[type].length} className="h-40 text-center text-gray-500">
-                                    등록된 파일이 없습니다.
+                                <td colSpan={tableColumns.length} className="h-40 text-center text-gray-500">
+                                    등록된 데이터가 없습니다.
                                 </td>
                             </tr>
                         )}
                     </tbody>
-                    <MemberSearchModalContent isOpen={isSearchModalOpen} onClose={() => setIsSearchModalOpen(false)} setRows={getRows} />
                 </table>
+                {!isFileType && (
+                    <MemberSearchModalContent
+                        isOpen={isSearchModalOpen}
+                        onClose={() => setIsSearchModalOpen(false)}
+                        setRows={handleRegistrantSelect}
+                    />
+                )}
             </section>
             {type === 'outcome' && (
                 <div className="mt-[10px] flex size-[140px] items-center justify-center overflow-hidden rounded-lg bg-[#F6F9FA]">
-                    {/* TODO: 파일 미리보기 추가 필요 */}
                     <Image src="/assets/newIcon/preview.svg" alt="file" width={50} height={50} />
                 </div>
             )}

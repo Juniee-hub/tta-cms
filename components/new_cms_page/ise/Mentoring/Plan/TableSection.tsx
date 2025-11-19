@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import CheckBox from '@/components/new_cms/common/CheckBox';
@@ -20,7 +20,7 @@ interface Props {
 
 const columns = [
     { key: 'checkbox', label: '', width: 'w-[60px]' },
-    { key: 'id', label: 'No', width: 'w-[60px]' },
+    { key: 'no', label: 'No', width: 'w-[60px]' },
     { key: 'category', label: '대분류', width: 'flex-[1_0_0]' },
     { key: 'subCategory', label: '세부 분야', width: 'flex-[1_0_0]' },
     { key: 'targetStandardizationOrg', label: '목표 표준화기구', width: 'w-[200px]' },
@@ -33,12 +33,37 @@ const columns = [
 
 // 상태 코드 매핑
 const getStatusLabel = (stu?: string) => {
-    switch (stu) {
-        case '01': return '대기';
-        case '02': return '승인';
-        case '03': return '반려';
-        case '선정': return '선정';
-        default: return stu || '-';
+    const normalized = (stu ?? '').toString().trim();
+
+    switch (normalized) {
+        case '01':
+        case '1':
+        case '001':
+        case '미선정':
+        case '비선정':
+        case '미승인':
+        case '비승인':
+            return '비선정';
+        case '02':
+        case '2':
+        case '002':
+        case '선정':
+        case '승인':
+            return '선정';
+        case '03':
+        case '3':
+        case '003':
+        case '반려':
+            return '반려';
+        case '':
+        case '00':
+        case '0':
+        case '000':
+        case '대기':
+        case '신청':
+            return '신청';
+        default:
+            return '신청';
     }
 };
 
@@ -49,23 +74,35 @@ const formatDate = (dateString?: string) => {
     return date.toLocaleDateString('ko-KR');
 };
 
+const createRowKey = (plan: PlanInfo, index: number) => {
+    const seq = plan.mtrgPlanSeq ?? index;
+    return `${seq}__${index}`;
+};
+
 const TableSection = ({ planList, totalCount, selectedRows, handleRowSelect, setSelectedRows, isLoading }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
     const { downExcelPlanList } = useIseMentoringManagementApi();
-    const allRowIds = planList.map((data) => data.mtrgPlanSeq.toString());
+    const allRowKeys = useMemo(() => planList.map((data, index) => createRowKey(data, index)), [planList]);
+
+    useEffect(() => {
+        if (planList.length === 0) {
+            setIsAllSelected(false);
+            return;
+        }
+
+        const everySelected = allRowKeys.every((key) => selectedRows.includes(key));
+        setIsAllSelected(everySelected);
+    }, [allRowKeys, selectedRows]);
 
     const handleSelectAll = () => {
-        const allRowIdsString = allRowIds.map((id) => id.toString());
-
         if (isAllSelected) {
             setSelectedRows([]);
             setIsAllSelected(false);
             return;
         }
 
-        setSelectedRows(allRowIdsString);
+        setSelectedRows(allRowKeys);
         setIsAllSelected(true);
-        return;
     };
 
     // 엑셀 다운로드 핸들러
@@ -136,9 +173,11 @@ const TableSection = ({ planList, totalCount, selectedRows, handleRowSelect, set
                             </td>
                         </tr>
                     ) : (
-                        planList.map((data) => {
+                        planList.map((data, index) => {
+                            const rowKey = createRowKey(data, index);
                             const rowData = {
-                                id: data.mtrgPlanSeq.toString(),
+                                id: rowKey,
+                                no: data.mtrgPlanSeq?.toString() ?? '-',
                                 category: data.actarea || '-',
                                 subCategory: data.mtrgDetArea || '-',
                                 targetStandardizationOrg: data.stndOrg || '-',
@@ -147,18 +186,20 @@ const TableSection = ({ planList, totalCount, selectedRows, handleRowSelect, set
                                 mentor: data.mtorNm,
                                 state: getStatusLabel(data.stu),
                                 applicationDate: formatDate(data.reqDd),
+                                planSeq: data.mtrgPlanSeq,
                             };
 
                             const [typeEmphasize, ...type] = (data.mtrglv || '').split(' ');
-                            
+                            const redirectUrl = rowData.planSeq ? `${ISE.MENTORING.PLAN}/${rowData.planSeq}` : undefined;
+
                             return (
                                 <TableRowCell
-                                    key={data.mtrgPlanSeq}
+                                    key={rowKey}
                                     data={rowData}
                                     columns={columns}
-                                    isSelected={selectedRows.includes(data.mtrgPlanSeq.toString())}
+                                    isSelected={selectedRows.includes(rowKey)}
                                     onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                                    redirectUrl={`${ISE.MENTORING.PLAN}/${data.mtrgPlanSeq}`}
+                                    redirectUrl={redirectUrl}
                                 >
                                     <p>
                                         <span className="text-[#0B50D0]">{typeEmphasize}</span> {type.join(' ')}

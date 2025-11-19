@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -15,6 +15,10 @@ interface Props {
 
 const SearchSection = ({ searchState, onSubmit, onStartDateChange, onEndDateChange }: Props) => {
     const [localSearchState, setLocalSearchState] = useState<SearchType>(searchState);
+
+    useEffect(() => {
+        setLocalSearchState(searchState);
+    }, [searchState]);
 
     const handleSubmit = () => {
         onSubmit(localSearchState);

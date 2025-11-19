@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -10,29 +10,80 @@ interface Props {
     onSubmit: (searchState: SearchType) => void;
 }
 
-// 드롭다운 값을 API 파라미터로 매핑
-const STATE_MAP: Record<string, string> = {
-    '전체': '',
+type DropdownState = {
+    state: string;
+    committeeType: string;
+    specializedCommitteeType: string;
+    memberType: string;
+    keyword: string;
+};
+
+const DEFAULT_OPTION = '전체';
+const STATE_LABEL_TO_VALUE: Record<string, string> = {
+    [DEFAULT_OPTION]: '',
     '정상(사용)': 'Y',
     '탈퇴': 'N',
     '휴면': 'D',
 };
+const STATE_VALUE_TO_LABEL = Object.entries(STATE_LABEL_TO_VALUE).reduce<Record<string, string>>((acc, [label, value]) => {
+    acc[value] = label;
+    return acc;
+}, {});
 
-const SEARCH_TYPE_MAP: Record<string, string> = {
-    '전체': '0',
-    '이름': '1',
-    '소속': '2',
-    '직위': '3',
-    '아이디': '4',
+const KEYWORD_LABEL_TO_VALUE: Record<string, string> = {
+    [DEFAULT_OPTION]: '0',
+    이름: '1',
+    소속: '2',
+    직위: '3',
+    아이디: '4',
+};
+const KEYWORD_VALUE_TO_LABEL = Object.entries(KEYWORD_LABEL_TO_VALUE).reduce<Record<string, string>>((acc, [label, value]) => {
+    acc[value] = label;
+    return acc;
+}, {});
+
+const STATE_ITEMS = Object.keys(STATE_LABEL_TO_VALUE);
+const KEYWORD_ITEMS = Array.from(new Set([...MEMBER.KEYWORD, '아이디']));
+
+const toOptionLabel = (value: string | undefined, valueToLabel: Record<string, string>) => {
+    if (!value) {
+        return DEFAULT_OPTION;
+    }
+    return valueToLabel[value] ?? value;
 };
 
-// 위원회 구분, 전문위원회, 회원구분도 실제 데이터에 맞게 매핑 필요
+const withDefault = (value: string) => (value === DEFAULT_OPTION ? '' : value);
 
 const SearchSection = ({ searchState, onSubmit }: Props) => {
-    const [localSearchState, setLocalSearchState] = useState<SearchType>(searchState);
+    const [dropdownState, setDropdownState] = useState<DropdownState>({
+        state: toOptionLabel(searchState.searchValue2, STATE_VALUE_TO_LABEL),
+        committeeType: searchState.searchValue3 || DEFAULT_OPTION,
+        specializedCommitteeType: searchState.searchValue4 || DEFAULT_OPTION,
+        memberType: searchState.searchValue5 || DEFAULT_OPTION,
+        keyword: toOptionLabel(searchState.searchValue1, KEYWORD_VALUE_TO_LABEL),
+    });
+    const [keyword, setKeyword] = useState(searchState.searchKeyword ?? '');
+
+    useEffect(() => {
+        setDropdownState({
+            state: toOptionLabel(searchState.searchValue2, STATE_VALUE_TO_LABEL),
+            committeeType: searchState.searchValue3 || DEFAULT_OPTION,
+            specializedCommitteeType: searchState.searchValue4 || DEFAULT_OPTION,
+            memberType: searchState.searchValue5 || DEFAULT_OPTION,
+            keyword: toOptionLabel(searchState.searchValue1, KEYWORD_VALUE_TO_LABEL),
+        });
+        setKeyword(searchState.searchKeyword ?? '');
+    }, [searchState]);
 
     const handleSubmit = () => {
-        onSubmit(localSearchState);
+        onSubmit({
+            searchValue1: KEYWORD_LABEL_TO_VALUE[dropdownState.keyword] ?? '0',
+            searchKeyword: keyword,
+            searchValue2: STATE_LABEL_TO_VALUE[dropdownState.state] ?? '',
+            searchValue3: withDefault(dropdownState.committeeType),
+            searchValue4: withDefault(dropdownState.specializedCommitteeType),
+            searchValue5: withDefault(dropdownState.memberType),
+        });
     };
 
     return (
@@ -43,45 +94,45 @@ const SearchSection = ({ searchState, onSubmit }: Props) => {
                 <Dropdown 
                     label="상태" 
                     width="w-[160px]" 
-                    items={MEMBER.STATE} 
-                    currentValue={localSearchState.searchValue2}
-                    onChangeValue={(value) => setLocalSearchState({
-                        ...localSearchState, 
-                        searchValue2: STATE_MAP[value] || ''
-                    })} 
+                    items={STATE_ITEMS} 
+                    currentValue={dropdownState.state}
+                    onChangeValue={(value) => setDropdownState((prev) => ({
+                        ...prev,
+                        state: value,
+                    }))} 
                 />
                 
                 <Dropdown
                     label="위원회 구분"
                     width="w-[160px]"
                     items={MEMBER.AFFILIATED_COMMITTEE_TYPE}
-                    currentValue={localSearchState.searchValue3}
-                    onChangeValue={(value) => setLocalSearchState({
-                        ...localSearchState, 
-                        searchValue3: value
-                    })}
+                    currentValue={dropdownState.committeeType}
+                    onChangeValue={(value) => setDropdownState((prev) => ({
+                        ...prev,
+                        committeeType: value,
+                    }))}
                 />
                 
                 <Dropdown
                     label="전문위원회"
                     width="w-[160px]"
                     items={MEMBER.SPECIALIZED_COMMITTEE_TYPE}
-                    currentValue={localSearchState.searchValue4}
-                    onChangeValue={(value) => setLocalSearchState({
-                        ...localSearchState, 
-                        searchValue4: value
-                    })}
+                    currentValue={dropdownState.specializedCommitteeType}
+                    onChangeValue={(value) => setDropdownState((prev) => ({
+                        ...prev,
+                        specializedCommitteeType: value,
+                    }))}
                 />
                 
                 <Dropdown
                     label="회원구분"
                     width="w-[160px]"
                     items={MEMBER.MEMBER_TYPE}
-                    currentValue={localSearchState.searchValue5}
-                    onChangeValue={(value) => setLocalSearchState({
-                        ...localSearchState, 
-                        searchValue5: value
-                    })}
+                    currentValue={dropdownState.memberType}
+                    onChangeValue={(value) => setDropdownState((prev) => ({
+                        ...prev,
+                        memberType: value,
+                    }))}
                 />
             </div>
 
@@ -91,25 +142,22 @@ const SearchSection = ({ searchState, onSubmit }: Props) => {
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">검색</h3>
                 
                 <Dropdown
-                    label="전체"
+                    label="검색 구분"
                     width="w-[160px]"
-                    items={MEMBER.KEYWORD}
-                    currentValue={localSearchState.searchValue1}
-                    onChangeValue={(value) => setLocalSearchState({
-                        ...localSearchState, 
-                        searchValue1: SEARCH_TYPE_MAP[value] || '0'
-                    })}
+                    items={KEYWORD_ITEMS}
+                    currentValue={dropdownState.keyword}
+                    onChangeValue={(value) => setDropdownState((prev) => ({
+                        ...prev,
+                        keyword: value,
+                    }))}
                 />
                 
                 <Input 
                     name="searchKeyword" 
                     placeholder="검색어를 입력하세요." 
                     className="flex-[1_0_0]" 
-                    value={localSearchState.searchKeyword}
-                    onChange={(e) => setLocalSearchState({
-                        ...localSearchState, 
-                        searchKeyword: e.target.value
-                    })}
+                    value={keyword}
+                    onChange={(e) => setKeyword(e.target.value)}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                             handleSubmit();

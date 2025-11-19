@@ -44,16 +44,6 @@ const BottomSection = ({ isCreate }: Props) => {
         }
     };
 
-    const actions = {
-        onCreate: () => {
-            // 등록은 form submit으로 처리됨
-        },
-        onUpdate: () => {
-            // 수정은 form submit으로 처리됨
-        },
-        onDelete: handleDelete,
-    };
-
     const randerComponents = () => {
         if (isCreate) {
             return (
@@ -61,7 +51,7 @@ const BottomSection = ({ isCreate }: Props) => {
                     <Button width="w-[120px]" fontWeight="bold" onClick={() => router.push(ISO.SPECIALIZED_COMMITTEE)}>
                         취소
                     </Button>
-                    <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.onCreate}>
+                    <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit">
                         등록
                     </Button>
                 </div>
@@ -70,10 +60,10 @@ const BottomSection = ({ isCreate }: Props) => {
 
         return (
             <div className="flex gap-3">
-                <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={actions.onDelete}>
+                <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={handleDelete}>
                     삭제
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.onUpdate}>
+                <Button width="w-[120px]" fontWeight="bold" variant="navy" type="submit">
                     수정
                 </Button>
             </div>

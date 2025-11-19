@@ -9,9 +9,11 @@ import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal
 
 interface Props {
     expertId?: string;
+    onPdf?: () => void;
+    isPdfLoading?: boolean;
 }
 
-const BottomSection = ({ expertId }: Props) => {
+const BottomSection = ({ expertId, onPdf, isPdfLoading = false }: Props) => {
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const router = useRouter();
 
@@ -49,8 +51,21 @@ const BottomSection = ({ expertId }: Props) => {
                 <LinkButton width="w-[120px]" fontWeight="bold" href={ISE.MEMBER.EXPERT}>
                     목록
                 </LinkButton>
-                <Button width="w-[120px]" fontWeight="bold" variant="blue">
-                    PDF
+                <Button
+                    width="w-[120px]"
+                    fontWeight="bold"
+                    variant="blue"
+                    onClick={() => {
+                        if (isPdfLoading) return;
+                        if (onPdf) {
+                            onPdf();
+                            return;
+                        }
+                        alert('PDF 출력 대상이 준비되지 않았습니다.');
+                    }}
+                    disabled={isPdfLoading}
+                >
+                    {isPdfLoading ? 'PDF 생성 중...' : 'PDF'}
                 </Button>
             </div>
             <div className="flex gap-3">

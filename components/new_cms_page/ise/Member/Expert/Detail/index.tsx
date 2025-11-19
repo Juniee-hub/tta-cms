@@ -10,6 +10,7 @@ import NewCmsIconToggleActive from '@/components/icon/new_cms/icon-toggleActive'
 import NewCmsIconToggleDefault from '@/components/icon/new_cms/icon-toggleDefault';
 import BottomSection from '@/components/new_cms_page/ise/Member/Expert/Detail/BottomSection';
 import { useGetCMSExpertDetail } from '../../hooks/useMemberQueries';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
 
 const ExpertManagementDetail = () => {
     const pathname = usePathname();
@@ -41,6 +42,15 @@ const ExpertManagementDetail = () => {
         }
     }, [expertDetail]);
 
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            if (!expertDetail?.nm) {
+                return '전문가 관리 상세';
+            }
+            return `전문가관리_${expertDetail.nm}`;
+        },
+    });
+
     if (isLoading) {
         return (
             <div className="flex items-center justify-center py-10">
@@ -62,6 +72,7 @@ const ExpertManagementDetail = () => {
 
     return (
         <>
+            <div ref={contentRef}>
             <section>
                 <Title>전문가 관리 상세</Title>
                 <div className="my-[10px] ml-6 flex gap-6 text-[15px] font-medium *:flex *:items-center *:gap-2">
@@ -169,8 +180,9 @@ const ExpertManagementDetail = () => {
                     </FormField>
                 </div>
             </section>
+            </div>
 
-            <BottomSection expertId={expertId} />
+            <BottomSection expertId={expertId} onPdf={handlePrint} isPdfLoading={isProcessing} />
         </>
     );
 };

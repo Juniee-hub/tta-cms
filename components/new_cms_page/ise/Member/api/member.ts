@@ -18,6 +18,7 @@ import axios from '@/lib/axios';
 export interface GetAdminListParams {
     searchValue?: string;
     searchCode?: string;
+    searchKeyword?: string;
     sortColumn?: string;
     sortOrder?: string;
     page?: number;
@@ -73,10 +74,13 @@ export interface GetAdminListResponse {
 export interface GetCMSExpertListParams {
     searchValue?: string;
     searchCode?: string;
+    searchKeyword?: string;
     sortColumn?: string;
     sortOrder?: string;
     page?: number;
     size?: number;
+    stu?: string;
+    regNm?: string;
 }
 
 /**
@@ -246,10 +250,21 @@ export interface GetCMSExpertHistoryListResponse {
 }
 
 /**
+ * 전문가 목록 수정 요청 아이템 (배치 처리용)
+ */
+export interface UpdateCMSExpertListItem {
+    expSeq: number;
+    stu?: string;
+    rejectReason?: string;
+    regNm?: string;
+    [key: string]: unknown;
+}
+
+/**
  * 전문가 목록 수정 파라미터
  */
 export interface UpdateCMSExpertListParams {
-    expertId: string;
+    expertId?: string;
     expertName?: string;
     expertEmail?: string;
     expertPhone?: string;
@@ -263,6 +278,7 @@ export interface UpdateCMSExpertListParams {
     expertAddr?: string;
     expertAddrDetail?: string;
     expertZipCode?: string;
+    updateCMSExpertList?: UpdateCMSExpertListItem[];
 }
 
 /**
@@ -341,18 +357,24 @@ export const useIseMemberApi = () => {
      */
     const getCMSExpertList = async (params?: GetCMSExpertListParams) => {
         const endpoint = `${BASE_URL}/GetCMSExpertList`;
-
+    
         console.log('👥 [getCMSExpertList] 요청 시작:', {
             endpoint,
             params,
+            fullURL: `${endpoint}?${new URLSearchParams(params as any).toString()}`
         });
-
+    
         const response = await axios.get<GetCMSExpertListResponse>(endpoint, {
             params,
         });
-
+    
         console.log('✅ [getCMSExpertList] 응답 받음:', response.data);
-
+        console.log('📊 전문가 목록 데이터:', {
+            totalElements: response.data.result.cmsExpertList.totalElements,
+            contentLength: response.data.result.cmsExpertList.content.length,
+            content: response.data.result.cmsExpertList.content
+        });
+    
         // Swagger 응답 구조에 맞게 변환
         const cmsExpertList = response.data.result.cmsExpertList;
         return {
@@ -367,48 +389,53 @@ export const useIseMemberApi = () => {
      * 전문가 상세 조회
      * GET /api/v1/ISE/cms/memberManage/GetCMSExpertDetail
      */
+
     const getCMSExpertDetail = async (params: GetCMSExpertDetailParams): Promise<CMSExpertDetail> => {
-        const endpoint = `${BASE_URL}/GetCMSExpertDetail`;
+        const baseUrl = process.env.NEXT_PUBLIC_ISE_API_URL || '';
+        const expSeqNumber = Number(params.expSeq);
+        
+        // 직접 fetch 사용
+        const endpoint = `${baseUrl}/api/v1/ISE/cms/memberManage/GetCMSExpertDetail?expSeq=${expSeqNumber}`;
 
         console.log('🔍 [getCMSExpertDetail] 요청 시작:', {
             endpoint,
-            expSeq: params.expSeq,
-            expSeqType: typeof params.expSeq,
+            expSeq: expSeqNumber,
+            expSeqType: typeof expSeqNumber,
         });
 
-        const response = await axios.get<GetCMSExpertDetailResponse>(endpoint, {
-            params: {
-                expSeq: params.expSeq
-            },
-            paramsSerializer: {
-                serialize: (params) => {
-                    // 파라미터를 직접 제어하여 숫자 타입 유지 시도
-                    const parts: string[] = [];
-                    Object.entries(params).forEach(([key, value]) => {
-                        if (value !== null && value !== undefined) {
-                            parts.push(`${key}=${value}`);
-                        }
-                    });
-                    const queryString = parts.join('&');
-                    console.log('🔧 [paramsSerializer] 생성된 쿼리 스트링:', queryString);
-                    return queryString;
-                }
+        try {
+            const response = await fetch(endpoint, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                },
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('❌ API 에러:', errorText);
+                throw new Error(`API 요청 실패: ${response.status}`);
             }
-        });
 
-        console.log('✅ [getCMSExpertDetail] 응답 받음:', response.data);
+            const data = await response.json();
+            console.log('✅ [getCMSExpertDetail] 응답 받음:', data);
 
-        // API가 직접 데이터를 반환하는 경우와 result로 감싸진 경우 모두 처리
-        if (response.data.result) {
-            return response.data.result;
+            // API가 직접 데이터를 반환하는 경우와 result로 감싸진 경우 모두 처리
+            if (data.result) {
+                return data.result;
+            }
+            
+            // 직접 반환하는 경우
+            if (data.expSeq !== undefined) {
+                return data as CMSExpertDetail;
+            }
+
+            throw new Error('Invalid response structure');
+        } catch (error) {
+            console.error('❌ getCMSExpertDetail 에러:', error);
+            throw error;
         }
-        
-        // 직접 반환하는 경우 (expSeq가 있으면 직접 반환된 것)
-        if (response.data.expSeq !== undefined) {
-            return response.data as CMSExpertDetail;
-        }
-
-        throw new Error('Invalid response structure');
     };
 
     /**

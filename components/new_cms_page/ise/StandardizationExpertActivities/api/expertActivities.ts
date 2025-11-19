@@ -438,8 +438,9 @@ export interface DownExcelMandatoryPerformanceListParams {
  * 수임 실적 목록 수정 아이템
  */
 export interface MandatoryPerformanceUpdateItem {
-    stu: string;  // 상태 (01: 대기, 02: 승인, 03: 반려)
-    seq: number;  // 수임실적 일련번호
+    stu: string;             // 상태 (01: 대기, 02: 승인, 03: 반려)
+    seq: number;             // 수임실적 일련번호
+    apprDd?: string | null;  // 승인일 (ISO 8601) - 승인 시 필수
 }
 
 /**
@@ -580,6 +581,7 @@ export interface DownExcelActStopListParams {
 export interface ActStopUpdateItem {
     stu: string;            // 상태
     expDropReqSeq: string;  // 전문가 탈퇴신청서 시퀀스
+    apprDd?: string | null; // 승인일 (YYYY-MM-DD HH:mm:ss) - 승인 시 필수
 }
 
 /**
@@ -766,6 +768,9 @@ export interface GetExpertsOrganMngListParams {
     page?: number;      // Zero-based page index (0..N)
     size?: number;      // The size of the page to be returned
     sort?: string[];    // Sorting criteria
+    keyword?: string;   // 통합 검색어
+    reqNm?: string;     // 요청자 이름 검색
+    uptBefOrgNm?: string; // 변경 전 소속 기관 검색
 }
 
 /**
@@ -866,10 +871,19 @@ export interface GetExpertsOrganMngDetailResponse {
 }
 
 /**
+ * 전문가소속기관 목록 수정 아이템
+ */
+export interface ExpertsOrganMngUpdateItem {
+    expUnitOrgUptReqSeq: number;  // 전문가 소속기관 변경 신청서 시퀀스
+    stu: string;                  // 상태 (01: 미승인, 02: 승인, 03: 반려)
+    apprDd?: string | null;       // 승인일 (YYYY-MM-DD HH:mm:ss)
+}
+
+/**
  * 전문가소속기관 목록 수정 파라미터
  */
 export interface UpdateExpertsOrganMngListParams {
-    updateList: string;  // 수정 대상 목록 (required) - 시퀀스 번호
+    updateList: ExpertsOrganMngUpdateItem[];  // 수정 대상 목록 (required)
 }
 
 /**
@@ -1012,25 +1026,28 @@ export const useIseExpertActivitiesApi = () => {
      * 전문가소속기관 목록 수정
      * PUT /api/v1/ISE/cms/standardExpertAct/expertsOrganMng/UpdateExpertsOrganMngList
      * 
-     * @param params - updateList (수정 대상 목록 - 시퀀스 번호) - required
+     * @param params - updateList (수정 대상 목록 배열) - required
      * @returns { resultMsg: string }
      * 
-     * PUT이지만 Query Parameters로 전송됨
+     * Request Body로 JSON 전송
      */
     const updateExpertsOrganMngList = async (params: UpdateExpertsOrganMngListParams): Promise<UpdateExpertsOrganMngListResponse['result']> => {
         const endpoint = `${BASE_URL}/expertsOrganMng/UpdateExpertsOrganMngList`;
 
         console.log('✏️ [updateExpertsOrganMngList] 요청 시작:', {
             endpoint,
-            params,
+            body: params,
         });
 
-        // PUT이지만 query parameter로 전송
-        const response = await axios.put<UpdateExpertsOrganMngListResponse>(
-            endpoint,
-            null,
-            { params }
-        );
+        // Request Body로 JSON 전송
+        const response = await axios({
+            method: 'PUT',
+            url: endpoint,
+            data: params,
+            headers: {
+                'Content-Type': 'application/json;charset=UTF-8',
+            },
+        });
 
         console.log('✅ [updateExpertsOrganMngList] 응답 받음:', response.data);
 
@@ -1339,11 +1356,10 @@ export const useIseExpertActivitiesApi = () => {
      * 수임 실적 목록 수정
      * PUT /api/v1/ISE/cms/standardExpertAct/mandatoryPerformance/UpdateMandatoryPerformanceList
      * 
-     * @param params - updateList (수정 대상 목록 - stu, seq 배열) - required
+     * @param params - updateList (수정 대상 목록 - stu, seq, apprDd 배열) - required
      * @returns { resultMsg: string }
      * 
-     * PUT이지만 Query Parameters로 전송됨
-     * updateList는 JSON string으로 인코딩되어 전송됨
+     * Request Body로 JSON 전송
      */
     const updateMandatoryPerformanceList = async (params: UpdateMandatoryPerformanceListParams): Promise<UpdateMandatoryPerformanceListResponse['result']> => {
         const endpoint = `${BASE_URL}/mandatoryPerformance/UpdateMandatoryPerformanceList`;
@@ -1353,15 +1369,14 @@ export const useIseExpertActivitiesApi = () => {
             params,
         });
 
-        // updateList를 JSON string으로 변환하여 query parameter로 전송
-        const queryParams = {
-            updateList: JSON.stringify(params.updateList)
-        };
-
         const response = await axios.put<UpdateMandatoryPerformanceListResponse>(
             endpoint,
-            null,
-            { params: queryParams }
+            params,
+            {
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                },
+            }
         );
 
         console.log('✅ [updateMandatoryPerformanceList] 응답 받음:', response.data);
@@ -1450,11 +1465,10 @@ export const useIseExpertActivitiesApi = () => {
      * 활동 중지 목록 수정
      * PUT /api/v1/ISE/cms/standardExpertAct/actStop/UpdateActStopList
      * 
-     * @param params - actStopList (수정 대상 목록 - stu, expDropReqSeq 배열) - required
+     * @param params - actStopList (수정 대상 목록 - stu, expDropReqSeq, apprDd 배열) - required
      * @returns { resultMsg: string }
      * 
-     * PUT이지만 Query Parameters로 전송됨
-     * actStopList는 JSON string으로 인코딩되어 전송됨
+     * Request Body로 JSON 전송
      */
     const updateActStopList = async (params: UpdateActStopListParams): Promise<UpdateActStopListResponse['result']> => {
         const endpoint = `${BASE_URL}/actStop/UpdateActStopList`;
@@ -1464,15 +1478,14 @@ export const useIseExpertActivitiesApi = () => {
             params,
         });
 
-        // actStopList를 JSON string으로 변환하여 query parameter로 전송
-        const queryParams = {
-            actStopList: JSON.stringify(params.actStopList)
-        };
-
         const response = await axios.put<UpdateActStopListResponse>(
             endpoint,
-            null,
-            { params: queryParams }
+            params,
+            {
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                },
+            }
         );
 
         console.log('✅ [updateActStopList] 응답 받음:', response.data);

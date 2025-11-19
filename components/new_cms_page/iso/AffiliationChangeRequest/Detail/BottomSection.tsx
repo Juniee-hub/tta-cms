@@ -8,10 +8,12 @@ import { ISO } from '@/constants/routes';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { updateAffiliationChangeRequest, AffiliationChangeRequestDetail } from '../api';
 import { useQueryClient } from '@tanstack/react-query';
+import { AffiliationChangeRequestFormValues } from './types';
 
 interface Props {
     status: string;
     data: AffiliationChangeRequestDetail | null | undefined;
+    formValues: AffiliationChangeRequestFormValues;
 }
 
 // 상태 코드를 텍스트로 변환
@@ -27,9 +29,9 @@ const getStatusText = (status: string) => {
     return statusMap[status] || status;
 };
 
-const BottomSection = ({ status, data }: Props) => {
+const BottomSection = ({ status, data, formValues }: Props) => {
     const statusText = getStatusText(status);
-    const isUnApproved = statusText === '미승인';
+    const isEditable = statusText === '승인대기' || statusText === '미승인';
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
@@ -40,6 +42,19 @@ const BottomSection = ({ status, data }: Props) => {
     const onRedirect = () => {
         router.push(ISO.AFFILIATION_CHANGE_REQUEST);
     };
+
+    const buildEmailValue = () => {
+        const emailFront = formValues.emailFront.trim();
+        const emailDomain = (formValues.emailDomain === '직접입력' ? formValues.emailBack : formValues.emailDomain).trim();
+
+        if (!emailFront || !emailDomain) {
+            return '';
+        }
+
+        return `${emailFront}@${emailDomain}`;
+    };
+
+    const contactValue = formValues.afterContact.trim();
 
     // 승인 처리
     const handleApprove = async () => {
@@ -52,12 +67,23 @@ const BottomSection = ({ status, data }: Props) => {
             return;
         }
 
+        if (!contactValue) {
+            alert('연락처를 입력해주세요.');
+            return;
+        }
+
+        const repEmail = buildEmailValue();
+        if (!repEmail) {
+            alert('이메일을 올바르게 입력해주세요.');
+            return;
+        }
+
         setIsLoading(true);
         try {
             const response = await updateAffiliationChangeRequest({
                 userId: userId,
-                contact: data.afterContact,
-                repEmail: data.afterRepEmail,
+                contact: contactValue,
+                repEmail,
                 status: '1', // 승인
             });
 
@@ -90,12 +116,23 @@ const BottomSection = ({ status, data }: Props) => {
             return;
         }
 
+        if (!contactValue) {
+            alert('연락처를 입력해주세요.');
+            return;
+        }
+
+        const repEmail = buildEmailValue();
+        if (!repEmail) {
+            alert('이메일을 올바르게 입력해주세요.');
+            return;
+        }
+
         setIsLoading(true);
         try {
             const response = await updateAffiliationChangeRequest({
                 userId: userId,
-                contact: data.afterContact,
-                repEmail: data.afterRepEmail,
+                contact: contactValue,
+                repEmail,
                 status: '3', // 반려
                 rejectReason: rejectReason,
             });
@@ -119,7 +156,7 @@ const BottomSection = ({ status, data }: Props) => {
     };
 
     const renderButtons = () => {
-        if (isUnApproved) {
+        if (isEditable) {
             return (
                 <div className="flex gap-3">
                     <Button width="w-[120px]" fontWeight="bold" onClick={() => setIsRejectModalOpen(true)} disabled={isLoading}>

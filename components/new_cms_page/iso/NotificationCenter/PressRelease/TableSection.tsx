@@ -4,6 +4,7 @@ import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
 import LoadingDialog from '@/components/common/form/Loading';
 import { ISO } from '@/constants/routes';
+import { PRESS_RELEASE_SCREEN_TYPE_VALUE_TO_LABEL } from '../constants';
 import { BoardItem } from '../api/notificationYard';
 import { useDeleteBoard } from '../hooks/useNotificationYard';
 
@@ -59,7 +60,7 @@ const TableSection = ({ listData, totalCount, isLoading }: Props) => {
     // 표시용 데이터 변환
     const displayData = listData.map((item) => ({
         id: item.boardId,
-        classification: '보도자료',
+        classification: PRESS_RELEASE_SCREEN_TYPE_VALUE_TO_LABEL[item.screenType || ''] || '보도자료',
         title: item.title || '-',
         userId: item.creator || '-',
         userName: item.creator || '-',

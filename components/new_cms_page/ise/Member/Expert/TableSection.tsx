@@ -23,7 +23,7 @@ interface Props {
     setSelectedRows: React.Dispatch<React.SetStateAction<string[]>>;
     handleRowSelect: (id: string) => void;
     currentTap: TapType;
-    searchState: SearchType;
+    filters: SearchType;
 }
 
 const columns = [
@@ -41,7 +41,41 @@ const columns = [
     { key: 'historyManagement', label: '이력관리', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ experts, isLoading, totalCount, selectedRows, handleRowSelect, setSelectedRows, currentTap, searchState }: Props) => {
+const searchCodeMap: Record<string, string | undefined> = {
+    '전체': undefined,
+    '이름': '01',
+    '소속': '02',
+    '이메일': '03',
+};
+
+const searchKeywordMap: Record<string, string | undefined> = {
+    '전체': undefined,
+    '이름': 'NM',
+    '소속': 'UNIT',
+    '이메일': 'EML',
+};
+
+const getSortColumn = (sortType: string) => {
+    const columnMap: Record<string, string> = {
+        '이름': 'NM',
+        '직급': 'PSTN',
+        '소속': 'UNIT',
+        '등록일': 'REG_DD',
+    };
+
+    return columnMap[sortType] || 'NM';
+};
+
+const TableSection = ({
+    experts,
+    isLoading,
+    totalCount,
+    selectedRows,
+    handleRowSelect,
+    setSelectedRows,
+    currentTap,
+    filters,
+}: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
     const [isHistoryManagementModalOpen, setIsHistoryManagementModalOpen] = useState(false);
     const [selectedExpertId, setSelectedExpertId] = useState<number | null>(null);
@@ -83,6 +117,10 @@ const TableSection = ({ experts, isLoading, totalCount, selectedRows, handleRowS
 
     // 드롭다운 변경 핸들러 (구분 변경: 전문가, 명장, 준명장)
     const handleTypeChange = async (expSeq: number, newType: string, currentType: string) => {
+        if (newType === currentType) {
+            return;
+        }
+
         const confirmed = window.confirm(`'${newType}'로 구분을 변경하시겠습니까?`);
         if (!confirmed) {
             return;
@@ -90,8 +128,12 @@ const TableSection = ({ experts, isLoading, totalCount, selectedRows, handleRowS
 
         try {
             await updateCMSExpertListMutation.mutateAsync({
-                expertId: expSeq.toString(),
-                expertType: newType, // regNm 필드 업데이트
+                updateCMSExpertList: [
+                    {
+                        expSeq,
+                        regNm: newType,
+                    },
+                ],
             });
             messageApi.success('구분이 변경되었습니다.');
         } catch (error: any) {
@@ -107,12 +149,39 @@ const TableSection = ({ experts, isLoading, totalCount, selectedRows, handleRowS
             messageApi.loading({ content: '엑셀 다운로드 중...', key: 'excel', duration: 0 });
             
             // 엑셀 다운로드 파라미터 (검색 조건 포함)
+            const trimmed = filters.searchValue?.trim() || '';
             const params: any = {
-                searchValue: searchState.searchValue?.trim() || '',  // 빈 문자열이라도 전송
-                searchCode: '01',  // 기본 검색 코드 (이름 검색)
-                sortColumn: 'NM',
-                sortOrder: 'DESC',
+                sortColumn: getSortColumn(filters.sortType),
+                sortOrder: filters.sortOption === '내림차순' ? 'DESC' : 'ASC',
             };
+
+            if (trimmed) {
+                params.searchValue = trimmed;
+
+                const searchCode = searchCodeMap[filters.type];
+                const searchKeyword = searchKeywordMap[filters.type];
+
+                if (searchCode) {
+                    params.searchCode = searchCode;
+                }
+
+                if (searchKeyword) {
+                    params.searchKeyword = searchKeyword;
+                }
+            }
+
+            if (filters.state !== '상태') {
+                const statusMap: Record<string, string> = {
+                    '신청': '01',
+                    '승인': '02',
+                    '미승인': '03',
+                };
+                params.stu = statusMap[filters.state];
+            }
+
+            if (filters.memberType !== '전체') {
+                params.regNm = filters.memberType;
+            }
 
             console.log('📥 엑셀 다운로드 요청 파라미터:', params);
             console.log('📥 전체 URL:', `${process.env.NEXT_PUBLIC_ISE_API_URL}/api/v1/ISE/cms/memberManage/DownExcelCMSExpertList`);

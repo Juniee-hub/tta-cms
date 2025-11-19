@@ -70,7 +70,7 @@ export const useUpdateResultList = () => {
             // 상세 쿼리들 무효화
             variables.updateResultList.forEach((item) => {
                 queryClient.invalidateQueries({
-                    queryKey: mentoringResultKeys.detail({ mtrgResultSeq: item.mtrgResultSeq }),
+                    queryKey: mentoringResultKeys.detail({ mtrgResultSeq: String(item.mtrgResultSeq) }),
                 });
             });
         },

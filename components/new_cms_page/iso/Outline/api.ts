@@ -13,6 +13,8 @@ export interface OverviewListParams {
     page: number;
     size: number;
     sort: string;
+    searchKeyword?: string;
+    specializedCommittee?: string;
 }
 
 export interface OverviewItem {
@@ -128,6 +130,9 @@ export interface WGItem {
 }
 
 export interface OverviewContent {
+    contentId?: number | null;
+    menuId?: number | null;
+    tbExpCmtRef?: number | null;
     content: string;
     lastModifiedDate: string;
     registrant?: string;

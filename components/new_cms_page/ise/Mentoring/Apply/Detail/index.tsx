@@ -15,6 +15,7 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { useGetApplyDetail, useGetTargetStndOrgList } from '../../hooks';
 import { useGetCMSFileList, useDownCMSFile } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
 import Image from 'next/image';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
 
 const MentoringApplyDetail = () => {
     const params = useParams();
@@ -43,6 +44,15 @@ const MentoringApplyDetail = () => {
         wish1: '',
         wish2: '',
         mtrglv: '',
+    });
+
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            if (!detailData?.nm) {
+                return '멘토링 신청 관리';
+            }
+            return `멘토링신청_${detailData.nm}`;
+        },
     });
 
     if (isLoading) {
@@ -84,6 +94,7 @@ const MentoringApplyDetail = () => {
 
     return (
         <>
+            <div ref={contentRef}>
             <section>
                 <Title>멘토링 신청 관리</Title>
 
@@ -206,7 +217,7 @@ const MentoringApplyDetail = () => {
                                         variant="fileDownloadBlue"
                                         fontWeight="bold"
                                         className="cursor-pointer px-4 max-w-full"
-                                        leftIcon={<Image src="/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
+                                        leftIcon={<Image src="/cms/assets/newIcon/file.svg" alt="file icon" width={20} height={20} className="text-[#1E2124] flex-shrink-0" />}
                                         onClick={() => handleFileDownload({
                                             fileId: file.fileId,
                                             originalName: file.originalName,
@@ -217,7 +228,7 @@ const MentoringApplyDetail = () => {
                                         <div className="flex items-center gap-2 min-w-0">
                                             <span className="truncate">{file.originalName}</span>
                                             <Image
-                                                src="/assets/newIcon/download.svg"
+                                                src="/cms/assets/newIcon/download.svg"
                                                 alt="download icon"
                                                 width={12}
                                                 height={13.5}
@@ -234,8 +245,9 @@ const MentoringApplyDetail = () => {
                     </FormField>
                 </div>
             </section>
+            </div>
 
-            <BottomSection mtrgReqSeq={mtrgReqSeq} />
+            <BottomSection mtrgReqSeq={mtrgReqSeq} onPdf={handlePrint} isPdfLoading={isProcessing} />
             <ModalLayout title="지정 멘토 검색" width="w-[1228px]" isOpen={isMentorModalOpen} onClose={() => setIsMentorModalOpen(false)}>
                 <MentorModalContent onClose={() => setIsMentorModalOpen(false)} setSearchMentorValue={setSelectedMentor} />
             </ModalLayout>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -7,8 +7,7 @@ import { SPECIALIZED_COMMITTEE } from '@/lib/data/iso/dropdown';
 
 interface Props {
     searchState: SearchType;
-    onSearchChange: (key: keyof SearchType, value: string) => void;
-    onSubmit: () => void;
+    onSubmit: (searchState: SearchType) => void;
 }
 
 type DropdownItemType = {
@@ -32,26 +31,56 @@ const KEYWORD_TO_API: Record<string, string> = {
     '대표전문위원': '4',
 };
 
-const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
-    const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        state: '전체',
-        keyword: '전체',
-    });
+const API_TO_STATE = Object.entries(STATE_TO_API).reduce<Record<string, string>>((acc, [label, code]) => {
+    acc[code] = label;
+    return acc;
+}, { '': '전체' });
 
-    // 드롭다운 변경 시 searchState 업데이트
-    useEffect(() => {
-        onSearchChange('searchValue2', STATE_TO_API[dropdownItems.state] || '');
-    }, [dropdownItems.state]);
+const API_TO_KEYWORD = Object.entries(KEYWORD_TO_API).reduce<Record<string, string>>((acc, [label, code]) => {
+    acc[code] = label;
+    return acc;
+}, { '0': '전체' });
+
+const SearchSection = ({ searchState, onSubmit }: Props) => {
+    const [dropdownItems, setDropdownItems] = useState<DropdownItemType>(() => ({
+        state: API_TO_STATE[searchState.searchValue2] || '전체',
+        keyword: API_TO_KEYWORD[searchState.searchValue1] || '전체',
+    }));
+
+    const [localSearchState, setLocalSearchState] = useState<SearchType>(searchState);
 
     useEffect(() => {
-        onSearchChange('searchValue1', KEYWORD_TO_API[dropdownItems.keyword] || '0');
-    }, [dropdownItems.keyword]);
+        setDropdownItems({
+            state: API_TO_STATE[searchState.searchValue2] || '전체',
+            keyword: API_TO_KEYWORD[searchState.searchValue1] || '전체',
+        });
+        setLocalSearchState(searchState);
+    }, [searchState]);
 
     const labelHandler = (key: keyof DropdownItemType, label: string) => {
-        if (dropdownItems[key] === '전체') {
-            return label;
-        }
-        return `${dropdownItems[key]}`;
+        return dropdownItems[key] === '전체' ? label : `${dropdownItems[key]}`;
+    };
+
+    const handleSubmit = () => {
+        onSubmit(localSearchState);
+    };
+
+    const handleStateChange = (value: string) => {
+        const apiValue = STATE_TO_API[value] || '';
+        setDropdownItems((prev) => ({ ...prev, state: value }));
+        setLocalSearchState((prev) => ({
+            ...prev,
+            searchValue2: apiValue,
+        }));
+    };
+
+    const handleKeywordChange = (value: string) => {
+        const apiValue = KEYWORD_TO_API[value] || '0';
+        setDropdownItems((prev) => ({ ...prev, keyword: value }));
+        setLocalSearchState((prev) => ({
+            ...prev,
+            searchValue1: apiValue,
+        }));
     };
 
     return (
@@ -63,7 +92,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     width="w-[160px]"
                     items={SPECIALIZED_COMMITTEE.STATE}
                     currentValue={dropdownItems.state}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, state: value })}
+                    onChangeValue={handleStateChange}
                 />
             </div>
 
@@ -76,10 +105,24 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     width="w-[160px]"
                     items={SPECIALIZED_COMMITTEE.KEYWORD}
                     currentValue={dropdownItems.keyword}
-                    onChangeValue={(value) => setDropdownItems({ ...dropdownItems, keyword: value })}
+                    onChangeValue={handleKeywordChange}
                 />
-                <Input name="searchValue" placeholder="검색어를 입력하세요." className="flex-[1_0_0]" value={searchState.searchKeyword} onChange={(e) => onSearchChange('searchKeyword', e.target.value)} />
-                <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
+                <Input 
+                    name="searchKeyword" 
+                    placeholder="검색어를 입력하세요." 
+                    className="flex-[1_0_0]" 
+                    value={localSearchState.searchKeyword} 
+                    onChange={(e) => setLocalSearchState((prev) => ({
+                        ...prev,
+                        searchKeyword: e.target.value,
+                    }))} 
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            handleSubmit();
+                        }
+                    }}
+                />
+                <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={handleSubmit}>
                     검색
                 </Button>
             </div>

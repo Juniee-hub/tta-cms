@@ -58,6 +58,7 @@ const TableSection = ({ totalCount, boardList, isLoading, selectedRows, handleRo
         state: item.answerInfo ? '답변 완료' : '답변 미완료',
         viewCount: `${item.viewCount}회`,
         boardId: item.boardId,
+        answerId: item.answerInfo?.answerId,
     }));
 
     const customVariantHandler = (key: string, data: any, isSelected: boolean, onSelect: (id: string | number) => void) => {
@@ -77,7 +78,7 @@ const TableSection = ({ totalCount, boardList, isLoading, selectedRows, handleRo
                     <div className="flex justify-center gap-2">
                         {data[key] && (
                             <>
-                                <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
+                                <Image src="/cms/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
                                 <p className="text-[15px] font-normal text-[#052561] underline">{data[key]}</p>
                             </>
                         )}

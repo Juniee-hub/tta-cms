@@ -34,7 +34,7 @@ const columns = [
 const getStatusText = (stu: string) => {
     switch (stu) {
         case '01':
-            return '대기';
+            return '미승인';
         case '02':
             return '승인';
         case '03':

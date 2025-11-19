@@ -145,6 +145,65 @@ const TermList = () => {
         });
     }, [currentPage, data, pageSize]);
 
+    const allExcelDownLoad = async () => {
+        await axios
+            .get(`${process.env.NEXT_PUBLIC_TDC_API_URL}/termList/list/downloadAll`, {
+                params: {
+                    page: currentPage,
+                    size: pageSize,
+                    source: searchState.sourceContent || undefined,
+                    termDiscussion: searchState.termContent || undefined,
+                    memberNm: searchState.searchValue || undefined,
+                    memberCd: searchState.committee !== '전체' ? searchState.committee : undefined,
+                    isNewNotice: searchState.isNewNotice,
+                    remarkKeyword: searchState.note || undefined,
+                    divBigCd: searchState.mainCategory !== '선택' ? searchState.mainCategory : undefined,
+                    divSmlCd: searchState.subCategory !== '선택' ? searchState.subCategory : undefined,
+                    sortOrder: searchState.sort !== '선택' ? searchState.sort : undefined,
+                    wordStatusCd: searchState.state !== '전체' ? searchState.state : undefined,
+                    historySearch: searchState.history,
+                    subjectSearchType: searchState.match !== '선택' ? searchState.match : undefined,
+                    wordSeqFrom: searchState.termNumberFront || undefined,
+                    wordSeqTo: searchState.termNumberBack || undefined,
+                    contentsKeyword: searchState.content || undefined,
+                    subjectKeyword: searchState.title || undefined,
+                    regDateFrom: startDate ? dayjs(startDate).format('YYYY-MM-DD') : undefined,
+                    regDateTo: endDate ? dayjs(endDate).format('YYYY-MM-DD') : undefined,
+                },
+                responseType: 'blob',
+            })
+            .then((response) => {
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', `용어목록_${dayjs().format('YYYYMMDD')}.xlsx`);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(url);
+            });
+    };
+
+    const selectedExcelDownLoad = async () => {
+        await axios
+            .get(`${process.env.NEXT_PUBLIC_TDC_API_URL}/termList/list/downloadSelected`, {
+                params: {
+                    wordSeqList: selectedRows.join(','),
+                },
+                responseType: 'blob',
+            })
+            .then((response) => {
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', `선택 용어목록_${dayjs().format('YYYYMMDD')}.xlsx`);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(url);
+            });
+    };
+
     const handleDetailSearchClick = () => {
         setIsDetailSearchOpen((prev) => !prev); // 상태 토글
     };
@@ -189,7 +248,15 @@ const TermList = () => {
                 setCompareTermNumbers={setCompareTermNumbers}
                 setHistoryTermNumber={setHistoryTermNumber}
             />
-            <TableSection totalCount={data.pagination.totalCount} selectedRows={selectedRows} setSelectedRows={setSelectedRows} handleRowSelect={handleRowSelect} listData={listData} />
+            <TableSection
+                totalCount={data.pagination.totalCount}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                handleRowSelect={handleRowSelect}
+                listData={listData}
+                allExcelDownLoad={allExcelDownLoad}
+                selectedExcelDownLoad={selectedExcelDownLoad}
+            />
             <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={blockSize} totalCount={ceil(data.pagination.totalCount / pageSize)} />
             {isComparisonModal && <TermComparisonModalContent isOpen={isComparisonModal} onClose={() => setIsComparisonModal(false)} compareTermNumber={compareTermNumbers} />}
             {isHistoryModal && <TermHistoryModalContent isOpen={isHistoryModal} onClose={() => setIsHistoryModal(false)} historyTermNumber={historyTermNumber} />}

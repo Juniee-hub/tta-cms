@@ -119,7 +119,7 @@ const FormSection = ({ children, state }: Props) => {
                 </FormField>
             )}
             {(isApproved || isUnApproved) && <CommitteeAuthorization committeeAuthorizationItems={committeeAuthorizationItems} setCommitteeAuthorizationItems={setCommitteeAuthorizationItems} />}
-            {isApproved && <ExpertCommitteeHistory />}
+            {isApproved && <ExpertCommitteeHistory userId={rawData?.id} />}
 
             {children}
         </form>

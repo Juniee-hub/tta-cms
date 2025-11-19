@@ -1,6 +1,6 @@
 'use client';
 
-import axios from 'axios';
+import axiosInstance from '@/services/axiosInstance';
 
 /**
  * ISE CMS 알림마당 API
@@ -9,6 +9,7 @@ import axios from 'axios';
  */
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_ISE_API_URL || 'http://211.253.241.175:8030'}/api/v1/ISE/cms/board`;
+const COMMON_BASE_URL = `${process.env.NEXT_PUBLIC_ISE_API_URL || 'http://211.253.241.175:8030'}/api/v1/ISE/cms/iseCmsCommon`;
 
 // ============================================================================
 // Types & Interfaces
@@ -206,7 +207,7 @@ export interface CreateBoardPostParams {
     siteCodeId: number;           // 사이트 코드
     boardType: number;            // 게시판 타입
     email?: string;               // 이메일
-    files?: string[];             // 파일
+    files?: (File | Blob | string)[];  // 파일 또는 파일 식별자
     screenType: string;           // 화면 타입 (CMS)
 }
 
@@ -214,8 +215,15 @@ export interface CreateBoardPostParams {
  * 게시판 내용 삽입 응답
  */
 export interface CreateBoardPostResponse {
-    resultMsg: string;
+    status?: number;
+    resultMsg?: string;
     boardId?: number;
+    result?: {
+        msg?: string;
+        boardId?: number;
+        [key: string]: any;
+    };
+    [key: string]: any;
 }
 
 /**
@@ -231,7 +239,7 @@ export interface UpdateCmsBoardParams {
     secretFlag?: string;
     potShowFlag?: string;
     publishedDate?: string;
-    files?: string[];
+    files?: (File | Blob | string)[];
     screenType?: string;
 }
 
@@ -249,7 +257,7 @@ export interface UpdateCmsBoardResponse {
 export interface InsertAnswerParams {
     boardId: number;              // 게시판 ID
     answer: string;               // 답변 내용
-    files?: string[];             // 파일
+    files?: (File | Blob | string)[];
 }
 
 /**
@@ -265,8 +273,17 @@ export interface InsertAnswerResponse {
  */
 export interface UpdateAnswerParams {
     boardId: number;
+    answerId: number;
     answer: string;
-    files?: string[];
+    files?: (File | Blob | string)[];
+    deleteFileIds?: number[];
+    title?: string;
+    content?: string;
+    faqClass?: string | number;
+    pinnedFlag?: string;
+    secretFlag?: string;
+    potShowFlag?: string;
+    publishedDate?: string;
 }
 
 /**
@@ -286,6 +303,19 @@ export interface DownloadBoardFileParams {
     boardId?: string | number;    // type이 boardZip일 경우 필수
 }
 
+/**
+ * CMS 파일 정보 (Board 전용)
+ */
+export interface CMSFile {
+    fileId: number;
+    refId: number;
+    fileName: string;
+    fileSize: number;
+    filePath: string;
+    fileExtension?: string;
+    createdDate?: string;
+}
+
 // ============================================================================
 // API Functions
 // ============================================================================
@@ -302,7 +332,7 @@ export const getBoardList = async (params: GetBoardListParams): Promise<GetBoard
         params,
     });
 
-    const response = await axios.get<GetBoardListResponse>(endpoint, {
+    const response = await axiosInstance.get<GetBoardListResponse>(endpoint, {
         params: {
             siteCodeId: params.siteCodeId,
             boardType: params.boardType,
@@ -336,7 +366,7 @@ export const getBoardDetail = async (params: GetBoardDetailParams): Promise<GetB
         params,
     });
 
-    const response = await axios.get<GetBoardDetailResponse>(endpoint, {
+    const response = await axiosInstance.get<GetBoardDetailResponse>(endpoint, {
         params: {
             boardId: params.boardId,
         },
@@ -362,7 +392,7 @@ export const downloadBoardFile = async (params: DownloadBoardFileParams): Promis
         params,
     });
 
-    const response = await axios.get(endpoint, {
+    const response = await axiosInstance.get(endpoint, {
         params: {
             fileId: params.fileId,
             groupId: params.groupId,
@@ -392,41 +422,75 @@ export const createBoardPost = async (params: CreateBoardPostParams): Promise<Cr
         params,
     });
 
-    // query 파라미터로 전송
-    const response = await axios.post<CreateBoardPostResponse>(
-        endpoint,
-        {},
-        {
-            params: {
-                title: params.title,
-                content: params.content,
-                answer: params.answer,
-                faqClass: params.faqClass,
-                pinnedFlag: params.pinnedFlag || 'N',
-                secretFlag: params.secretFlag || 'N',
-                potShowFlag: params.potShowFlag || '',
-                publishedDate: params.publishedDate,
-                siteCodeId: params.siteCodeId,
-                boardType: params.boardType,
-                email: params.email,
-                files: params.files,
-                screenType: params.screenType || 'CMS',
-            },
-            headers: {
-                'accept': 'application/json;charset=UTF-8',
-            },
-        }
-    );
+    const formData = new FormData();
+    formData.append('title', params.title);
+    formData.append('content', params.content);
+    if (params.answer) formData.append('answer', params.answer);
+    if (params.faqClass !== undefined) formData.append('faqClass', String(params.faqClass));
+    formData.append('pinnedFlag', params.pinnedFlag || 'N');
+    formData.append('secretFlag', params.secretFlag || 'N');
+    formData.append('potShowFlag', params.potShowFlag || '');
+    if (params.publishedDate) formData.append('publishedDate', params.publishedDate);
+    formData.append('siteCodeId', String(params.siteCodeId));
+    formData.append('boardType', String(params.boardType));
+    if (params.email) formData.append('email', params.email);
+    formData.append('screenType', params.screenType || 'CMS');
+    if (params.files && params.files.length > 0) {
+        params.files.forEach((file) => {
+            if (file === undefined || file === null) return;
+            formData.append('files', file as any);
+        });
+    } else {
+        // 서버가 빈 files 필드를 요구할 경우 대비
+        formData.append('files', new Blob(), '');
+    }
 
-    console.log('✅ [createBoardPost] 응답 받음:', response.data);
+    const response = await axiosInstance.post<CreateBoardPostResponse>(endpoint, formData, {
+        headers: {
+            'accept': 'application/json;charset=UTF-8',
+            'Content-Type': 'multipart/form-data',
+        },
+    });
 
-    return response.data;
+    const responseData = response.data ?? {};
+    const statusCode = typeof responseData.status === 'number' ? responseData.status : response.status;
+    const resultMsg = responseData.resultMsg ?? responseData.result?.msg ?? '';
+    const boardId = responseData.boardId ?? responseData.result?.boardId;
+
+    console.log('✅ [createBoardPost] 응답 받음:', responseData);
+
+    if (statusCode !== 200) {
+        const errorMessage = resultMsg || '게시글 작성에 실패했습니다.';
+        const error = new Error(errorMessage);
+        (error as Error & { responseData?: unknown; statusCode?: number }).responseData = responseData;
+        (error as Error & { responseData?: unknown; statusCode?: number }).statusCode = statusCode;
+        throw error;
+    }
+
+    return {
+        ...responseData,
+        status: statusCode,
+        resultMsg,
+        boardId,
+    } as CreateBoardPostResponse;
 };
 
 /**
  * 답변 삽입
  * POST /api/v1/ISE/cms/board/InsertAnswer
  */
+const appendFilesToFormData = (formData: FormData, files?: (File | Blob | string)[], fieldName = 'files') => {
+    if (files && files.length > 0) {
+        files.forEach((file) => {
+            if (file === undefined || file === null) return;
+            formData.append(fieldName, file as any);
+        });
+    } else {
+        // 서버가 빈 필드를 요구하는 경우 대비
+        formData.append(fieldName, new Blob(), '');
+    }
+};
+
 export const insertAnswer = async (params: InsertAnswerParams): Promise<InsertAnswerResponse> => {
     const endpoint = `${BASE_URL}/InsertAnswer`;
 
@@ -435,20 +499,17 @@ export const insertAnswer = async (params: InsertAnswerParams): Promise<InsertAn
         params,
     });
 
-    const response = await axios.post<InsertAnswerResponse>(
-        endpoint,
-        {},
-        {
-            params: {
-                boardId: params.boardId,
-                answer: params.answer,
-                files: params.files,
-            },
-            headers: {
-                'accept': 'application/json;charset=UTF-8',
-            },
-        }
-    );
+    const formData = new FormData();
+    formData.append('boardId', params.boardId.toString());
+    formData.append('answer', params.answer);
+    appendFilesToFormData(formData, params.files);
+
+    const response = await axiosInstance.post<InsertAnswerResponse>(endpoint, formData, {
+        headers: {
+            accept: 'application/json;charset=UTF-8',
+            'Content-Type': 'multipart/form-data',
+        },
+    });
 
     console.log('✅ [insertAnswer] 응답 받음:', response.data);
 
@@ -467,20 +528,37 @@ export const updateAnswer = async (params: UpdateAnswerParams): Promise<UpdateAn
         params,
     });
 
-    const response = await axios.post<UpdateAnswerResponse>(
-        endpoint,
-        {},
-        {
-            params: {
-                boardId: params.boardId,
-                answer: params.answer,
-                files: params.files,
-            },
-            headers: {
-                'accept': 'application/json;charset=UTF-8',
-            },
+    const payload: Record<string, unknown> = {
+        boardId: params.boardId,
+        answerId: params.answerId,
+        answer: params.answer,
+        deleteFileIds: params.deleteFileIds,
+        title: params.title,
+        content: params.content,
+        faqClass: params.faqClass,
+        pinnedFlag: params.pinnedFlag,
+        secretFlag: params.secretFlag,
+        potShowFlag: params.potShowFlag,
+        publishedDate: params.publishedDate,
+    };
+
+    Object.keys(payload).forEach((key) => {
+        const value = (payload as Record<string, unknown>)[key];
+        if (
+            value === undefined ||
+            value === null ||
+            (Array.isArray(value) && value.length === 0)
+        ) {
+            delete (payload as Record<string, unknown>)[key];
         }
-    );
+    });
+
+    const response = await axiosInstance.put<UpdateAnswerResponse>(endpoint, payload, {
+        params: payload,
+        headers: {
+            accept: 'application/json;charset=UTF-8',
+        },
+    });
 
     console.log('✅ [updateAnswer] 응답 받음:', response.data);
 
@@ -491,6 +569,31 @@ export const updateAnswer = async (params: UpdateAnswerParams): Promise<UpdateAn
  * 게시판 수정
  * POST /api/v1/ISE/cms/board/updateCmsBoard
  */
+const buildUpdateBoardFormData = (params: UpdateCmsBoardParams) => {
+    const formData = new FormData();
+    formData.append('boardId', String(params.boardId));
+    if (params.title) formData.append('title', params.title);
+    if (params.content) formData.append('content', params.content);
+    if (params.answer) formData.append('answer', params.answer);
+    if (params.faqClass !== undefined) formData.append('faqClass', String(params.faqClass));
+    if (params.pinnedFlag) formData.append('pinnedFlag', params.pinnedFlag);
+    if (params.secretFlag) formData.append('secretFlag', params.secretFlag);
+    if (params.potShowFlag) formData.append('potShowFlag', params.potShowFlag);
+    if (params.publishedDate) formData.append('publishedDate', params.publishedDate);
+    if (params.screenType) formData.append('screenType', params.screenType);
+
+    if (params.files && params.files.length > 0) {
+        params.files.forEach((file) => {
+            if (file === undefined || file === null) return;
+            formData.append('files', file as any);
+        });
+    } else {
+        formData.append('files', new Blob(), '');
+    }
+
+    return formData;
+};
+
 export const updateCmsBoard = async (params: UpdateCmsBoardParams): Promise<UpdateCmsBoardResponse> => {
     const endpoint = `${BASE_URL}/updateCmsBoard`;
 
@@ -499,33 +602,26 @@ export const updateCmsBoard = async (params: UpdateCmsBoardParams): Promise<Upda
         params,
     });
 
-    const response = await axios.post<UpdateCmsBoardResponse>(
-        endpoint,
-        {},
-        {
-            params: {
-                boardId: params.boardId,
-                title: params.title,
-                content: params.content,
-                answer: params.answer,
-                faqClass: params.faqClass,
-                pinnedFlag: params.pinnedFlag,
-                secretFlag: params.secretFlag,
-                potShowFlag: params.potShowFlag,
-                publishedDate: params.publishedDate,
-                files: params.files,
-                screenType: params.screenType || 'CMS',
-            },
+    try {
+        const formData = buildUpdateBoardFormData(params);
+        const response = await axiosInstance.post<UpdateCmsBoardResponse>(endpoint, formData, {
             headers: {
                 'accept': 'application/json;charset=UTF-8',
+                'Content-Type': 'multipart/form-data',
             },
-        }
-    );
+        });
 
-    console.log('✅ [updateCmsBoard] 응답 받음:', response.data);
-
-    return response.data;
+        console.log('✅ [updateCmsBoard] 응답 받음:', response.data);
+        return response.data;
+    } catch (error) {
+        console.error('❌ [updateCmsBoard] 요청 실패:', error);
+        throw error;
+    }
 };
 
-
+/**
+ * 공통 API 사용 안내:
+ * - GetCMSFileList: components/new_cms_page/ise/common/api.ts의 getCMSFileList 사용
+ * - DownCMSFile: components/new_cms_page/ise/common/api.ts의 downCMSFile 사용
+ */
 

@@ -83,11 +83,14 @@ export const useUpdateDomesticMeeting = () => {
         mutationFn: (params: UpdateDomesticMeetingParams) => domesticConferenceApi.updateDomesticMeeting(params),
         onSuccess: (data, variables) => {
             console.log('✅ [useUpdateDomesticMeeting] 수정 완료');
-            alert('회의 정보가 수정되었습니다.');
+            const isCreate = !variables.no;
+            alert(isCreate ? '회의 정보가 등록되었습니다.' : '회의 정보가 수정되었습니다.');
             
             // 목록 및 상세 정보 캐시 무효화
             queryClient.invalidateQueries({ queryKey: ['domesticConference', 'meetingList'] });
-            queryClient.invalidateQueries({ queryKey: ['domesticConference', 'detail', variables.no] });
+            if (!isCreate) {
+                queryClient.invalidateQueries({ queryKey: ['domesticConference', 'detail', variables.no] });
+            }
         },
         onError: (error) => {
             console.error('❌ [useUpdateDomesticMeeting] 수정 실패:', error);

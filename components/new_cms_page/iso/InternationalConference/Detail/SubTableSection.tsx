@@ -147,7 +147,12 @@ const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId,
                 }
 
                 // 파일 업로드
-                const result = await uploadFile(file, groupId);
+                const result = await uploadFile(file, {
+                    groupId,
+                    siteCodeId: '10',
+                    entity: 'COMMON',
+                    type: 'ATTA',
+                });
                 
                 toast({
                     title: '성공',

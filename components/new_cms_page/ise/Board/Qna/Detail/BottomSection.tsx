@@ -7,26 +7,27 @@ import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import StateModalContent from '@/components/new_cms_page/ise/Board/Qna/StateModalContent';
 import { ISE } from '@/constants/routes';
 
-const BottomSection = ({ adminName }: { adminName?: string }) => {
-    const [isStateModalOpen, setIsStateModalOpen] = useState(false);
-    const onConfirm = (message: string, callback: () => void) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            callback();
-        }
+interface Props {
+    adminName?: string;
+    boardId?: string | number;
+    existingAnswer?: string;
+    answerId?: number;
+}
 
-        return;
-    };
+const BottomSection = ({ adminName, boardId, existingAnswer, answerId }: Props) => {
+    const [isStateModalOpen, setIsStateModalOpen] = useState(false);
+    
     const actions = {
         onStateChange: () => {
             setIsStateModalOpen(true);
         },
         onSave: () => {
-            onConfirm('저장 하시겠습니까?', () => {
-                setIsStateModalOpen(false);
-            });
+            setIsStateModalOpen(false);
+            // 페이지 새로고침하여 업데이트된 데이터 표시
+            window.location.reload();
         },
     };
+    
     return (
         <section className="mt-[34px] flex w-full items-center justify-between self-stretch">
             <LinkButton width="w-[120px]" fontWeight="bold" href={ISE.BOARD.QNA}>
@@ -36,7 +37,14 @@ const BottomSection = ({ adminName }: { adminName?: string }) => {
                 답변/상태 변경
             </Button>
             <ModalLayout isOpen={isStateModalOpen} onClose={() => setIsStateModalOpen(false)} title="답변/상태 변경">
-                <StateModalContent onClose={() => setIsStateModalOpen(false)} onSave={actions.onSave} selectedRowAdminName={adminName || ''} />
+                <StateModalContent 
+                    onClose={() => setIsStateModalOpen(false)} 
+                    onSave={actions.onSave} 
+                    selectedRowAdminName={adminName || ''} 
+                    boardId={boardId}
+                    existingAnswer={existingAnswer}
+                    answerId={answerId}
+                />
             </ModalLayout>
         </section>
     );

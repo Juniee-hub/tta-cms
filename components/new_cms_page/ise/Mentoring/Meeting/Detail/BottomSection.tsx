@@ -7,17 +7,21 @@ import { useRouter } from 'next/navigation';
 import { ISE } from '@/constants/routes';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { useUpdateMeetingList } from '../../hooks';
+import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
 
 interface Props {
     mtrgCommSeq: string;
     refetch: () => void;
+    onPdf?: () => void;
+    isPdfLoading?: boolean;
 }
 
-const BottomSection = ({ mtrgCommSeq, refetch }: Props) => {
+const BottomSection = ({ mtrgCommSeq, refetch, onPdf, isPdfLoading = false }: Props) => {
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
     const router = useRouter();
     const updateMeetingMutation = useUpdateMeetingList();
+    const insertRejectReasonMutation = useInsertRejectReason();
 
     const onRedirect = () => {
         router.push(ISE.MENTORING.MEETING);
@@ -78,39 +82,43 @@ const BottomSection = ({ mtrgCommSeq, refetch }: Props) => {
                 );
             });
         },
-        onSaveReject: () => {
+        onSaveReject: async () => {
             if (!rejectReason.trim()) {
                 alert('반려 사유를 입력해주세요.');
                 return;
             }
 
-            onConfirm('반려 하시겠습니까?', () => {
-                const updateData = [{
-                    stu: '03', // 반려
-                    mtrgCommSeq: mtrgCommSeq,
-                    userId: 'admin', // TODO: 실제 사용자 ID로 변경 필요
-                }];
+            const confirmed = window.confirm('반려 하시겠습니까?');
+            if (confirmed) {
+                try {
+                    // 반려 사유 저장 (반려 사유 API만 호출, 상태 변경은 API에서 처리)
+                    await insertRejectReasonMutation.mutateAsync({
+                        targetKey: mtrgCommSeq,
+                        rejectReason: rejectReason,
+                        menuId: 'MENTORING_MEETING',
+                        targetTable: 'ISE_TB_MTRG_COMM',
+                        stuBefore: '01',
+                        stuAfter: '03', // 03: 반려
+                    });
 
-                updateMeetingMutation.mutate(
-                    { updateMeetingList: updateData },
-                    {
-                        onSuccess: () => {
-                            alert('반려되었습니다.');
-                            setIsRejectModalOpen(false);
-                            setRejectReason('');
-                            refetch();
-                            onRedirect();
-                        },
-                        onError: () => {
-                            alert('반려 처리 중 오류가 발생했습니다.');
-                        },
-                    }
-                );
-            });
+                    alert('반려되었습니다.');
+                    setIsRejectModalOpen(false);
+                    setRejectReason('');
+                    refetch();
+                    onRedirect();
+                } catch (error) {
+                    console.error('반려 처리 실패:', error);
+                    alert('반려 처리 중 오류가 발생했습니다.');
+                }
+            }
         },
         onPdf: () => {
-            // TODO: PDF 다운로드 기능 구현
-            alert('PDF 다운로드 기능은 추후 구현 예정입니다.');
+            if (isPdfLoading) return;
+            if (onPdf) {
+                onPdf();
+                return;
+            }
+            alert('PDF 출력 대상이 준비되지 않았습니다.');
         },
     };
 
@@ -125,8 +133,9 @@ const BottomSection = ({ mtrgCommSeq, refetch }: Props) => {
                     fontWeight="bold" 
                     variant="blue"
                     onClick={actions.onPdf}
+                    disabled={isPdfLoading}
                 >
-                    PDF
+                    {isPdfLoading ? 'PDF 생성 중...' : 'PDF'}
                 </Button>
             </div>
             <div className="flex gap-3">

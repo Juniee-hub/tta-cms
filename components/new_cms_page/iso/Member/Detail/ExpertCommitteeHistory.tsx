@@ -1,27 +1,19 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import LoadingDialog from '@/components/common/form/Loading';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Pagination from '@/components/new_cms/common/Pagination';
+import { useExpertCommitteeHistoryList } from '../hooks/useMember';
 
-const baseMockData = {
-    specializedCommitteeName: '전문위원회명',
-    affiliatedCommitteeName: '소속위원회명',
-    wgName: 'WG그룹명',
-    position: '전문위원',
-    state: '',
-    appointmentDate: 'YYYY-MM-DD',
-    dismissalDate: '-',
-};
+interface Props {
+    userId?: string;
+}
 
-const mockData = Array.from({ length: 10 }, (_, i) => ({
-    ...baseMockData,
-    id: `0${i}`,
-    state: i === 0 ? '활동중' : '활동중지',
-    dismissalDate: i === 0 ? '-' : 'YYYY-MM-DD',
-}));
+const PAGE_SIZE = 10;
+const RENDER_COUNT = 10;
 
 const columns = [
-    { key: 'id', label: 'No', width: 'w-[180px]' },
+    { key: 'id', label: 'No', width: 'w-[120px]' },
     { key: 'specializedCommitteeName', label: '위원회구분', width: 'flex-[1_0_0]' },
     { key: 'affiliatedCommitteeName', label: '소속위원회', width: 'flex-[1_0_0]' },
     { key: 'wgName', label: 'WG그룹', width: 'flex-[1_0_0]' },
@@ -31,14 +23,36 @@ const columns = [
     { key: 'dismissalDate', label: '해촉일', width: 'flex-[1_0_0]' },
 ];
 
-const ExpertCommitteeHistory = () => {
+const ExpertCommitteeHistory = ({ userId }: Props) => {
     const [currentPage, setCurrentPage] = useState(1);
-    const [renderCount, setRenderCount] = useState(10);
-    const totalCount = 30;
+
+    const queryEnabled = useMemo(() => !!userId, [userId]);
+
+    const { data, isLoading, isFetching } = useExpertCommitteeHistoryList(
+       {
+            userId: userId ?? '',
+            pageNumber: currentPage - 1,
+            pageSize: PAGE_SIZE,
+        },
+        queryEnabled
+    );
+
+    if (!queryEnabled) {
+        return null;
+    }
+
+    if (isLoading && !data) {
+        return <LoadingDialog isLoading={true} />;
+    }
+
+    const totalCount = data?.totalCount ?? 0;
+    const listData = data?.list ?? [];
+    const totalPage = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
     const onPageChange = (page: number) => {
         setCurrentPage(page);
     };
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <h2 className="text-lg font-semibold">전문 위원회 이력</h2>
@@ -53,17 +67,34 @@ const ExpertCommitteeHistory = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {mockData.map((data) => (
-                        <TableRowCell key={data.id} data={data} columns={columns} isUnClickable />
-                    ))}
+                    {isFetching && listData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                데이터를 불러오는 중입니다.
+                            </td>
+                        </tr>
+                    ) : listData.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                전문 위원회 이력 데이터가 없습니다.
+                            </td>
+                        </tr>
+                    ) : (
+                        listData.map((data) => (
+                            <TableRowCell key={data.id} data={data} columns={columns} isUnClickable />
+                        ))
+                    )}
                 </tbody>
             </table>
 
-            <section className="mt-[34px] flex items-center justify-center self-stretch">
-                <Pagination totalPage={totalCount} currentPage={currentPage} onPageChange={onPageChange} renderCount={renderCount} />
-            </section>
+            {totalCount > 0 && (
+                <section className="mt-[34px] flex items-center justify-center self-stretch">
+                    <Pagination totalPage={totalPage} currentPage={currentPage} onPageChange={onPageChange} renderCount={RENDER_COUNT} />
+                </section>
+            )}
         </section>
     );
 };
 
 export default ExpertCommitteeHistory;
+

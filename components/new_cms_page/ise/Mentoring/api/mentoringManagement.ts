@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback, useMemo } from 'react';
 import axios from '@/lib/axios';
 
 /**
@@ -159,11 +160,12 @@ export interface DownExcelPlanListParams {
 // API Functions
 // ============================================================================
 
+const BASE_URL = '/api/v1/ISE/cms/mentoringMng/planMng';
+
 /**
  * ISE CMS 멘토링 관리 -> 계획 관리 API Hook
  */
 export const useIseMentoringManagementApi = () => {
-    const BASE_URL = '/api/v1/ISE/cms/mentoringMng/planMng';
 
     /**
      * 계획 목록 조회
@@ -172,7 +174,7 @@ export const useIseMentoringManagementApi = () => {
      * @param params - searchCond, searchText, searchGrp, searchCd, orderColumn, orderDirection, searchStndOrg, page, size
      * @returns planList (Spring Data Page 객체)
      */
-    const getPlanList = async (params?: GetPlanListParams) => {
+    const getPlanList = useCallback(async (params?: GetPlanListParams) => {
         const endpoint = `${BASE_URL}/GetPlanList`;
 
         console.log('📋 [getPlanList] 요청 시작:', {
@@ -187,7 +189,7 @@ export const useIseMentoringManagementApi = () => {
         console.log('✅ [getPlanList] 응답 받음:', response.data);
 
         return response.data.result.planList;
-    };
+    }, []);
 
     /**
      * 계획 상세 조회
@@ -196,7 +198,7 @@ export const useIseMentoringManagementApi = () => {
      * @param params - mtrgPlanSeq (멘토링 계획 시퀀스) - required
      * @returns PlanDetail | null
      */
-    const getPlanDetail = async (params: GetPlanDetailParams): Promise<PlanDetail | null> => {
+    const getPlanDetail = useCallback(async (params: GetPlanDetailParams): Promise<PlanDetail | null> => {
         const endpoint = `${BASE_URL}/GetPlanDetail`;
 
         console.log('🔍 [getPlanDetail] 요청 시작:', {
@@ -211,36 +213,33 @@ export const useIseMentoringManagementApi = () => {
         console.log('✅ [getPlanDetail] 응답 받음:', response.data);
 
         return response.data.result;
-    };
+    }, []);
 
     /**
      * 계획 목록 수정
      * PUT /api/v1/ISE/cms/mentoringMng/planMng/UpdatePlanList
      * 
-     * @param params - updatePlanList (array[object]) - query parameter로 전송
+     * @param params - updatePlanList (array[object]) - Request Body로 전송
      * @returns { resultMsg: string }
-     * 
-     * PUT이지만 Query Parameters로 전송됨
      */
-    const updatePlanList = async (params: UpdatePlanListParams): Promise<UpdatePlanListResponse['result']> => {
+    const updatePlanList = useCallback(async (params: UpdatePlanListParams): Promise<UpdatePlanListResponse['result']> => {
         const endpoint = `${BASE_URL}/UpdatePlanList`;
 
         console.log('✏️ [updatePlanList] 요청 시작:', {
             endpoint,
-            params,
+            body: params,
         });
 
-        // PUT이지만 query parameter로 전송
-        const response = await axios.put<UpdatePlanListResponse>(
-            endpoint,
-            null,
-            { params }
-        );
+        const response = await axios.put<UpdatePlanListResponse>(endpoint, params, {
+            headers: {
+                'Content-Type': 'application/json;charset=UTF-8',
+            },
+        });
 
         console.log('✅ [updatePlanList] 응답 받음:', response.data);
 
         return response.data.result;
-    };
+    }, []);
 
     /**
      * 계획 목록 엑셀 다운로드
@@ -248,7 +247,7 @@ export const useIseMentoringManagementApi = () => {
      * 
      * @param params - searchCond, searchText, searchGrp, searchCd, orderColumn, orderDirection, searchStndOrg
      */
-    const downExcelPlanList = async (params?: DownExcelPlanListParams): Promise<Blob> => {
+    const downExcelPlanList = useCallback(async (params?: DownExcelPlanListParams): Promise<Blob> => {
         const endpoint = `${BASE_URL}/DownExcelPlanList`;
 
         console.log('📥 [downExcelPlanList] 요청 시작:', {
@@ -264,14 +263,14 @@ export const useIseMentoringManagementApi = () => {
         console.log('✅ [downExcelPlanList] 응답 받음');
 
         return response.data;
-    };
+    }, []);
 
-    return {
+    return useMemo(() => ({
         getPlanList,
         getPlanDetail,
         updatePlanList,
         downExcelPlanList,
-    };
+    }), [getPlanList, getPlanDetail, updatePlanList, downExcelPlanList]);
 };
 
 

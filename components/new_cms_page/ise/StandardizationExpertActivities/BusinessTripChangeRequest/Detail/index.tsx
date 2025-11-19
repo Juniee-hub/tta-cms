@@ -8,6 +8,7 @@ import FormLabel from '@/components/new_cms/common/form/FormLabel';
 import BottomSection from './BottomSection';
 import { useGetTripChangeApplicationDetail } from '../../hooks';
 import { useGetCMSFileList, useDownCMSFile } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
 
 const formatDate = (dateString?: string) => {
     if (!dateString) return '-';
@@ -32,6 +33,15 @@ const BusinessTripChangeRequestDetail = () => {
     const seq = params?.id as string;
 
     const { data: detail, isLoading } = useGetTripChangeApplicationDetail({ seq });
+
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            if (!detail?.nm) {
+                return '출장일정 변경 신청';
+            }
+            return `출장일정변경_${detail.nm}`;
+        },
+    });
     
     // 파일 목록 조회
     const { data: fileList } = useGetCMSFileList({ 
@@ -82,6 +92,7 @@ const BusinessTripChangeRequestDetail = () => {
 
     return (
         <>
+            <div ref={contentRef}>
             <section>
                 <Title>출장일정 변경 신청</Title>
                 <div className="mt-4 flex border-t border-[#052561] text-[15px]">
@@ -139,8 +150,9 @@ const BusinessTripChangeRequestDetail = () => {
                     </FormField>
                 </div>
             </section>
+            </div>
 
-            <BottomSection seq={seq} schdStu={detail.schdStu} />
+            <BottomSection seq={seq} schdStu={detail.schdStu} onPdf={handlePrint} isPdfLoading={isProcessing} />
         </>
     );
 };

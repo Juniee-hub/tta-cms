@@ -10,6 +10,8 @@ import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal
 import { ISE } from '@/constants/routes';
 import { useGetApplyList, useUpdateApplyList } from '../hooks';
 import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import { useToast } from '@/hooks/use-toast';
+import { useQueryClient } from '@tanstack/react-query';
 
 export interface SearchType {
     searchCond?: string;            // 검색 조건 (NM, DET_AREA, ACTAREA, NULL)
@@ -39,6 +41,8 @@ const MentoringApply = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
     const router = useRouter();
+    const { toast } = useToast();
+    const queryClient = useQueryClient();
 
     // API 호출
     const { data: applyListData, isLoading, refetch } = useGetApplyList({
@@ -46,8 +50,8 @@ const MentoringApply = () => {
         page: currentPage - 1, // 0-based index
     });
 
-    const updateMutation = useUpdateApplyList();
     const insertRejectReasonMutation = useInsertRejectReason();
+    const updateMutation = useUpdateApplyList();
 
     const handleSearchChange = useCallback((key: keyof SearchType, value: string | number) => {
         setSearchState((prev) => ({
@@ -64,34 +68,101 @@ const MentoringApply = () => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
+    const isMutationSuccess = (message?: string) => {
+        if (!message) {
+            return true;
+        }
+
+        const normalized = message.replace(/\s+/g, '').toLowerCase();
+        const failureKeywords = ['실패', '오류', '에러', 'error', 'fail', '불가', '권한'];
+        if (failureKeywords.some((keyword) => normalized.includes(keyword))) {
+            return false;
+        }
+
+        const successKeywords = ['성공', '완료', '정상', '처리'];
+        return successKeywords.some((keyword) => normalized.includes(keyword));
+    };
+
+    const handleMutationResult = (resultMsg?: string, fallbackMessage?: string) => {
+        const isSuccess = isMutationSuccess(resultMsg);
+
+        toast({
+            title: isSuccess ? '성공' : '실패',
+            description: resultMsg || fallbackMessage || '요청을 처리했습니다.',
+            variant: isSuccess ? 'default' : 'destructive',
+        });
+
+        return Boolean(isSuccess);
+    };
+
+    const invalidateQueries = () => {
+        queryClient.invalidateQueries({ queryKey: ['mentoringApplyList'] });
+    };
+
     const onSaveReject = async () => {
+        if (selectedRows.length === 0) {
+            toast({
+                title: '안내',
+                description: '선택된 항목이 없습니다.',
+            });
+            return;
+        }
+
+        if (selectedRows.length !== 1) {
+            toast({
+                title: '안내',
+                description: '반려는 한 건씩만 가능합니다.',
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        if (!rejectReason.trim()) {
+            toast({
+                title: '오류',
+                description: '반려 사유를 입력해주세요.',
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        const confirmed = window.confirm('반려하시겠습니까?');
+        if (!confirmed) {
+            return;
+        }
+
         try {
-            // 1. 반려 사유 저장
             await insertRejectReasonMutation.mutateAsync({
-                targetKey: selectedRows[0], // 반려는 1건만 가능
-                rejectReason: rejectReason,
+                targetKey: selectedRows[0],
+                rejectReason: rejectReason.trim(),
                 menuId: 'MENTORING_APPLY',
                 targetTable: 'ISE_TB_MTRG_REQ',
                 stuBefore: '01',
-                stuAfter: '04', // 멘토링은 04가 반려
+                stuAfter: '04',
             });
 
-            // 2. 상태 업데이트
-            await updateMutation.mutateAsync({
+            const result = await updateMutation.mutateAsync({
                 updateApplyList: selectedRows.map((seq) => ({
-                    stu: '04', // 반려 (멘토링은 04)
+                    stu: '04',
                     mtrgReqSeq: seq,
+                    apprDd: null,
                 })),
             });
 
-            alert('반려되었습니다.');
-            setIsModalOpen(false);
-            setSelectedRows([]);
-            setRejectReason('');
-            refetch();
+            if (handleMutationResult(result.resultMsg, '반려 처리가 완료되었습니다.')) {
+                setIsModalOpen(false);
+                setSelectedRows([]);
+                setRejectReason('');
+                invalidateQueries();
+                await refetch();
+            }
         } catch (error) {
             console.error('반려 실패:', error);
-            alert('반려에 실패했습니다.');
+            toast({
+                title: '오류',
+                description: '반려 처리 중 오류가 발생했습니다.',
+                variant: 'destructive',
+            });
         }
     };
 
@@ -123,6 +194,7 @@ const MentoringApply = () => {
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
                 setIsModalOpen={setIsModalOpen}
+                refetch={refetch}
             />
             <ReasonInputModal 
                 isOpen={isModalOpen} 

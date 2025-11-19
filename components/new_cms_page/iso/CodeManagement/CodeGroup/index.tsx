@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import SearchSection from './SearchSection';
@@ -8,6 +8,7 @@ import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import { ISO } from '@/constants/routes';
 import { useGetGroupCodeList, updateGroupCode, deleteGroupCode } from '../api';
+import { CODE_MANAGEMENT } from '@/lib/data/iso/dropdown';
 
 export interface SearchType {
     sortCount: string;
@@ -17,18 +18,58 @@ export interface SearchType {
     searchKeyword: string;
 }
 
+const DEFAULT_SEARCH_STATE: SearchType = {
+    sortCount: '10개',
+    sortKeyword: '등록일시',
+    sortType: '내림차순',
+    searchOption: '전체',
+    searchKeyword: '',
+};
+
+const isEqualSearchState = (a: SearchType, b: SearchType) => {
+    return (
+        a.sortCount === b.sortCount &&
+        a.sortKeyword === b.sortKeyword &&
+        a.sortType === b.sortType &&
+        a.searchOption === b.searchOption &&
+        a.searchKeyword === b.searchKeyword
+    );
+};
+
+const buildParamsFromState = (state: SearchType, pageNumber: number) => {
+    const params = new URLSearchParams();
+    params.set('page', pageNumber.toString());
+
+    if (state.sortCount && state.sortCount !== DEFAULT_SEARCH_STATE.sortCount) {
+        params.set('sortCount', state.sortCount);
+    }
+
+    if (state.sortKeyword && state.sortKeyword !== DEFAULT_SEARCH_STATE.sortKeyword) {
+        params.set('sortKeyword', state.sortKeyword);
+    }
+
+    if (state.sortType && state.sortType !== DEFAULT_SEARCH_STATE.sortType) {
+        params.set('sortType', state.sortType);
+    }
+
+    if (state.searchOption && state.searchOption !== DEFAULT_SEARCH_STATE.searchOption) {
+        params.set('searchOption', state.searchOption);
+    }
+
+    const trimmedKeyword = state.searchKeyword.trim();
+    if (trimmedKeyword) {
+        params.set('searchKeyword', trimmedKeyword);
+    }
+
+    return params;
+};
+
 const CodeManagementCodeGroup = () => {
     const queryClient = useQueryClient();
     const router = useRouter();
     const searchParams = useSearchParams();
 
-    const [searchState, setSearchState] = useState<SearchType>({
-        sortCount: '10개',
-        sortKeyword: '등록일시',
-        sortType: '내림차순',
-        searchOption: '전체',
-        searchKeyword: '',
-    });
+    const [searchState, setSearchState] = useState<SearchType>(DEFAULT_SEARCH_STATE);
 
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
 
@@ -36,14 +77,53 @@ const CodeManagementCodeGroup = () => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
-        setSearchState((prev) => ({
-            ...prev,
-            [key]: value,
-        }));
+    const currentPage = Number(searchParams?.get('page')) || 1;
+
+    const searchParamsSortCount = searchParams?.get('sortCount') || '';
+    const searchParamsSortKeyword = searchParams?.get('sortKeyword') || '';
+    const searchParamsSortType = searchParams?.get('sortType') || '';
+    const searchParamsSearchOption = searchParams?.get('searchOption') || '';
+    const searchParamsSearchKeyword = searchParams?.get('searchKeyword') || '';
+
+    const validatedSortCount = CODE_MANAGEMENT.SORT_COUNT.includes(searchParamsSortCount) ? searchParamsSortCount : DEFAULT_SEARCH_STATE.sortCount;
+    const validatedSortKeyword = CODE_MANAGEMENT.SORT_KEYWORD.includes(searchParamsSortKeyword) ? searchParamsSortKeyword : DEFAULT_SEARCH_STATE.sortKeyword;
+    const validatedSortType = CODE_MANAGEMENT.SORT_TYPE.includes(searchParamsSortType) ? searchParamsSortType : DEFAULT_SEARCH_STATE.sortType;
+    const validatedSearchOption = CODE_MANAGEMENT.SEARCH_OPTION.includes(searchParamsSearchOption) ? searchParamsSearchOption : DEFAULT_SEARCH_STATE.searchOption;
+
+    useEffect(() => {
+        const nextState: SearchType = {
+            sortCount: validatedSortCount,
+            sortKeyword: validatedSortKeyword,
+            sortType: validatedSortType,
+            searchOption: validatedSearchOption,
+            searchKeyword: searchParamsSearchKeyword,
+        };
+
+        setSearchState((prev) => (isEqualSearchState(prev, nextState) ? prev : nextState));
+    }, [validatedSortCount, validatedSortKeyword, validatedSortType, validatedSearchOption, searchParamsSearchKeyword]);
+
+    const navigateWithSearchState = (state: SearchType, pageNumber: number) => {
+        const params = buildParamsFromState(state, pageNumber);
+        const queryString = params.toString();
+        const target = queryString ? `${ISO.CODE_MANAGEMENT.CODE_GROUP}?${queryString}` : ISO.CODE_MANAGEMENT.CODE_GROUP;
+        router.push(target);
     };
 
-    const currentPage = Number(searchParams?.get('page')) || 1;
+    const handleSearchChange = (key: keyof SearchType, value: string) => {
+        const nextState = {
+            ...searchState,
+            [key]: value,
+        };
+
+        setSearchState(nextState);
+
+        if (key === 'searchKeyword') {
+            return;
+        }
+
+        setSelectedRows([]);
+        navigateWithSearchState(nextState, 1);
+    };
 
     // 페이지 크기 계산
     const pageSize = parseInt(searchState.sortCount.replace('개', '')) || 10;
@@ -107,12 +187,19 @@ const CodeManagementCodeGroup = () => {
     };
 
     const onSubmit = () => {
-        // 검색 시 첫 페이지로 이동
-        router.push(`${ISO.CODE_MANAGEMENT.CODE_GROUP}?page=1`);
+        const trimmedKeyword = searchState.searchKeyword.trim();
+        const nextState = {
+            ...searchState,
+            searchKeyword: trimmedKeyword,
+        };
+        setSearchState(nextState);
+        setSelectedRows([]);
+        navigateWithSearchState(nextState, 1);
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${ISO.CODE_MANAGEMENT.CODE_GROUP}?page=${pageNumber}`);
+        setSelectedRows([]);
+        navigateWithSearchState(searchState, pageNumber);
     };
 
     const groupCodeList = data?.result?.codeList?.content || [];

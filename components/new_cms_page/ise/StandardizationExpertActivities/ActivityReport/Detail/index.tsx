@@ -5,6 +5,7 @@ import FileDownloadButton from '@/components/new_cms/common/FileDownloadButton';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
 import { useGetExpertActResultReportDetail as useGetActResultReportDetail } from '../../hooks';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
 
 interface Props {
     seq: string;
@@ -24,6 +25,15 @@ const formatDateRange = (startDate?: string, endDate?: string) => {
 const ActivityReportDetail = ({ seq }: Props) => {
     const { data: detailData, isLoading } = useGetActResultReportDetail({ stndMetgEntReltRptSeq: seq });
 
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            if (!detailData?.nm) {
+                return '활동결과 보고';
+            }
+            return `활동결과_${detailData.nm}`;
+        },
+    });
+
     if (isLoading) {
         return (
             <div className="flex items-center justify-center py-10">
@@ -42,6 +52,7 @@ const ActivityReportDetail = ({ seq }: Props) => {
 
     return (
         <>
+            <div ref={contentRef}>
             <section>
                 <Title>활동결과 보고</Title>
                 <h3 className="mt-5 text-lg font-semibold">국제표준화회의 참가 결과보고서</h3>
@@ -123,8 +134,9 @@ const ActivityReportDetail = ({ seq }: Props) => {
                     </FormField>
                 </div>
             </section>
+            </div>
 
-            <BottomSection />
+            <BottomSection onPdf={handlePrint} isPdfLoading={isProcessing} />
         </>
     );
 };

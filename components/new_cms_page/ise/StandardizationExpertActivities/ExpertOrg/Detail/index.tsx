@@ -2,10 +2,11 @@
 
 import { useParams } from 'next/navigation';
 import FormField from '@/components/new_cms/common/form/FormField';
-import FilePicker from '@/components/new_cms/common/FilePicker';
 import Title from '@/components/ui/new-cms/Title';
 import BottomSection from './BottomSection';
 import { useGetExpertsOrganMngDetail } from '../../hooks/useExpertActivitiesQueries';
+import { useGetCMSFileList, useDownCMSFile } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
+import { useDetailPrint } from '@/components/new_cms_page/ise/common/hooks/useDetailPrint';
 
 // 날짜 포맷팅 (ISO 8601 -> YYYY-MM-DD HH:mm:ss)
 const formatDateTime = (dateString: string | null) => {
@@ -28,6 +29,33 @@ const ExpertOrgDetail = () => {
     const { data: detailData, isLoading } = useGetExpertsOrganMngDetail({
         expUnitOrgUptReqSeq,
     });
+
+    const { contentRef, handlePrint, isProcessing } = useDetailPrint<HTMLDivElement>({
+        documentTitle: () => {
+            if (!detailData) {
+                return '전문가 소속기관 관리';
+            }
+            const applicant = detailData.reqNm ? `_${detailData.reqNm}` : '';
+            return `전문가소속기관관리${applicant}`;
+        },
+    });
+
+    // 파일 목록 조회
+    const { data: fileList } = useGetCMSFileList({ 
+        fileId: detailData?.fileId || '' 
+    });
+    
+    // 파일 다운로드
+    const downloadMutation = useDownCMSFile();
+
+    const handleFileDownload = (fileInfo: { fileId: number; originalName: string; groupId: number }) => {
+        downloadMutation.mutate({
+            fileId: String(fileInfo.fileId),
+            groupId: String(fileInfo.groupId),
+            type: 'common',
+            fileName: fileInfo.originalName,
+        });
+    };
 
     const BeforeAfterField = ({ label, before, after }: { label: string; before: string; after: string }) => {
         return (
@@ -54,11 +82,9 @@ const ExpertOrgDetail = () => {
         );
     }
 
-    // TODO: 실제 파일 데이터로 교체 필요
-    const files: File[] = [];
-
     return (
         <>
+            <div ref={contentRef}>
             <section>
                 <Title>전문가 소속기관 관리</Title>
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
@@ -102,12 +128,36 @@ const ExpertOrgDetail = () => {
             <section className="mt-5">
                 <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                     <FormField labelColor="bg-[#ECF2FE]" label="첨부파일">
-                        <FilePicker name="files" isDisabled selectedFiles={files} hasPickerButton={false} isDownloadOnly isDownload />
+                        {fileList && fileList.length > 0 ? (
+                            <div className="flex flex-col gap-2 p-2">
+                                {fileList.map((file) => (
+                                    <div key={file.fileId} className="flex items-center gap-2">
+                                        <span className="text-[#1E2124]">{file.originalName}</span>
+                                        <button
+                                            onClick={() => handleFileDownload({
+                                                fileId: file.fileId,
+                                                originalName: file.originalName,
+                                                groupId: file.groupId,
+                                            })}
+                                            className="text-[#0B50D0] hover:underline"
+                                            disabled={downloadMutation.isPending}
+                                        >
+                                            {downloadMutation.isPending ? '다운로드 중...' : '다운로드'}
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="p-2 text-center text-[#6D7882]">
+                                첨부파일이 없습니다.
+                            </div>
+                        )}
                     </FormField>
                 </div>
             </section>
+            </div>
 
-            <BottomSection detailData={detailData} />
+            <BottomSection detailData={detailData} onPdf={handlePrint} isPdfLoading={isProcessing} />
         </>
     );
 };
