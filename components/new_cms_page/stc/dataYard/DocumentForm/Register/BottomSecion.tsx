@@ -1,7 +1,5 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import Button from '@/components/ui/new-cms/Button';
-import { BottomContainer } from '@/components/new_cms/stc/container';
 
 export default function BottomSection() {
     const router = useRouter();
@@ -15,24 +13,6 @@ export default function BottomSection() {
         }
     }
     return (
-        <BottomContainer
-            variant="buttons"
-            buttons={{
-                justify: `between`,
-                mt: `mt-0`,
-                left: (
-                    <Button width="w-[120px]" variant="default" fontWeight="bold" onClick={onClickListButton}>
-                        목록
-                    </Button>
-                ),
-                right: (
-                    <>
-                        <Button width="w-[120px]" variant="navy" fontWeight="bold" onClick={onClickRegisterButton}>
-                            등록
-                        </Button>
-                    </>
-                ),
-            }}
-        />
+        <></>
     );
 }

@@ -8,10 +8,10 @@ interface Props {
 
 const TableSection = ({ mockData, totalCount }: Props) => {
     const columns = [
-        { key: 'id', label: 'No.', width: 'w-[60px]' },
-        { key: '제목', label: '제목', width: 'w-[880px]', className: `text-left` },
-        { key: '등록일', label: '등록일', width: 'w-[300px]' },
-        { key: 'file', label: '다운로드', width: 'w-[300px]' },
+        { key: 'rn', label: 'No.', width: 'w-[60px]' },
+        { key: 'title', label: '제목', width: 'w-[880px]', className: `text-left` },
+        { key: 'regdate', label: '등록일', width: 'w-[300px]' },
+        { key: 'filename', label: '다운로드', width: 'w-[300px]' },
     ];
 
     return (

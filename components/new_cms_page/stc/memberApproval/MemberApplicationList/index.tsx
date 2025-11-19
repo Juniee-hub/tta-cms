@@ -80,7 +80,7 @@ const MemberApplicationList = () => {
 
             alert(`${state}되었습니다.`)
         } catch (error) {
-            alert(`${state}에 실패했했습니다.`)
+            alert(`${state}에 실패했습니다.`)
         }
     }
 

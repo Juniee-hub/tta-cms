@@ -1,12 +1,12 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection, { DROPDOWN_ITEMS } from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import LoadingDialog from '@/components/common/form/Loading';
 
@@ -50,7 +50,7 @@ const AcceptanceAssignmentProposals = () => {
         isLoading,
         refetch,
     } = useQuery({
-        queryKey: ['standard-submit-proposal-list', currentPage],
+        queryKey: ['standard', 'submit-proposal', 'list', currentPage],
         queryFn: async () => {
             let search: undefined | string = undefined;
             if (searchState.cate !== '전체' && searchState.cate !== '선택') {
@@ -78,6 +78,28 @@ const AcceptanceAssignmentProposals = () => {
     });
 
 
+    const {
+        mutateAsync: downlaodExcel
+    } = useMutation({
+        mutationFn: async () => {
+            let search: undefined | string = undefined;
+            if (searchState.cate !== '전체' && searchState.cate !== '선택') {
+                search = DROPDOWN_ITEMS.findIndex((item) => item === searchState.cate) * 10 + ''
+            }
+
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/list/excel`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+                search,
+                data: searchState.searchValue
+            });
+
+            return response.data;
+        },
+    });
+
+
     const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
     };
@@ -87,6 +109,16 @@ const AcceptanceAssignmentProposals = () => {
     const onClickRowSelectButton = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
+
+
+    const onResetTable = () => {
+        setSearchState({
+            cate: `선택`,
+            searchValue: ``,
+        })
+
+        refetch();
+    }
 
     const onSubmit = () => {
         refetch();
@@ -112,6 +144,8 @@ const AcceptanceAssignmentProposals = () => {
                 onClickRowSelectButton={onClickRowSelectButton}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
+                onDownloadExcel={downlaodExcel}
+                onReset={onResetTable}
                 totalCount={tableData.totalCount}
             />
             <BottomSection

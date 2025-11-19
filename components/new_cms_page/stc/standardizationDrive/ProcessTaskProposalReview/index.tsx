@@ -121,7 +121,7 @@ const ProcessTaskProposalReview = () => {
             <Title>{TITLE}</Title>
             <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
             <TableSection
-                mockData={standardReviewProposalApiResponse}
+                mockData={standardReviewProposalApiResponse ?? []}
                 ids={ids}
                 selectedRows={selectedRows}
                 onClickRowSelectButton={onClickRowSelectButton}

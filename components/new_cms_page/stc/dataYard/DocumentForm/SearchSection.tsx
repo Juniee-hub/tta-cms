@@ -3,7 +3,7 @@ import { SearchContainer, SearchInnerContainer } from '@/components/new_cms/stc/
 import { SearchType } from '.';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
-const DROPDOWN_ITEMS = ['제목', '작성자'];
+export const DROPDOWN_ITEMS = ['제목', '작성자'];
 
 interface Props {
     searchState: SearchType;

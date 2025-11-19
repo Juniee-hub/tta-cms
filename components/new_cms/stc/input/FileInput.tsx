@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface ButtonType {
     text: string;
@@ -17,10 +17,6 @@ const Button = ({ text, color, bg, width, height, border, onClick }: ButtonType)
         </button>
     );
 };
-
-interface Props {
-    height: string;
-}
 
 interface FileItemType {
     id: number;
@@ -137,7 +133,15 @@ const FileInput = () => {
     );
 };
 
-export const SingleFileInput = ({ height }: Props) => {
+
+
+interface Props {
+    file?: File | null
+    onFileChange?: (file: File) => void
+    height: string;
+}
+
+export const SingleFileInput = ({ file: propFile, height, onFileChange }: Props) => {
     const [file, setFile] = useState<File | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -145,6 +149,9 @@ export const SingleFileInput = ({ height }: Props) => {
         const selectedFile = e.target.files?.[0];
         if (selectedFile) {
             setFile(selectedFile);
+            if (onFileChange) {
+                onFileChange(selectedFile)
+            }
         }
     };
 
@@ -154,6 +161,13 @@ export const SingleFileInput = ({ height }: Props) => {
             inputRef.current.value = '';
         }
     };
+
+    useEffect(() => {
+        if (propFile) {
+            setFile(propFile);
+        }
+
+    }, [propFile])
 
     return (
         <div className={`${height} flex items-center gap-2 `}>

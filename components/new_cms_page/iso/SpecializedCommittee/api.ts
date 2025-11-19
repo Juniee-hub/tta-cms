@@ -157,7 +157,7 @@ export interface UpdateExpertCommitteeResponse {
 export const updateExpertCommittee = async (params: UpdateExpertCommitteeParams): Promise<UpdateExpertCommitteeResponse['result']> => {
   try {
     const endpoint = `${COMMITTEE_MANAGEMENT_URL}/basicInformation/UpdateExpertCommittee`;
-    
+
     const response = await axios.put<UpdateExpertCommitteeResponse>(
       endpoint,
       null,
@@ -312,7 +312,7 @@ export interface InsertWGResponse {
 export const insertWG = async (params: InsertWGParams): Promise<InsertWGResponse['result']> => {
   try {
     const endpoint = `${COMMITTEE_MANAGEMENT_URL}/wgSettings/InsertCmsWG`;
-    
+
     const response = await axios.post<InsertWGResponse>(
       endpoint,
       null,
@@ -350,7 +350,7 @@ export interface UpdateWGResponse {
 export const updateWG = async (params: UpdateWGParams): Promise<UpdateWGResponse['result']> => {
   try {
     const endpoint = `${COMMITTEE_MANAGEMENT_URL}/wgSettings/UpdateCmsWG`;
-    
+
     const response = await axios.put<UpdateWGResponse>(
       endpoint,
       null,
@@ -383,7 +383,7 @@ export interface DeleteWGResponse {
 export const deleteWG = async (params: DeleteWGParams): Promise<DeleteWGResponse['result']> => {
   try {
     const endpoint = `${COMMITTEE_MANAGEMENT_URL}/wgSettings/DeleteCmsWG`;
-    
+
     const response = await axios.delete<DeleteWGResponse>(endpoint, { params });
 
     if (response.data.status === 200) {
@@ -415,17 +415,26 @@ export interface InsertExpertCommitteeResponse {
   };
 }
 
+const hasFailureMessage = (message?: string) => {
+  if (!message) {
+    return false;
+  }
+
+  // 백엔드가 200 응답을 내려도 "실패" 메시지를 내려주는 경우가 있어 패턴으로 검증
+  return /(실패|fail|error)/i.test(message);
+};
+
 export const insertExpertCommittee = async (params: InsertExpertCommitteeParams): Promise<InsertExpertCommitteeResponse['result']> => {
   try {
     const endpoint = `${COMMITTEE_MANAGEMENT_URL}/basicInformation/InsertExpertCommittee`;
-    
+
     const response = await axios.post<InsertExpertCommitteeResponse>(
       endpoint,
       null,
       { params }
     );
 
-    if (response.data.status === 200) {
+    if (response.data.status === 200 && !hasFailureMessage(response.data.result?.resultMsg)) {
       return response.data.result;
     }
 
@@ -451,7 +460,7 @@ export interface DeleteExpertCommitteeResponse {
 export const deleteExpertCommittee = async (params: DeleteExpertCommitteeParams): Promise<DeleteExpertCommitteeResponse['result']> => {
   try {
     const endpoint = `${COMMITTEE_MANAGEMENT_URL}/basicInformation/DeleteExpertCommittee`;
-    
+
     const response = await axios.delete<DeleteExpertCommitteeResponse>(endpoint, { params });
 
     if (response.data.status === 200) {
@@ -476,7 +485,7 @@ export interface DownloadInternationalChairGroupExcelParams {
 export const downloadInternationalChairGroupExcel = async (params: DownloadInternationalChairGroupExcelParams): Promise<Blob> => {
   try {
     const endpoint = `${COMMITTEE_MANAGEMENT_URL}/DownloadInternationalChairGroupExcelList`;
-    
+
     const cleanParams: any = {
       tabPos3: params.tabPos3,
     };

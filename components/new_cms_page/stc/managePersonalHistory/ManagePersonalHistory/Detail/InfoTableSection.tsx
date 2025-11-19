@@ -8,21 +8,25 @@ import Checkbox from '@/components/new_cms/common/form/Checkbox';
 import Label from '@/components/new_cms/common/form/Label';
 import ManagePersonalHistoryModal from '@/components/new_cms/stc/modal/ManagePersonalHistoryModal';
 
-export default function InfoTableSection() {
+interface Props {
+    personalHistoryDetail: any
+}
+export default function InfoTableSection({ personalHistoryDetail }: Props) {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [name, setName] = useState(`홍길동                                                                                      (00000)`);
-    const [businessParticipants, setBusinessParticipants] = useState('                                                                                          (         )');
-    const [isIn, setIsIn] = useState('없음');
-    const [notMemberCompany, setNotMemberCompany] = useState('데이콤(회사)');
-    const [team, setTeam] = useState('종합연구소위성망관리개발원');
-    const [position, setPosition] = useState('선임연구원');
-    const [career, setCareer] = useState('15');
-    const [professionalField, setProfessionalField] = useState('망관리개발');
-    const [adressCode, setAdressCode] = useState('00000');
-    const [adress, setAdress] = useState('대전시 유성구 가정동 00');
-    const [email, setEmail] = useState('email@email.com');
+    const [korName, setKorName] = useState(personalHistoryDetail?.korName);
+    const [engName, setEngName] = useState(personalHistoryDetail?.engName)
+    const [businessParticipants, setBusinessParticipants] = useState(personalHistoryDetail?.comCode);
+    const [isIn, setIsIn] = useState(personalHistoryDetail?.joinSection ?? '없음');
+    const [notMemberCompany, setNotMemberCompany] = useState(personalHistoryDetail?.comName);
+    const [team, setTeam] = useState(personalHistoryDetail?.dept);
+    const [position, setPosition] = useState(personalHistoryDetail?.position);
+    const [career, setCareer] = useState(personalHistoryDetail?.career);
+    const [professionalField, setProfessionalField] = useState(personalHistoryDetail?.subjectPart);
+    const [adressCode, setAdressCode] = useState(personalHistoryDetail?.zipcode);
+    const [adress, setAdress] = useState(personalHistoryDetail?.address);
+    const [email, setEmail] = useState(personalHistoryDetail?.email);
     const styles = { ctn: `flex flex-col gap-[10px] mt-[20px]`, text: `text-[17px] font-medium  text-[#1e2124]` };
-    const user = `사용자ID : kgw0525, PW : DD0000A00AAA000`;
+    const user = `사용자ID : ${personalHistoryDetail?.userId ?? '-'}, PW : ${personalHistoryDetail?.userPw ?? '-'}`;
     const totalNum = 8;
 
     function onClickSearchAddressButton() {
@@ -40,11 +44,11 @@ export default function InfoTableSection() {
                     <div className="flex h-full flex-col justify-start gap-[10px]">
                         <RowContainer className="flex items-center gap-[12px]">
                             <Label text="(한글)" width="w-[47px]" />
-                            <Input name="성명-(한글)" value={name} onChange={(e) => setName(e.currentTarget.value)} />
+                            <Input name="성명-(한글)" value={korName} onChange={(e) => setKorName(e.currentTarget.value)} />
                         </RowContainer>
                         <RowContainer className="flex items-center gap-[12px]">
                             <Label text="(영문)" width="w-[47px]" />
-                            <Input name="성명-(영문)" />
+                            <Input name="성명-(영문)" value={engName} onChange={(e) => setEngName(e.currentTarget.value)} />
                         </RowContainer>
                     </div>
                 ),

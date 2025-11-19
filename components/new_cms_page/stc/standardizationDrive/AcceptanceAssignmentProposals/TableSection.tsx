@@ -12,10 +12,12 @@ interface Props {
     onClickRowSelectButton: (id: string) => void;
     onClickSelectAllButton: (id: string[]) => void;
     onClickUnSelectAllButton: () => void;
+    onDownloadExcel: () => void
+    onReset: () => void
     totalCount: number;
 }
 
-const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, totalCount }: Props) => {
+const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onClickSelectAllButton, onClickUnSelectAllButton, onDownloadExcel, onReset, totalCount }: Props) => {
     const router = useRouter();
 
     const onMoveDetail = (data) => {
@@ -41,12 +43,6 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
         router.push('/stc/standardizationDrive/acceptanceAssignmentProposals/uploadAll');
         //TODO: 클릭 시 첨부파일을 활용한 과제 제안 일괄 업로드 팝업 생성
     };
-    const onClickSaveExcelButton = () => {
-        //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장
-    };
-    const onClickResortButton = () => {
-        //TODO: 재정렬 기존 ‘출력검색‘
-    };
 
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
@@ -59,9 +55,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                         width="w-[170px]"
                         fontWeight="bold"
                         variant="default"
-                        onClick={() => {
-                            onClickUploadAllButton();
-                        }}
+                        onClick={onClickUploadAllButton}
                     >
                         <Image src="/assets/icon/stc/PLUSBLUE.svg" alt="PLUSBLUE" width={18} height={18} />
                         과제제안 일괄 업로드
@@ -70,9 +64,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                         width="w-[120px]"
                         fontWeight="bold"
                         variant="default"
-                        onClick={() => {
-                            onClickSaveExcelButton();
-                        }}
+                        onClick={onDownloadExcel}
                     >
                         <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
                         엑셀 저장
@@ -81,9 +73,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                         width="w-[120px]"
                         fontWeight="bold"
                         variant="default"
-                        onClick={() => {
-                            onClickResortButton();
-                        }}
+                        onClick={onReset}
                     >
                         <Image src="/assets/icon/stc/RESET.svg" alt="RESET" width={18} height={18} style={{ height: 'auto' }} />
                         재정렬

@@ -47,6 +47,7 @@ const TableSection = ({ totalCount, data }: Props) => {
     // 테이블 표시용 데이터 변환
     const tableData = data.map((item, index) => ({
         ...item,
+        id: item.loginId || `${item.name}-${index}`,
         no: index + 1,
         statusText: getStatusText(item.status),
         regDate: formatDate(item.regDate),
@@ -72,7 +73,12 @@ const TableSection = ({ totalCount, data }: Props) => {
                 <tbody>
                     {tableData.length > 0 ? (
                         tableData.map((item, index) => (
-                            <TableRowCell key={index} data={item} columns={columns} redirectUrl={`${ISO.AFFILIATION_CHANGE_REQUEST}/${item.loginId}?status=${item.status}&loginId=${item.loginId}`} />
+                            <TableRowCell
+                                key={index}
+                                data={item}
+                                columns={columns}
+                                redirectUrl={`${ISO.AFFILIATION_CHANGE_REQUEST}/${item.loginId}?status=${item.status}&userId=${item.loginId}`}
+                            />
                         ))
                     ) : (
                         <tr>

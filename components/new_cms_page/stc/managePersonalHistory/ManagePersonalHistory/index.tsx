@@ -5,6 +5,9 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
     name: string;
@@ -24,9 +27,15 @@ export interface SearchType {
     activityPeriodEnd?: Date;
 }
 
+
+interface TableDataType {
+    totalCount: number
+}
+
 const TITLE = `개인이력관리`;
 
 const ManagePersonalHistory = () => {
+    let pageSize = 10;
     const searchParams = useSearchParams();
     const router = useRouter();
     const initialSearchState = {
@@ -47,6 +56,9 @@ const ManagePersonalHistory = () => {
         activityPeriodEnd: undefined,
     };
     const [searchState, setSearchState] = useState<SearchType>(initialSearchState);
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
+    })
 
     const onSearchChange = (key: keyof SearchType, value: any) => {
         setSearchState((prev) => ({
@@ -69,120 +81,59 @@ const ManagePersonalHistory = () => {
         router.push(`/stc/managePersonalHistory?page=${pageNumber}`);
     };
 
-    const mockData = [
-        {
-            회사명: '(주)케이티',
-            '회원사 구분': '정회원사',
-            linkText: { link: `/stc/managePersonalHistory/detail`, data: `홍길동(00000)` },
-            'E-mail': `email@email.com`,
-            직책: `주임연구원`,
-            위원회명: `고정통신 연구반`,
-            위원회직책: `위원`,
-            활동상태: `활동중`,
-        },
-        {
-            회사명: '(주)케이티',
-            '회원사 구분': '정회원사',
-            linkText: { link: `/stc/managePersonalHistory/detail`, data: `홍길동(00000)` },
-            'E-mail': `email@email.com`,
-            직책: `선임연구원`,
-            위원회명: `고정통신 연구반`,
-            위원회직책: `위원`,
-            활동상태: `활동중`,
-        },
-        {
-            회사명: '질병관리본부',
-            '회원사 구분': '정회원사',
-            linkText: { link: `/stc/managePersonalHistory/detail`, data: `홍길동(00000)` },
-            'E-mail': `email@email.com`,
-            직책: `주임연구원`,
-            위원회명: `고정통신 연구반`,
-            위원회직책: `위원`,
-            활동상태: `활동중`,
-        },
-        {
-            회사명: '세인시스템',
-            '회원사 구분': '정회원사',
-            linkText: { link: `/stc/managePersonalHistory/detail`, data: `홍길동(00000)` },
-            'E-mail': `email@email.com`,
-            직책: `전산담당`,
-            위원회명: `블록체인기반기술 프로젝트그룹(PG1006)`,
-            위원회직책: `위원`,
-            활동상태: `활동중`,
-        },
-        {
-            회사명: '(주)케이티',
-            '회원사 구분': '정회원사',
-            linkText: { link: `/stc/managePersonalHistory/detail`, data: `홍길동(00000)` },
-            'E-mail': `email@email.com`,
-            직책: `이사`,
-            위원회명: `블록체인기반기술 프로젝트그룹(PG1006)`,
-            위원회직책: `위원`,
-            활동상태: `활동중`,
-        },
-        {
-            회사명: '(주)케이티',
-            '회원사 구분': '정회원사',
-            linkText: { link: `/stc/managePersonalHistory/detail`, data: `홍길동(00000)` },
-            'E-mail': `email@email.com`,
-            직책: `연구소장`,
-            위원회명: `블록체인기반기술 프로젝트그룹(PG1006)`,
-            위원회직책: `위원`,
-            활동상태: `활동중`,
-        },
-        {
-            회사명: '(주)케이티',
-            '회원사 구분': '정회원사',
-            linkText: { link: `/stc/managePersonalHistory/detail`, data: `홍길동(00000)` },
-            'E-mail': `email@email.com`,
-            직책: `연구소장`,
-            위원회명: `고정통신 연구반`,
-            위원회직책: `위원`,
-            활동상태: `활동중`,
-        },
-        {
-            회사명: '(주)케이티',
-            '회원사 구분': '정회원사',
-            linkText: { link: `/stc/managePersonalHistory/detail`, data: `홍길동(00000)` },
-            'E-mail': `email@email.com`,
-            직책: `수석연구원`,
-            위원회명: `표준총회(TA)`,
-            위원회직책: `위원`,
-            활동상태: `활동중`,
-        },
-        {
-            회사명: '(주)케이티',
-            '회원사 구분': '정회원사',
-            linkText: { link: `/stc/managePersonalHistory/detail`, data: `홍길동(00000)` },
-            'E-mail': `email@email.com`,
-            직책: `수석연구원`,
-            위원회명: `고정통신 연구반`,
-            위원회직책: `위원`,
-            활동상태: `활동중`,
-        },
-        {
-            회사명: '(주)케이티',
-            '회원사 구분': '정회원사',
-            linkText: { link: `/stc/managePersonalHistory/detail`, data: `홍길동(00000)` },
-            'E-mail': `email@email.com`,
-            직책: `수석연구원`,
-            위원회명: `고정통신 연구반`,
-            위원회직책: `위원`,
-            활동상태: `활동중`,
-        },
-    ];
+    const {
+        data: peronalHistoryList,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['committee', 'personal-history', 'list', currentPage],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/committee/personal-history/list`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+            });
 
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
+
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
+            return response.data;
+        },
+        select: (data) => data.body.list.map((item,) => ({
+            ...item,
+            linkText: {
+                link:
+                    `/stc/managePersonalHistory/detail`,
+                data: item.name,
+                param: { peCode: item.peCode }
+            },
+            id: item.pk
+        })),
+    });
+
+
+    const { mutateAsync: onDownloadExcel } = useMutation({
+        mutationFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/committee/personal-history/list/excel`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+            });
+
+            return response.data;
+        }
+    })
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
+
 
     return (
         <>
             <Title>{TITLE}</Title>
             <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} onReset={onResetSearchState} />
-            <TableSection mockData={mockDataWithId} totalCount={10} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <TableSection mockData={peronalHistoryList ?? []} totalCount={tableData?.totalCount} onDownloadExcel={onDownloadExcel} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={pageSize} totalCount={Math.ceil(tableData.totalCount / pageSize)} />
         </>
     );
 };

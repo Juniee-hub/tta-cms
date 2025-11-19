@@ -14,11 +14,16 @@ const DEFAULT_EMAIL_DOMAIN = '직접입력';
 const AffiliationChangeRequestDetail = () => {
     const params = useParams();
     const searchParams = useSearchParams();
-    const userId = params?.id as string;
+
+    // 목록에서는 loginId만 내려오므로 userId를 loginId로 대체
+    const userId = (params?.id as string) || searchParams?.get('userId') || '';
+    const loginId = searchParams?.get('loginId') || userId;
     const status = searchParams?.get('status') || '';
 
-    // API 호출
-    const { data, isLoading, isError } = useAffiliationChangeRequestDetailQuery(userId);
+    console.log('🔍 Detail 페이지 - loginId:', loginId, 'status:', status);
+
+    // API 호출 - loginId가 있을 때만 활성화
+    const { data, isLoading, isError } = useAffiliationChangeRequestDetailQuery(userId, !!userId);
 
     const emailOptions = useMemo(() => AFFILIATION_CHANGE_REQUEST.EMAIL || [], []);
 
@@ -30,6 +35,8 @@ const AffiliationChangeRequestDetail = () => {
     });
 
     useEffect(() => {
+        console.log('📦 API 데이터:', data);
+
         if (!data) {
             setFormValues({
                 afterContact: '',
@@ -58,6 +65,16 @@ const AffiliationChangeRequestDetail = () => {
             ...updates,
         }));
     };
+
+    // userId가 없을 때
+    if (!userId) {
+        return (
+            <>
+                <Title>소속기관 변경 신청 관리</Title>
+                <div className="mt-6 text-center text-red-500">사용자 ID를 찾을 수 없습니다.</div>
+            </>
+        );
+    }
 
     if (isLoading) {
         return (

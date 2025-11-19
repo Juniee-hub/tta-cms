@@ -17,9 +17,11 @@ const styles = {
 
 const FileForm = () => {
     const CONTENT_TITLE = `일괄처리에 사용될 파일 양식`;
+
     const onClickDownloadFormButton = () => {
         //TODO: 클릭 시 엑셀 형태의 양식 파일 다운로드
     };
+
     return (
         <div className={cn(styles.ctn)}>
             <p className={cn(styles.title)}>{CONTENT_TITLE} </p>

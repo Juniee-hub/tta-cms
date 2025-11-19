@@ -6,16 +6,32 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 export interface SearchType {
     searchValue: string;
 }
 
+interface TableDataType {
+    totalCount: number
+}
+
 const TITLE = `아카이브`;
 
 const Archive = () => {
+    let pageSize = 10;
+
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: ``,
+    });
+
+    const [searchParamsState, setSearchParamsState] = useState<string>('')
+
+
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
     });
 
     const onSearchChange = (key: keyof SearchType, value: string) => {
@@ -30,37 +46,52 @@ const Archive = () => {
     const router = useRouter();
 
     const onSubmit = () => {
-        // TODO: 추후 검색 기능 추가 시 사용
+        setSearchParamsState(searchState.searchValue)
+        refetch();
     };
 
     const onPageChange = (pageNumber: number) => {
         router.push(`/stc/archive?page=${pageNumber}`);
     };
 
-    const mockData = [
-        {
-            제목: '정보통신국가표준',
-            등록일: `YYYY-MM-DD`,
-            file: `File.zip`,
-        },
-        {
-            제목: '국민편익표준제안',
-            등록일: `YYYY-MM-DD`,
-            file: `File.zip`,
-        },
-    ];
 
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
+    const {
+        data: archiveList,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['archive', 'list', currentPage, { searchParamsState }],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/archive/list`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+                // 제목 검색
+                search: 10,
+                data: searchParamsState
+            });
+
+
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
+
+            return response.data;
+        },
+        select: (data) => data.body.list.map((item,) => ({
+            ...item,
+            id: item.pk
+        })),
+    });
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
             <Title>{TITLE}</Title>
             <SearchSection searchState={searchState} onSearchChange={onSearchChange} onSubmit={onSubmit} />
-            <TableSection mockData={mockDataWithId} totalCount={mockDataWithId.length} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={10} totalCount={30} />
+            <TableSection mockData={archiveList ?? []} totalCount={tableData.totalCount} />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={pageSize} totalCount={Math.ceil(tableData.totalCount / pageSize)} />
         </>
     );
 };

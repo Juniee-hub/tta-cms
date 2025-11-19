@@ -1,13 +1,17 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { internationalConferenceApi, InternationalMeetingListParams, DownloadExcelParams } from '../api/internationalConference';
+import { useMutation, useQuery, UseQueryOptions } from '@tanstack/react-query';
+import { internationalConferenceApi, InternationalMeetingListParams, DownloadExcelParams, InternationalMeetingListResponse } from '../api/internationalConference';
 
 // 국제회의 목록 조회 Hook
-export const useInternationalMeetingList = (params?: InternationalMeetingListParams) => {
-    return useQuery({
+export const useInternationalMeetingList = (
+    params?: InternationalMeetingListParams,
+    options?: UseQueryOptions<InternationalMeetingListResponse['result'], Error>
+) => {
+    return useQuery<InternationalMeetingListResponse['result']>({
         queryKey: ['internationalMeetingList', params],
         queryFn: () => internationalConferenceApi.getInternationalMeetingList(params),
         staleTime: 1000 * 60 * 5, // 5분
         retry: 1,
+        ...options,
     });
 };
 
@@ -50,7 +54,7 @@ export const useDownloadInternationalMeetingScheduleExcel = () => {
             console.error('  - 에러 전체:', error);
             console.error('  - 응답 상태:', error.response?.status);
             console.error('  - 응답 데이터:', error.response?.data);
-            
+
             // Blob 형태의 에러 응답 파싱
             let errorMessage = '엑셀 다운로드에 실패했습니다.';
             if (error.response?.data instanceof Blob) {
@@ -67,7 +71,7 @@ export const useDownloadInternationalMeetingScheduleExcel = () => {
             } else if (error.response?.data?.message) {
                 errorMessage = `엑셀 다운로드에 실패했습니다.\n\n오류: ${error.response.data.message}`;
             }
-            
+
             alert(errorMessage);
         },
     });
@@ -112,7 +116,7 @@ export const useDownloadInternationalStandardMeetingExcel = () => {
             console.error('  - 에러 전체:', error);
             console.error('  - 응답 상태:', error.response?.status);
             console.error('  - 응답 데이터:', error.response?.data);
-            
+
             // Blob 형태의 에러 응답 파싱
             let errorMessage = '엑셀 다운로드에 실패했습니다.';
             if (error.response?.data instanceof Blob) {
@@ -129,7 +133,7 @@ export const useDownloadInternationalStandardMeetingExcel = () => {
             } else if (error.response?.data?.message) {
                 errorMessage = `엑셀 다운로드에 실패했습니다.\n\n오류: ${error.response.data.message}`;
             }
-            
+
             alert(errorMessage);
         },
     });

@@ -62,13 +62,13 @@ type FormValues = {
 };
 type FilterData =
     | {
-          [key: string]: [
-              {
-                  codeId: number;
-                  codeName: string;
-              }
-          ];
-      }
+        [key: string]: [
+            {
+                codeId: number;
+                codeName: string;
+            }
+        ];
+    }
     | undefined;
 
 // 서버 파일 메타 확장
@@ -493,27 +493,27 @@ export const FormSection = ({ children, defaultCategory, defaultLocation }: Prop
             {/* 자식에 이벤트 주입 */}
             {children && React.isValidElement(children)
                 ? React.cloneElement(children, {
-                      //@ts-ignore
-                      onDelete: handleDelete,
-                      onCategoryChange: handleCategoryChange,
-                      onClearForm: () => {
-                          messageApi.open({
-                              type: 'success',
-                              content: '성공적으로 적용되었습니다.',
-                              key: 'msg',
-                              duration: 1,
-                              onClose: () => {
-                                  reset();
+                    //@ts-ignore
+                    onDelete: handleDelete,
+                    onCategoryChange: handleCategoryChange,
+                    onClearForm: () => {
+                        messageApi.open({
+                            type: 'success',
+                            content: '성공적으로 적용되었습니다.',
+                            key: 'msg',
+                            duration: 1,
+                            onClose: () => {
+                                reset();
 
-                                  // DEXT5Editor의 값 설정
-                                  (window as any).DEXT5.SetBodyValue('', editorSummaryRefConference.current);
-                                  (window as any).DEXT5.SetBodyValue('', editorIdRefNews.current);
-                                  (window as any).DEXT5.SetBodyValue('', editorIdRefConference.current);
-                                  (window as any).DEXT5.SetBodyValue('', editorSummaryRefNews.current);
-                              },
-                          });
-                      },
-                  })
+                                // DEXT5Editor의 값 설정
+                                (window as any).DEXT5.SetBodyValue('', editorSummaryRefConference.current);
+                                (window as any).DEXT5.SetBodyValue('', editorIdRefNews.current);
+                                (window as any).DEXT5.SetBodyValue('', editorIdRefConference.current);
+                                (window as any).DEXT5.SetBodyValue('', editorSummaryRefNews.current);
+                            },
+                        });
+                    },
+                })
                 : children}
         </form>
     );

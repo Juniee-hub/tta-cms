@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
 import LinkButton from '@/components/ui/new-cms/LinkButton';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { ISO } from '@/constants/routes';
 import ReasonInputModal from '@/components/new_cms/common/modal/ReasonInputModal';
 import { updateAffiliationChangeRequest, AffiliationChangeRequestDetail } from '../api';
@@ -36,7 +36,8 @@ const BottomSection = ({ status, data, formValues }: Props) => {
     const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
     const params = useParams();
-    const userId = params?.id as string;
+    const searchParams = useSearchParams();
+    const userId = ((params?.id as string) || searchParams?.get('userId') || '') as string;
     const queryClient = useQueryClient();
 
     const onRedirect = () => {

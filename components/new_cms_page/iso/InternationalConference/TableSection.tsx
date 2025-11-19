@@ -38,14 +38,17 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
     const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false); // 국제 회의 일정
     const [isStandardModalOpen, setIsStandardModalOpen] = useState(false); // 국제 표준화 위원회
     const [isDownloading, setIsDownloading] = useState(false);
+    const [scheduleReason, setScheduleReason] = useState('');
+    const [standardReason, setStandardReason] = useState('');
 
     const { insertDownloadReason } = useIsoCmsCommonApi();
     const { mutate: downloadScheduleExcel } = useDownloadInternationalMeetingScheduleExcel();
     const { mutate: downloadStandardExcel } = useDownloadInternationalStandardMeetingExcel();
 
     // 국제 회의 일정 다운로드 (파라미터 없음)
-    const handleScheduleDownload = async (reason: string) => {
-        if (!reason.trim()) {
+    const handleScheduleDownload = async () => {
+        const reason = scheduleReason.trim();
+        if (!reason) {
             alert('다운로드 사유를 입력해주세요.');
             return;
         }
@@ -64,6 +67,7 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
                 onSuccess: () => {
                     setIsScheduleModalOpen(false);
                     setIsDownloading(false);
+                    setScheduleReason('');
                 },
                 onError: () => {
                     setIsDownloading(false);
@@ -77,8 +81,9 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
     };
 
     // 국제 표준화 위원회 다운로드 (검색 조건 포함)
-    const handleStandardDownload = async (reason: string) => {
-        if (!reason.trim()) {
+    const handleStandardDownload = async () => {
+        const reason = standardReason.trim();
+        if (!reason) {
             alert('다운로드 사유를 입력해주세요.');
             return;
         }
@@ -104,6 +109,7 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
                     onSuccess: () => {
                         setIsStandardModalOpen(false);
                         setIsDownloading(false);
+                        setStandardReason('');
                     },
                     onError: () => {
                         setIsDownloading(false);
@@ -134,7 +140,7 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
             cmtType: item.cmtType || '-',
             cmtName: item.cmtName || '-',
             confName: item.confName || '-',
-            date: item.confPeriodStart && item.confPeriodEnd 
+            date: item.confPeriodStart && item.confPeriodEnd
                 ? `${formatDate(item.confPeriodStart)} ~ ${formatDate(item.confPeriodEnd)}`
                 : '-',
             confType: item.confType || '-',
@@ -154,17 +160,17 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
                     총 <span className="font-bold text-[#0B50D0]">{totalCount.toLocaleString()}</span>개
                 </h3>
                 <div className="flex gap-[10px]">
-                    <Button 
-                        width="w-[120px]" 
+                    <Button
+                        width="w-[120px]"
                         fontWeight="bold"
                         onClick={() => setIsScheduleModalOpen(true)}
                         disabled={isDownloading}
                     >
                         {isDownloading ? '처리중...' : '국제 회의 일정'}
                     </Button>
-                    <Button 
-                        width="w-[130px]" 
-                        fontWeight="bold" 
+                    <Button
+                        width="w-[130px]"
+                        fontWeight="bold"
                         variant="deepBlue"
                         onClick={() => setIsStandardModalOpen(true)}
                         disabled={isDownloading}
@@ -195,11 +201,11 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
                         </tr>
                     ) : (
                         displayData.map((data, index) => (
-                            <TableRowCell 
-                                key={data.no || index} 
-                                data={data} 
-                                columns={columns} 
-                                redirectUrl={`${ISO.INTERNATIONAL_CONFERENCE}/${data.no}`} 
+                            <TableRowCell
+                                key={data.no || index}
+                                data={data}
+                                columns={columns}
+                                redirectUrl={`${ISO.INTERNATIONAL_CONFERENCE}/${data.no}`}
                             />
                         ))
                     )}
@@ -207,19 +213,23 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
             </table>
 
             {/* 국제 회의 일정 다운로드 모달 */}
-            <ReasonInputModal 
-                type="download" 
-                isOpen={isScheduleModalOpen} 
-                onClose={() => setIsScheduleModalOpen(false)} 
-                onSave={handleScheduleDownload} 
+            <ReasonInputModal
+                type="download"
+                isOpen={isScheduleModalOpen}
+                onClose={() => setIsScheduleModalOpen(false)}
+                onSave={handleScheduleDownload}
+                reason={scheduleReason}
+                onReasonChange={setScheduleReason}
             />
 
             {/* 국제 표준화 위원회 다운로드 모달 */}
-            <ReasonInputModal 
-                type="download" 
-                isOpen={isStandardModalOpen} 
-                onClose={() => setIsStandardModalOpen(false)} 
-                onSave={handleStandardDownload} 
+            <ReasonInputModal
+                type="download"
+                isOpen={isStandardModalOpen}
+                onClose={() => setIsStandardModalOpen(false)}
+                onSave={handleStandardDownload}
+                reason={standardReason}
+                onReasonChange={setStandardReason}
             />
         </section>
     );

@@ -238,9 +238,8 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
                                 onClick(data.id, column.key);
                             }
                         }}
-                        className={`${column.width} ${isCenter(column.width)} ${
-                            isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
-                        } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0 ${column.className}`}
+                        className={`${column.width} ${isCenter(column.width)} ${isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : 'cursor-pointer'
+                            } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA] px-5 text-[15px] last:border-r-0 ${column.className}`}
                     >
                         {cellContent}
                     </td>

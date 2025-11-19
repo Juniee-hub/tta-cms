@@ -7,7 +7,7 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import TabSection from './TabSection';
-// import CalendarSection from './CalendarSection';
+import CalendarSection from './CalendarSection';
 import { useInternationalMeetingList } from './hooks/useInternationalConference';
 
 export interface SearchType {
@@ -18,6 +18,8 @@ export interface SearchType {
 }
 
 export type TapType = '리스트' | '캘린더';
+
+const CALENDAR_PAGE_SIZE = 500;
 
 const InternationalConference = () => {
     const searchParams = useSearchParams();
@@ -57,6 +59,22 @@ const InternationalConference = () => {
         searchKeyword,
         page: currentPage - 1, // API는 0-based, UI는 1-based
         size: pageSize,
+    });
+
+    const calendarParams = useMemo(
+        () => ({
+            searchValue1,
+            searchValue2,
+            searchValue3,
+            searchKeyword,
+            page: 0,
+            size: CALENDAR_PAGE_SIZE,
+        }),
+        [searchValue1, searchValue2, searchValue3, searchKeyword]
+    );
+
+    const { data: calendarData, isLoading: isCalendarLoading } = useInternationalMeetingList(calendarParams, {
+        enabled: currentTap === '캘린더',
     });
 
     // 검색 submit 핸들러
@@ -109,13 +127,12 @@ const InternationalConference = () => {
                     />
                 </>
             ) : (
-                <div className="mt-6 flex h-[500px] items-center justify-center text-gray-500">
-                    캘린더 뷰 (개발 중)
-                </div>
-                // <CalendarSection 
-                //     totalCount={totalCount}
-                //     listData={listData}
-                // />
+                <CalendarSection
+                    listData={calendarData?.internationalMeetingList?.content || []}
+                    totalCount={calendarData?.internationalMeetingList?.totalElements || 0}
+                    isLoading={isCalendarLoading}
+                    searchParams={searchState}
+                />
             )}
         </>
     );

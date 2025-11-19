@@ -3,7 +3,7 @@ import { TitleLeftTable } from '@/components/new_cms/stc/table';
 import DataContent from '@/components/new_cms/stc/table/content/DataContent';
 import { RadioInput } from '@/components/new_cms/stc/input';
 import { SingleFileInput } from '@/components/new_cms/stc/input';
-import { InputWithCounter } from '@/components/ui/new-cms/Input';
+import Input from '@/components/ui/new-cms/Input';
 
 export default function TableSection() {
     const TABLE_DATA_TOP = [
@@ -16,8 +16,9 @@ export default function TableSection() {
             content: <DataContent>YYYY-MM-DD</DataContent>,
         },
         {
+            // maxLength={100}
             title: { width: 'w-[210px]', title: `제목`, className: `font-semibold`, isRedSub: true },
-            content: <InputWithCounter name="제목" maxLength={100} />,
+            content: <Input name="제목" />,
         },
         {
             title: {

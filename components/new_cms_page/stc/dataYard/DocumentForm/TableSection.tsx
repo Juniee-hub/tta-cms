@@ -8,14 +8,14 @@ interface Props {
 
 const TableSection = ({ mockData, totalCount }: Props) => {
     const columns = [
-        { key: 'id', label: 'No.', width: 'w-[60px]' },
-        { key: '제목', label: '제목', width: 'w-[500px]', className: `text-left` },
+        { key: 'rn', label: 'No.', width: 'w-[60px]' },
+        { key: 'title', label: '제목', width: 'w-[500px]', className: `text-left` },
         { key: '작성자 ID', label: '작성자 ID', width: 'w-[160px]' },
-        { key: '작성자명', label: '작성자명', width: 'w-[140px]' },
-        { key: '등록일', label: '등록일', width: 'w-[160px]' },
-        { key: 'file', label: '첨부파일', width: 'w-[140px]' },
-        { key: '다운로드 수', label: '다운로드 수', width: 'w-[140px]' },
-        { key: '표출여부', label: '표출여부', width: 'w-[100px]', className: `text-center` },
+        { key: 'name', label: '작성자명', width: 'w-[140px]' },
+        { key: 'regdate', label: '등록일', width: 'w-[160px]' },
+        { key: 'fileName', label: '첨부파일', width: 'w-[140px]' },
+        { key: 'downloadCnt', label: '다운로드 수', width: 'w-[140px]' },
+        { key: 'displayYn', label: '표출여부', width: 'w-[100px]', className: `text-center` },
         { key: 'manage', label: '관리', width: 'w-[180px]', className: `text-center` },
     ];
 

@@ -1,7 +1,6 @@
 import { PageContentInnerContainer } from '@/components/new_cms/stc/container';
 import Title from '@/components/ui/new-cms/Title';
 import TableSection from './TableSection';
-import BottomSection from './BottomSecion';
 
 export default function Register() {
     const TITLE = `관련문서양식 등록`;
@@ -9,7 +8,6 @@ export default function Register() {
         <PageContentInnerContainer>
             <Title>{TITLE}</Title>
             <TableSection />
-            <BottomSection />
         </PageContentInnerContainer>
     );
 }

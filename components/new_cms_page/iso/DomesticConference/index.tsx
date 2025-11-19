@@ -7,8 +7,7 @@ import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import TabSection from './TabSection';
-// import CalendarSection from './CalendarSection';
-import { ISO } from '@/constants/routes';
+import CalendarSection from './CalendarSection';
 import { useDomesticMeetingList } from './hooks/useDomesticConference';
 
 export interface SearchType {
@@ -20,11 +19,13 @@ export interface SearchType {
 
 export type TapType = '리스트' | '캘린더';
 
+const CALENDAR_PAGE_SIZE = 500;
+
 const DomesticConference = () => {
     const searchParams = useSearchParams();
     const router = useRouter();
     const pathname = usePathname();
-    
+
     const [currentTap, setCurrentTap] = useState<TapType>('리스트');
 
     const currentPage = Number(searchParams?.get('page')) || 1;
@@ -64,6 +65,19 @@ const DomesticConference = () => {
     // 국내회의 목록 조회
     const { data: meetingData, isLoading } = useDomesticMeetingList(apiParams);
 
+    const calendarParams = useMemo(
+        () => ({
+            ...apiParams,
+            page: 0,
+            size: CALENDAR_PAGE_SIZE,
+        }),
+        [apiParams]
+    );
+
+    const { data: calendarData, isLoading: isCalendarLoading } = useDomesticMeetingList(calendarParams, {
+        enabled: currentTap === '캘린더',
+    });
+
     // 검색 submit 핸들러
     const onSubmit = (newSearchState: SearchType) => {
         const params = new URLSearchParams();
@@ -94,28 +108,26 @@ const DomesticConference = () => {
             <SearchSection searchState={searchState} onSubmit={onSubmit} />
             {currentTap === '리스트' ? (
                 <>
-                    <TableSection 
-                        totalCount={totalCount} 
+                    <TableSection
+                        totalCount={totalCount}
                         listData={listData}
                         isLoading={isLoading}
                         searchParams={searchState}
                     />
-                    <BottomSection 
-                        currentPage={currentPage} 
-                        onPageChange={onPageChange} 
-                        renderCount={blockSize} 
+                    <BottomSection
+                        currentPage={currentPage}
+                        onPageChange={onPageChange}
+                        renderCount={blockSize}
                         totalCount={totalCount}
                         pageSize={pageSize}
                     />
                 </>
             ) : (
-                <div className="mt-6 flex h-[500px] items-center justify-center text-gray-500">
-                    캘린더 뷰 (개발 중)
-                </div>
-                // <CalendarSection 
-                //     totalCount={totalCount}
-                //     listData={listData}
-                // />
+                <CalendarSection
+                    listData={calendarData?.domesticMeetingList?.content || []}
+                    totalCount={calendarData?.domesticMeetingList?.totalElements || 0}
+                    isLoading={isCalendarLoading}
+                />
             )}
         </>
     );

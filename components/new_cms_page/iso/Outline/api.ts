@@ -236,6 +236,7 @@ export const useGetOverviewDetails = (tbExpCmtRef: string | number) => {
         },
         enabled: !!tbExpCmtRef,
         retry: false, // 400 에러는 재시도하지 않음
+        throwOnError: false, // 에러 발생 시 예외를 던지지 않음 (isError 상태로만 관리)
     });
 };
 
