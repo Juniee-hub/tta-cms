@@ -11,7 +11,7 @@ interface Props {
 }
 
 const SORT_TYPE_OPTIONS = ['이름', '직급', '소속', '등록일'];
-const STATE_OPTIONS = ['상태', '신청', '승인', '미승인'];
+const STATE_OPTIONS = ['상태', '미승인', '승인', '반려'];
 const SEARCH_TYPE_OPTIONS = ['전체', '이름', '소속', '이메일'];
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
@@ -67,11 +67,11 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     currentValue={searchState.type}
                     onChangeValue={(value) => onSearchChange('type', value)}
                 />
-                <Input 
-                    name="searchValue" 
-                    placeholder="검색어를 입력하세요." 
-                    className="flex-[1_0_0]" 
-                    value={searchState.searchValue} 
+                <Input
+                    name="searchValue"
+                    placeholder="검색어를 입력하세요."
+                    className="flex-[1_0_0]"
+                    value={searchState.searchValue}
                     onChange={(e) => onSearchChange('searchValue', e.target.value)}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter') {

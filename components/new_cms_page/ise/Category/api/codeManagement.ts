@@ -356,25 +356,25 @@ export const useIseCodeManagementApi = () => {
     const getCodeList = async (params: GetCodeListParams = {}): Promise<GetCodeListResponse['result']['codeList']> => {
         const endpoint = `${BASE_URL}/GetCodeList`;
 
+        const queryParams = {
+            page: params.page ?? 0,
+            size: params.size ?? 20,
+            ...(params.searchValue && { searchValue: params.searchValue }),
+            ...(params.sort && { sort: params.sort }),
+        };
+
+        console.log('📋 [getCodeList] 요청 시작:', { endpoint, queryParams });
+
         const response = await axios.get<GetCodeListResponse>(endpoint, {
-            params: {
-                'reqDTO.searchValue': params.searchValue ?? '',
-                'reqDTO.sort': params.sort ?? '',
-                'pageable.page': params.page ?? 0,
-                'pageable.size': params.size ?? 20,
-                ...(params.sort
-                    ? {
-                          'pageable.sort': params.sort,
-                      }
-                    : {}),
-            },
-            headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+            params: queryParams,
         });
+
+        console.log('✅ [getCodeList] 응답 받음:', response.data);
 
         // 서버 래핑 형태가 {status, result: { codeList }} 라는 현재 타입 정의를 따른다고 가정
         return response.data.result.codeList;
     };
-      
+
 
     /**
      * 코드 상세 조회
@@ -412,20 +412,42 @@ export const useIseCodeManagementApi = () => {
     const insertCode = async (params: InsertCodeParams): Promise<CodeMutationResponse['result']> => {
         const endpoint = `${BASE_URL}/InsertCode`;
 
+        // codeGrpSeq를 string으로 명시적 변환 (API 문서에 따르면 string 타입)
+        const queryParams = {
+            cdNm: params.cdNm,
+            codeGrpSeq: String(params.codeGrpSeq),
+            cd: params.cd,
+        };
+
+        // 빈 값 체크
+        if (!queryParams.codeGrpSeq || queryParams.codeGrpSeq === '0' || queryParams.codeGrpSeq === '') {
+            console.error('❌ [insertCode] codeGrpSeq가 유효하지 않음:', queryParams.codeGrpSeq);
+            throw new Error('코드그룹이 선택되지 않았습니다.');
+        }
+
+        if (!queryParams.cdNm || !queryParams.cd) {
+            console.error('❌ [insertCode] 필수 파라미터 누락:', queryParams);
+            throw new Error('필수 파라미터가 누락되었습니다.');
+        }
+
         console.log('➕ [insertCode] 요청 시작:', {
             endpoint,
-            params,
+            queryParams,
+            originalParams: params,
+            fullUrl: `${endpoint}?cdNm=${encodeURIComponent(queryParams.cdNm)}&codeGrpSeq=${queryParams.codeGrpSeq}&cd=${queryParams.cd}`,
         });
 
         // POST지만 query parameter로 전송
         const response = await axios.post<CodeMutationResponse>(
             endpoint,
             null,
-            { params }
+            { params: queryParams }
         );
 
         console.log('✅ [insertCode] 응답 받음:', response.data);
 
+        // 응답에서 실패 메시지가 있으면 에러로 처리하지 않고 그대로 반환
+        // (status 200이지만 resultMsg에 실패 메시지가 있을 수 있음)
         return response.data.result;
     };
 
@@ -433,24 +455,36 @@ export const useIseCodeManagementApi = () => {
      * 코드 수정
      * PUT /api/v1/ISE/cms/categoryManage/codeManage/UpdateCode
      * 
-     * @param params - cdSeq, cdNm, cd, useYn (query parameter로 전송)
+     * @param params - cdSeq, cdNm, cd, useYn (request body로 전송)
      * @returns { resultMsg: string }
      * 
-     * PUT이지만 Query Parameters로 전송됨
+     * Request body로 JSON 전송
      */
     const updateCode = async (params: UpdateCodeParams): Promise<CodeMutationResponse['result']> => {
         const endpoint = `${BASE_URL}/UpdateCode`;
 
+        const requestBody = {
+            cdSeq: params.cdSeq,
+            cdNm: params.cdNm,
+            cd: params.cd,
+            useYn: params.useYn,
+        };
+
         console.log('✏️ [updateCode] 요청 시작:', {
             endpoint,
-            params,
+            requestBody,
+            originalParams: params,
         });
 
-        // PUT이지만 query parameter로 전송
+        // Request body로 JSON 전송
         const response = await axios.put<CodeMutationResponse>(
             endpoint,
-            null,
-            { params }
+            requestBody,
+            {
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                },
+            }
         );
 
         console.log('✅ [updateCode] 응답 받음:', response.data);

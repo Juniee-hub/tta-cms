@@ -161,15 +161,21 @@ export const useIsoCmsCommonApi = () => {
             formData.append('creator', creator);
         }
 
-        const response = await axios.post(endpoint, formData, {
-            headers: {
-                'Content-Type': 'multipart/form-data',
-            },
-        });
+        const response = await axios.post(endpoint, formData);
 
         console.log('✅ [uploadFile] 응답 받음:', response.data);
 
-        return response.data.result;
+        let resultPayload: any = response.data?.result ?? response.data;
+
+        if (Array.isArray(resultPayload)) {
+            resultPayload = resultPayload[0];
+        }
+
+        if (!resultPayload) {
+            throw new Error('파일 업로드 결과가 비어 있습니다.');
+        }
+
+        return resultPayload as UploadFileResult;
     };
 
     const downloadFile = async (params: DownloadFileParams): Promise<DownloadFileResult> => {

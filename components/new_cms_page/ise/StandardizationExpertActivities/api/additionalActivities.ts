@@ -1030,14 +1030,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getTripExpensesApplicationList = async (params?: GetTripExpensesApplicationListParams) => {
         const endpoint = `${BASE_URL}/tripExpensesApplication/GetTripExpensesApplicationList`;
-        
+
         console.log('📋 [getTripExpensesApplicationList] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetTripExpensesApplicationListResponse>(endpoint, { params });
-        
+
         console.log('✅ [getTripExpensesApplicationList] 응답 받음:', response.data);
 
         return response.data.result.tripExpensesApplicationList;
@@ -1052,14 +1052,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getTripExpensesApplicationDetail = async (params: GetTripExpensesApplicationDetailParams): Promise<TripExpensesApplicationDetail> => {
         const endpoint = `${BASE_URL}/tripExpensesApplication/GetTripExpensesApplicationDetail`;
-        
+
         console.log('🔍 [getTripExpensesApplicationDetail] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetTripExpensesApplicationDetailResponse>(endpoint, { params });
-        
+
         console.log('✅ [getTripExpensesApplicationDetail] 응답 받음:', response.data);
 
         return response.data.result;
@@ -1074,7 +1074,7 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const updateTripExpensesApplicationList = async (params: UpdateTripExpensesApplicationListParams) => {
         const endpoint = `${BASE_URL}/tripExpensesApplication/UpdateTripExpensesApplicationList`;
-        
+
         console.log('✏️ [updateTripExpensesApplicationList] 요청 시작:', {
             endpoint,
             params,
@@ -1082,7 +1082,7 @@ export const useIseAdditionalActivitiesApi = () => {
 
         // PUT - Request Body로 전송
         const response = await axios.put<UpdateTripExpensesApplicationListResponse>(endpoint, params);
-        
+
         console.log('✅ [updateTripExpensesApplicationList] 응답 받음:', response.data);
 
         return response.data.result;
@@ -1096,17 +1096,17 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const downExcelTripExpensesApplicationList = async (params?: DownExcelTripExpensesApplicationListParams) => {
         const endpoint = `${BASE_URL}/tripExpensesApplication/DownExcelTripExpensesApplicationList`;
-        
+
         console.log('📥 [downExcelTripExpensesApplicationList] 요청 시작:', {
             endpoint,
             params,
         });
 
-        const response = await axios.get(endpoint, { 
+        const response = await axios.get(endpoint, {
             params,
-            responseType: 'blob' 
+            responseType: 'blob'
         });
-        
+
         console.log('✅ [downExcelTripExpensesApplicationList] 응답 받음');
 
         return response.data;
@@ -1125,14 +1125,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getActResultReportList = async (params?: GetActResultReportListParams) => {
         const endpoint = `${BASE_URL}/actResultReport/GetActResultReportList`;
-        
+
         console.log('📋 [getActResultReportList] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetActResultReportListResponse>(endpoint, { params });
-        
+
         console.log('✅ [getActResultReportList] 응답 받음:', response.data);
 
         return response.data.result.actResultReportList;
@@ -1147,14 +1147,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getActResultReportDetail = async (params: GetActResultReportDetailParams) => {
         const endpoint = `${BASE_URL}/actResultReport/GetActResultReportDetail`;
-        
+
         console.log('🔍 [getActResultReportDetail] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetActResultReportDetailResponse>(endpoint, { params });
-        
+
         console.log('✅ [getActResultReportDetail] 응답 받음:', response.data);
 
         return response.data.result;
@@ -1168,17 +1168,17 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const downExcelActResultReportList = async (params?: DownExcelActResultReportListParams) => {
         const endpoint = `${BASE_URL}/actResultReport/DownExcelActResultReportList`;
-        
+
         console.log('📥 [downExcelActResultReportList] 요청 시작:', {
             endpoint,
             params,
         });
 
-        const response = await axios.get(endpoint, { 
+        const response = await axios.get(endpoint, {
             params,
-            responseType: 'blob' 
+            responseType: 'blob'
         });
-        
+
         console.log('✅ [downExcelActResultReportList] 응답 받음');
 
         return response.data;
@@ -1197,14 +1197,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getActStopList = async (params?: GetActStopListParams) => {
         const endpoint = `${BASE_URL}/actStop/GetActStopList`;
-        
+
         console.log('📋 [getActStopList] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetActStopListResponse>(endpoint, { params });
-        
+
         console.log('✅ [getActStopList] 응답 받음:', response.data);
 
         return response.data.result.actStopList;
@@ -1219,14 +1219,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getActStopDetail = async (params: GetActStopDetailParams) => {
         const endpoint = `${BASE_URL}/actStop/GetActStopDetail`;
-        
+
         console.log('🔍 [getActStopDetail] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetActStopDetailResponse>(endpoint, { params });
-        
+
         console.log('✅ [getActStopDetail] 응답 받음:', response.data);
 
         return response.data.result;
@@ -1240,7 +1240,7 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const updateActStopList = async (params: UpdateActStopListParams) => {
         const endpoint = `${BASE_URL}/actStop/UpdateActStopList`;
-        
+
         console.log('✏️ [updateActStopList] 요청 시작:', {
             endpoint,
             params,
@@ -1248,7 +1248,7 @@ export const useIseAdditionalActivitiesApi = () => {
 
         // PUT - Request Body로 전송
         const response = await axios.put(endpoint, params);
-        
+
         console.log('✅ [updateActStopList] 응답 받음:', response.data);
 
         return response.data.result;
@@ -1262,17 +1262,17 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const downExcelActStopList = async (params?: DownExcelActStopListParams) => {
         const endpoint = `${BASE_URL}/actStop/DownExcelActStopList`;
-        
+
         console.log('📥 [downExcelActStopList] 요청 시작:', {
             endpoint,
             params,
         });
 
-        const response = await axios.get(endpoint, { 
+        const response = await axios.get(endpoint, {
             params,
-            responseType: 'blob' 
+            responseType: 'blob'
         });
-        
+
         console.log('✅ [downExcelActStopList] 응답 받음');
 
         return response.data;
@@ -1291,14 +1291,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getDemandSurveyActMngList = async (params?: GetDemandSurveyActMngListParams) => {
         const endpoint = `${BASE_URL}/demandSurveyActMng/GetDemandSurveyActMngList`;
-        
+
         console.log('📋 [getDemandSurveyActMngList] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetDemandSurveyActMngListResponse>(endpoint, { params });
-        
+
         console.log('✅ [getDemandSurveyActMngList] 응답 받음:', response.data);
 
         return response.data.result.demandSurveyActMngList;
@@ -1313,14 +1313,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getDemandSurveyActMngDetail = async (params: GetDemandSurveyActMngDetailParams): Promise<DemandSurveyActMngDetail> => {
         const endpoint = `${BASE_URL}/demandSurveyActMng/GetDemandSurveyActMngDetail`;
-        
+
         console.log('🔍 [getDemandSurveyActMngDetail] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetDemandSurveyActMngDetailResponse>(endpoint, { params });
-        
+
         console.log('✅ [getDemandSurveyActMngDetail] 응답 받음:', response.data);
 
         return response.data.result;
@@ -1335,7 +1335,7 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const updateDemandSurveyActMngList = async (params: UpdateDemandSurveyActMngListParams) => {
         const endpoint = `${BASE_URL}/demandSurveyActMng/UpdateDemandSurveyActMngList`;
-        
+
         console.log('✏️ [updateDemandSurveyActMngList] 요청 시작:', {
             endpoint,
             params,
@@ -1343,7 +1343,7 @@ export const useIseAdditionalActivitiesApi = () => {
 
         // PUT - Request Body로 전송
         const response = await axios.put(endpoint, params);
-        
+
         console.log('✅ [updateDemandSurveyActMngList] 응답 받음:', response.data);
 
         return response.data.result;
@@ -1357,17 +1357,17 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const downExcelDemandSurveyActMngList = async (params?: DownExcelDemandSurveyActMngListParams) => {
         const endpoint = `${BASE_URL}/demandSurveyActMng/DownExcelDemandSurveyActMngList`;
-        
+
         console.log('📥 [downExcelDemandSurveyActMngList] 요청 시작:', {
             endpoint,
             params,
         });
 
-        const response = await axios.get(endpoint, { 
+        const response = await axios.get(endpoint, {
             params,
-            responseType: 'blob' 
+            responseType: 'blob'
         });
-        
+
         console.log('✅ [downExcelDemandSurveyActMngList] 응답 받음');
 
         return response.data;
@@ -1386,14 +1386,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getTripChangeApplicationList = async (params?: GetTripChangeApplicationListParams) => {
         const endpoint = `${BASE_URL}/tripChangeApplication/GetTripChangeApplicationList`;
-        
+
         console.log('📋 [getTripChangeApplicationList] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetTripChangeApplicationListResponse>(endpoint, { params });
-        
+
         console.log('✅ [getTripChangeApplicationList] 응답 받음:', response.data);
 
         return response.data.result.tripChangeApplicationList;
@@ -1408,14 +1408,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getTripChangeApplicationDetail = async (params: GetTripChangeApplicationDetailParams): Promise<TripChangeApplicationDetail> => {
         const endpoint = `${BASE_URL}/tripChangeApplication/GetTripChangeApplicationDetail`;
-        
+
         console.log('🔍 [getTripChangeApplicationDetail] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetTripChangeApplicationDetailResponse>(endpoint, { params });
-        
+
         console.log('✅ [getTripChangeApplicationDetail] 응답 받음:', response.data);
 
         return response.data.result;
@@ -1430,7 +1430,7 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const updateTripChangeApplicationList = async (params: UpdateTripChangeApplicationListParams) => {
         const endpoint = `${BASE_URL}/tripChangeApplication/UpdateTripChangeApplicationList`;
-        
+
         console.log('✏️ [updateTripChangeApplicationList] 요청 시작:', {
             endpoint,
             params,
@@ -1438,7 +1438,7 @@ export const useIseAdditionalActivitiesApi = () => {
 
         // PUT - Request Body로 전송
         const response = await axios.put(endpoint, params);
-        
+
         console.log('✅ [updateTripChangeApplicationList] 응답 받음:', response.data);
 
         return response.data.result;
@@ -1457,14 +1457,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getDemandSurveyScheduleMngList = async (params?: GetDemandSurveyScheduleMngListParams) => {
         const endpoint = `${BASE_URL}/demandSurveyScheduleMng/GetDemandSurveyScheduleMngList`;
-        
+
         console.log('📋 [getDemandSurveyScheduleMngList] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetDemandSurveyScheduleMngListResponse>(endpoint, { params });
-        
+
         console.log('✅ [getDemandSurveyScheduleMngList] 응답 받음:', response.data);
 
         return response.data.result.demandSurveyScheduleMngList;
@@ -1479,14 +1479,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getDemandSurveyScheduleMngDetail = async (params: GetDemandSurveyScheduleMngDetailParams): Promise<DemandSurveyScheduleMngDetail> => {
         const endpoint = `${BASE_URL}/demandSurveyScheduleMng/GetDemandSurveyScheduleMngDetail`;
-        
+
         console.log('🔍 [getDemandSurveyScheduleMngDetail] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetDemandSurveyScheduleMngDetailResponse>(endpoint, { params });
-        
+
         console.log('✅ [getDemandSurveyScheduleMngDetail] 응답 받음:', response.data);
 
         return response.data.result;
@@ -1501,7 +1501,7 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const insertDemandSurveyScheduleMng = async (params: InsertDemandSurveyScheduleMngParams): Promise<InsertDemandSurveyScheduleMngResponse['result']> => {
         const endpoint = `${BASE_URL}/demandSurveyScheduleMng/InsertDemandSurveyScheduleMng`;
-        
+
         console.log('➕ [insertDemandSurveyScheduleMng] 요청 시작:', {
             endpoint,
             params,
@@ -1513,7 +1513,7 @@ export const useIseAdditionalActivitiesApi = () => {
             null,
             { params }
         );
-        
+
         console.log('✅ [insertDemandSurveyScheduleMng] 응답 받음:', response.data);
 
         return response.data.result;
@@ -1528,10 +1528,11 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const updateDemandSurveyScheduleMng = async (params: UpdateDemandSurveyScheduleMngParams): Promise<UpdateDemandSurveyScheduleMngResponse['result']> => {
         const endpoint = `${BASE_URL}/demandSurveyScheduleMng/UpdateDemandSurveyScheduleMng`;
-        
+
         console.log('✏️ [updateDemandSurveyScheduleMng] 요청 시작:', {
             endpoint,
             params,
+            requestBody: JSON.stringify(params, null, 2),
         });
 
         const response = await axios.put<UpdateDemandSurveyScheduleMngResponse>(
@@ -1543,8 +1544,17 @@ export const useIseAdditionalActivitiesApi = () => {
                 },
             }
         );
-        
-        console.log('✅ [updateDemandSurveyScheduleMng] 응답 받음:', response.data);
+
+        console.log('✅ [updateDemandSurveyScheduleMng] 응답 받음:', {
+            status: response.status,
+            statusText: response.statusText,
+            data: response.data,
+            fullResponse: response,
+        });
+
+        if (response.data.status !== 200) {
+            console.error('❌ [updateDemandSurveyScheduleMng] 응답 상태가 200이 아닙니다:', response.data);
+        }
 
         return response.data.result;
     };
@@ -1558,7 +1568,7 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const deleteDemandSurveyScheduleMngList = async (params: DeleteDemandSurveyScheduleMngListParams) => {
         const endpoint = `${BASE_URL}/demandSurveyScheduleMng/DeleteDemandSurveyScheduleMngList`;
-        
+
         console.log('🗑️ [deleteDemandSurveyScheduleMngList] 요청 시작:', {
             endpoint,
             body: { deleteList: [params] },
@@ -1575,7 +1585,7 @@ export const useIseAdditionalActivitiesApi = () => {
                 'Content-Type': 'application/json;charset=UTF-8',
             },
         });
-        
+
         console.log('✅ [deleteDemandSurveyScheduleMngList] 응답 받음:', response.data);
 
         return response.data.result;
@@ -1589,17 +1599,17 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const downExcelDemandSurveyScheduleMngList = async (params?: DownExcelDemandSurveyScheduleMngListParams) => {
         const endpoint = `${BASE_URL}/demandSurveyScheduleMng/DownExcelDemandSurveyScheduleMngList`;
-        
+
         console.log('📥 [downExcelDemandSurveyScheduleMngList] 요청 시작:', {
             endpoint,
             params,
         });
 
-        const response = await axios.get(endpoint, { 
+        const response = await axios.get(endpoint, {
             params,
-            responseType: 'blob' 
+            responseType: 'blob'
         });
-        
+
         console.log('✅ [downExcelDemandSurveyScheduleMngList] 응답 받음');
 
         return response.data;
@@ -1646,14 +1656,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getAnnualActivityPlanList = async (params?: GetAnnualActivityPlanListParams) => {
         const endpoint = `${BASE_URL}/annualActivityPlan/GetAnnualActivityPlanList`;
-        
+
         console.log('📋 [getAnnualActivityPlanList] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetAnnualActivityPlanListResponse>(endpoint, { params });
-        
+
         console.log('✅ [getAnnualActivityPlanList] 응답 받음:', response.data);
 
         return response.data.result.annualActivityPlanList;
@@ -1668,14 +1678,14 @@ export const useIseAdditionalActivitiesApi = () => {
      */
     const getAnnualActivityPlanDetail = async (params: GetAnnualActivityPlanDetailParams): Promise<AnnualActivityPlanDetail> => {
         const endpoint = `${BASE_URL}/annualActivityPlan/GetAnnualActivityPlanDetail`;
-        
+
         console.log('🔍 [getAnnualActivityPlanDetail] 요청 시작:', {
             endpoint,
             params,
         });
 
         const response = await axios.get<GetAnnualActivityPlanDetailResponse>(endpoint, { params });
-        
+
         console.log('✅ [getAnnualActivityPlanDetail] 응답 받음:', response.data);
 
         return response.data.result;

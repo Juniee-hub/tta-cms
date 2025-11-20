@@ -88,8 +88,9 @@ const ExpertManagement = () => {
     const getStatusCode = (state: string) => {
         const statusMap: Record<string, string> = {
             '신청': '01',
+            '미승인': '01',
             '승인': '02',
-            '미승인': '03',
+            '반려': '03',
         };
         return statusMap[state];
     };
@@ -102,7 +103,7 @@ const ExpertManagement = () => {
             sortColumn: getSortColumn(appliedSearchState.sortType),
             sortOrder: appliedSearchState.sortOption === '내림차순' ? 'DESC' : 'ASC',
         };
-    
+
         // 검색어가 있을 때
         const trimmedSearchValue = appliedSearchState.searchValue.trim();
         if (trimmedSearchValue) {
@@ -119,20 +120,20 @@ const ExpertManagement = () => {
                 params.searchCode = searchCode;
             }
         }
-    
+
         // 상태 필터
         if (appliedSearchState.state !== '상태') {
             params.stu = getStatusCode(appliedSearchState.state);
         }
-    
+
         // 구분 필터 (전문가, 명장, 준명장)
         if (appliedSearchState.memberType !== '전체') {
             params.regNm = appliedSearchState.memberType;
         }
-    
+
         console.log('🔍 API 파라미터:', params);
         console.log('🔍 적용된 검색 상태:', appliedSearchState);
-    
+
         return params;
     }, [currentPage, pageSize, appliedSearchState]);
 
@@ -159,14 +160,14 @@ const ExpertManagement = () => {
 
     const onSubmit = () => {
         console.log('🔍 검색 실행:', searchState);
-        
+
         // 검색 시 첫 페이지로 이동
         const params = new URLSearchParams();
         params.set('page', '1');
         router.push(`${ISE.MEMBER.EXPERT}?${params.toString()}`);
-        
+
         setSelectedRows([]);
-        
+
         setAppliedSearchState({ ...searchState });
         setCurrentTap('전체');
     };
@@ -217,15 +218,15 @@ const ExpertManagement = () => {
         expertsLength: experts.length,
         experts: experts
     });
-    
+
     return (
         <>
             {contextHolder}
             <Title>전문가 관리</Title>
-            <SearchSection 
-                searchState={searchState} 
-                onSearchChange={handleSearchChange} 
-                onSubmit={onSubmit} 
+            <SearchSection
+                searchState={searchState}
+                onSearchChange={handleSearchChange}
+                onSubmit={onSubmit}
             />
             <TabSection currentTap={currentTap} onTapChange={setCurrentTap} />
             <TableSection

@@ -14,14 +14,14 @@ interface Props {
     setIsRejectModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const BottomSection = ({ 
-    totalCount, 
-    currentPage, 
-    onPageChange, 
-    renderCount, 
-    selectedRows, 
-    setSelectedRows, 
-    setIsRejectModalOpen 
+const BottomSection = ({
+    totalCount,
+    currentPage,
+    onPageChange,
+    renderCount,
+    selectedRows,
+    setSelectedRows,
+    setIsRejectModalOpen
 }: Props) => {
     const [messageApi, contextHolder] = message.useMessage();
     const isSingleSelect = selectedRows.length === 1;
@@ -43,7 +43,7 @@ const BottomSection = ({
     }: {
         actionLabel: string;
         confirmMessage: string;
-        statusCode: '02' | '03';
+        statusCode: '01' | '02' | '03';
         successMessage: string;
     }) => {
         if (selectedRows.length === 0) {
@@ -103,7 +103,7 @@ const BottomSection = ({
             handleStatusUpdate({
                 actionLabel: '미승인',
                 confirmMessage: '미승인 처리하시겠습니까?',
-                statusCode: '03',
+                statusCode: '01',
                 successMessage: '미승인으로 변경되었습니다.',
             }),
         onReject: () => {
@@ -111,7 +111,7 @@ const BottomSection = ({
                 messageApi.warning('반려할 데이터를 선택해주세요.');
                 return;
             }
-            
+
             if (!isSingleSelect) {
                 messageApi.warning('한 건만 선택해주세요.');
                 return;
@@ -125,36 +125,36 @@ const BottomSection = ({
         <section className="mt-[34px] flex justify-between self-stretch">
             {contextHolder}
             <div className="flex gap-[10px]">
-                <Button 
-                    width="w-[120px]" 
-                    fontWeight="bold" 
-                    variant="red" 
+                <Button
+                    width="w-[120px]"
+                    fontWeight="bold"
+                    variant="red"
                     onClick={actions.onDisapprove}
                     disabled={updateCMSExpertListMutation.isPending}
                 >
                     미승인
                 </Button>
             </div>
-            <Pagination 
-                totalPage={totalCount} 
-                currentPage={currentPage} 
-                onPageChange={onPageChange} 
-                renderCount={renderCount} 
+            <Pagination
+                totalPage={totalCount}
+                currentPage={currentPage}
+                onPageChange={onPageChange}
+                renderCount={renderCount}
             />
             <div className="flex gap-[10px]">
-                <Button 
-                    width="w-[120px]" 
-                    fontWeight="bold" 
-                    variant="blue" 
+                <Button
+                    width="w-[120px]"
+                    fontWeight="bold"
+                    variant="blue"
                     onClick={actions.onReject}
                     disabled={updateCMSExpertListMutation.isPending}
                 >
                     반려
                 </Button>
-                <Button 
-                    width="w-[120px]" 
-                    fontWeight="bold" 
-                    variant="navy" 
+                <Button
+                    width="w-[120px]"
+                    fontWeight="bold"
+                    variant="navy"
                     onClick={actions.onApprove}
                     disabled={updateCMSExpertListMutation.isPending}
                 >

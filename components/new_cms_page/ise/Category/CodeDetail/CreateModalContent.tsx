@@ -49,9 +49,17 @@ const CreateModalContent = ({ onClose }: Props) => {
         }
 
         try {
+            // codeGrpSeq를 string으로 명시적 변환 (API가 string 타입을 요구)
+            const codeGrpSeqValue = String(codeGrpSeq).trim();
+
+            if (!codeGrpSeqValue || codeGrpSeqValue === '0') {
+                alert('코드그룹을 선택해주세요.');
+                return;
+            }
+
             const result = await insertMutation.mutateAsync({
                 cdNm: cdNm.trim(),
-                codeGrpSeq: codeGrpSeq,
+                codeGrpSeq: codeGrpSeqValue,
                 cd: cd.trim(),
             });
 
@@ -72,7 +80,7 @@ const CreateModalContent = ({ onClose }: Props) => {
         <form className="w-[750px]" onSubmit={handleSubmit}>
             <section className="flex flex-wrap border-t border-[#052561] text-[15px]">
                 <FormField label="코드그룹" isRequired>
-                    <select 
+                    <select
                         className="h-[38px] w-full rounded border border-[#D1D5DB] px-3"
                         value={codeGrpSeq}
                         onChange={(e) => setCodeGrpSeq(e.target.value)}
@@ -86,17 +94,17 @@ const CreateModalContent = ({ onClose }: Props) => {
                     </select>
                 </FormField>
                 <FormField label="코드" isRequired>
-                    <Input 
-                        name="cd" 
-                        placeholder="숫자만 입력 가능합니다. (예: 10)" 
+                    <Input
+                        name="cd"
+                        placeholder="숫자만 입력 가능합니다. (예: 10)"
                         value={cd}
                         onChange={(e) => setCd(e.target.value)}
                     />
                 </FormField>
                 <FormField label="코드명" isRequired>
-                    <Input 
-                        name="cdNm" 
-                        placeholder="코드명 입력란입니다." 
+                    <Input
+                        name="cdNm"
+                        placeholder="코드명 입력란입니다."
                         value={cdNm}
                         onChange={(e) => setCdNm(e.target.value)}
                     />
@@ -107,10 +115,10 @@ const CreateModalContent = ({ onClose }: Props) => {
                 <Button width="w-[108px]" fontWeight="bold" onClick={onClose} type="button">
                     닫기
                 </Button>
-                <Button 
-                    width="w-[108px]" 
-                    fontWeight="bold" 
-                    variant="navy" 
+                <Button
+                    width="w-[108px]"
+                    fontWeight="bold"
+                    variant="navy"
                     type="submit"
                     disabled={insertMutation.isPending}
                 >

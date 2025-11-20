@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
-import { ISE } from '@/constants/routes';
 
 export interface SearchType {
     searchValue: string;
@@ -18,6 +17,7 @@ const CodeGroup = () => {
     const [submittedSearch, setSubmittedSearch] = useState<string>('');
 
     const searchParams = useSearchParams();
+    const pathname = usePathname();
     const currentPage = Number(searchParams?.get('page')) || 0; // 0-based
     const pageSize = 20;
     const router = useRouter();
@@ -30,14 +30,14 @@ const CodeGroup = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${ISE.CATEGORY.CODE_GROUP}?page=${pageNumber}`);
+        router.push(`${pathname}?page=${pageNumber}`);
     };
 
     const onSubmit = () => {
         // 검색 실행
         setSubmittedSearch(searchState.searchValue);
         // 페이지를 0으로 리셋
-        router.push(`${ISE.CATEGORY.CODE_GROUP}?page=0`);
+        router.push(`${pathname}?page=0`);
     };
 
     return (

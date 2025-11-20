@@ -20,6 +20,44 @@ const formatDate = (dateString: string | undefined) => {
     return date.toISOString().split('T')[0];
 };
 
+const pickDisplayValue = (...values: Array<string | number | null | undefined>) => {
+    for (const value of values) {
+        if (value === null || value === undefined) continue;
+        if (typeof value === 'number' && !Number.isNaN(value)) {
+            return String(value);
+        }
+        if (typeof value === 'string' && value.trim() !== '') {
+            return value.trim();
+        }
+    }
+    return '-';
+};
+
+const formatTenureRange = (...dates: Array<string | null | undefined>) => {
+    const start = formatDate(dates[0]);
+    const end = formatDate(dates[1]);
+
+    if (start === '-' && end === '-') {
+        return '-';
+    }
+
+    if (start !== '-' && end !== '-') {
+        return `${start} ~ ${end}`;
+    }
+
+    return start !== '-' ? start : end;
+};
+
+const buildNameWithPosition = (nameValue: string, positionValue: string) => {
+    if (nameValue === '-' && positionValue !== '-') {
+        return positionValue;
+    }
+    if (nameValue !== '-' && positionValue !== '-') {
+        return `${nameValue} (${positionValue})`;
+    }
+    return nameValue;
+};
+
 const OutlineDetail = () => {
     const params = useParams();
     const id = params?.id as string;
@@ -32,6 +70,17 @@ const OutlineDetail = () => {
 
     // API 호출
     const { data, isLoading, isError, error } = useGetOverviewDetails(id);
+
+    useEffect(() => {
+        if (isError) {
+            const errorMessage = error?.message || '개요 상세 정보를 불러오지 못했습니다.';
+            toast({
+                title: '조회 실패',
+                description: errorMessage,
+                variant: 'destructive',
+            });
+        }
+    }, [isError, error, toast]);
 
     // 데이터가 로드되면 content 업데이트
     useEffect(() => {
@@ -106,141 +155,157 @@ const OutlineDetail = () => {
         }
     };
 
-    const SecretarySection = () => {
-        const secretaryList = data?.secretaryList || [];
+    const secretaryList = data?.secretaryList || [];
+    const chairList = data?.chairList || [];
+    const wgList = data?.wgList || [];
 
-        return (
-            <>
-                <SubTitle>간사</SubTitle>
-                <section className="mt-6 flex flex-col gap-[10px] self-stretch">
-                    <table className="w-full table-fixed">
-                        <thead className="h-12 border-t border-[#052561]">
+    const SecretarySection = () => (
+        <>
+            <SubTitle>간사</SubTitle>
+            <section className="mt-6 flex flex-col gap-[10px] self-stretch">
+                <table className="w-full table-fixed">
+                    <thead className="h-12 border-t border-[#052561]">
+                        <tr>
+                            <th className="w-[180px] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">No</th>
+                            <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">국가</th>
+                            <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">소속</th>
+                            <th className="flex-[1_0_0] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">성명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {secretaryList.length === 0 ? (
                             <tr>
-                                <th className="w-[180px] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">No</th>
-                                <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">국가</th>
-                                <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">소속</th>
-                                <th className="flex-[1_0_0] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">성명</th>
+                                <td colSpan={4} className="h-20 text-center text-[#6D7882]">
+                                    등록된 간사 정보가 없습니다.
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            {secretaryList.length === 0 ? (
-                                <tr>
-                                    <td colSpan={4} className="h-20 text-center text-[#6D7882]">
-                                        등록된 간사 정보가 없습니다.
-                                    </td>
-                                </tr>
-                            ) : (
-                                secretaryList.map((item, idx) => (
+                        ) : (
+                            secretaryList.map((item, idx) => {
+                                const country = pickDisplayValue(item.COUNTRY_CODE_NAME, item.country);
+                                const organization = pickDisplayValue(item.BELONG_CODE_NAME, item.organization);
+                                const name = pickDisplayValue(item.USER_NAME, item.name);
+                                const position = pickDisplayValue(item.position);
+                                const nameWithPosition = buildNameWithPosition(name, position);
+
+                                return (
                                     <tr key={idx}>
                                         <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{String(idx + 1).padStart(3, '0')}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.COUNTRY_CODE_NAME || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.BELONG_CODE_NAME || '-'}</td>
-                                        <td className="py-3 text-center text-[15px]">{item.USER_NAME || '-'}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{country}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{organization}</td>
+                                        <td className="py-3 text-center text-[15px]">{nameWithPosition}</td>
                                     </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </section>
-            </>
-        );
-    };
+                                );
+                            })
+                        )}
+                    </tbody>
+                </table>
+            </section>
+        </>
+    );
 
-    const ChairSection = () => {
-        const chairList = data?.chairList || [];
-
-        return (
-            <>
-                <SubTitle>의장</SubTitle>
-                <section className="mt-6 flex flex-col gap-[10px] self-stretch">
-                    <table className="w-full table-fixed">
-                        <thead className="h-12 border-t border-[#052561]">
+    const ChairSection = () => (
+        <>
+            <SubTitle>의장</SubTitle>
+            <section className="mt-6 flex flex-col gap-[10px] self-stretch">
+                <table className="w-full table-fixed">
+                    <thead className="h-12 border-t border-[#052561]">
+                        <tr>
+                            <th className="w-[180px] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">No</th>
+                            <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">국가</th>
+                            <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">소속</th>
+                            <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">성명</th>
+                            <th className="flex-[1_0_0] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">임기일</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {chairList.length === 0 ? (
                             <tr>
-                                <th className="w-[180px] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">No</th>
-                                <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">국가</th>
-                                <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">소속</th>
-                                <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">성명</th>
-                                <th className="flex-[1_0_0] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">임기일</th>
+                                <td colSpan={5} className="h-20 text-center text-[#6D7882]">
+                                    등록된 의장 정보가 없습니다.
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            {chairList.length === 0 ? (
-                                <tr>
-                                    <td colSpan={5} className="h-20 text-center text-[#6D7882]">
-                                        등록된 의장 정보가 없습니다.
-                                    </td>
-                                </tr>
-                            ) : (
-                                chairList.map((item, idx) => (
+                        ) : (
+                            chairList.map((item, idx) => {
+                                const country = pickDisplayValue(item.COUNTRY_CODE_NAME, item.country);
+                                const organization = pickDisplayValue(item.BELONG_CODE_NAME, item.organization);
+                                const name = pickDisplayValue(item.USER_NAME, item.name);
+                                const position = pickDisplayValue(item.position);
+                                const nameWithPosition = buildNameWithPosition(name, position);
+                                const tenure = formatTenureRange(
+                                    item.TENURE_DAY_START || item.tenureDayStart || item.tenureStartDate,
+                                    item.TENURE_DAY_END || item.tenureDayEnd || item.tenureEndDate
+                                );
+
+                                return (
                                     <tr key={idx}>
                                         <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{String(idx + 1).padStart(3, '0')}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.COUNTRY_CODE_NAME || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.BELONG_CODE_NAME || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.USER_NAME || '-'}</td>
-                                        <td className="py-3 text-center text-[15px]">
-                                            {item.TENURE_DAY_START && item.TENURE_DAY_END
-                                                ? `${formatDate(item.TENURE_DAY_START)} ~ ${formatDate(item.TENURE_DAY_END)}`
-                                                : '-'}
-                                        </td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{country}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{organization}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{nameWithPosition}</td>
+                                        <td className="py-3 text-center text-[15px]">{tenure}</td>
                                     </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </section>
-            </>
-        );
-    };
+                                );
+                            })
+                        )}
+                    </tbody>
+                </table>
+            </section>
+        </>
+    );
 
-    const WGSection = () => {
-        const wgList = data?.wgList || [];
-
-        return (
-            <>
-                <SubTitle>WG</SubTitle>
-                <section className="mt-6 flex flex-col gap-[10px] self-stretch">
-                    <table className="w-full table-fixed">
-                        <thead className="h-12 border-t border-[#052561]">
+    const WGSection = () => (
+        <>
+            <SubTitle>WG</SubTitle>
+            <section className="mt-6 flex flex-col gap-[10px] self-stretch">
+                <table className="w-full table-fixed">
+                    <thead className="h-12 border-t border-[#052561]">
+                        <tr>
+                            <th className="w-[180px] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">No</th>
+                            <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">WG약어</th>
+                            <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">WG국문</th>
+                            <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">WG영문</th>
+                            <th className="w-[180px] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">국가</th>
+                            <th className="w-[180px] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">성명</th>
+                            <th className="flex-[1_0_0] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">임기일</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {wgList.length === 0 ? (
                             <tr>
-                                <th className="w-[180px] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">No</th>
-                                <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">WG약어</th>
-                                <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">WG국문</th>
-                                <th className="flex-[1_0_0] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">WG영문</th>
-                                <th className="w-[180px] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">국가</th>
-                                <th className="w-[180px] border-r border-[#E6E8EA] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">성명</th>
-                                <th className="flex-[1_0_0] bg-[#ECF2FE] text-[15px] font-semibold text-[#052561]">임기일</th>
+                                <td colSpan={7} className="h-20 text-center text-[#6D7882]">
+                                    등록된 WG 정보가 없습니다.
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            {wgList.length === 0 ? (
-                                <tr>
-                                    <td colSpan={7} className="h-20 text-center text-[#6D7882]">
-                                        등록된 WG 정보가 없습니다.
-                                    </td>
-                                </tr>
-                            ) : (
-                                wgList.map((item, idx) => (
+                        ) : (
+                            wgList.map((item, idx) => {
+                                const abbr = pickDisplayValue(item.WG_NAME, item.wgName);
+                                const nameKor = pickDisplayValue(item.WG_NAME_KOR, item.wgNameKor);
+                                const nameEng = pickDisplayValue(item.WG_NAME_ENG, item.wgNameEng, item.wgDesc);
+                                const country = pickDisplayValue(item.COUNTRY_CODE_NAME, item.country);
+                                const leader = pickDisplayValue(item.USER_NAME, item.name);
+                                const tenure = formatTenureRange(
+                                    item.TENURE_DAY_START || item.tenureDayStart,
+                                    item.TENURE_DAY_END || item.tenureDayEnd
+                                );
+
+                                return (
                                     <tr key={idx}>
                                         <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{String(idx + 1).padStart(3, '0')}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.WG_NAME || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.WG_NAME_KOR || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.WG_NAME_ENG || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.COUNTRY_CODE_NAME || '-'}</td>
-                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{item.USER_NAME || '-'}</td>
-                                        <td className="py-3 text-center text-[15px]">
-                                            {item.TENURE_DAY_START && item.TENURE_DAY_END
-                                                ? `${formatDate(item.TENURE_DAY_START)} ~ ${formatDate(item.TENURE_DAY_END)}`
-                                                : '-'}
-                                        </td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{abbr}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{nameKor}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{nameEng}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{country}</td>
+                                        <td className="border-r border-[#E6E8EA] py-3 text-center text-[15px]">{leader}</td>
+                                        <td className="py-3 text-center text-[15px]">{tenure}</td>
                                     </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </section>
-            </>
-        );
-    };
+                                );
+                            })
+                        )}
+                    </tbody>
+                </table>
+            </section>
+        </>
+    );
 
     if (isLoading) {
         return (

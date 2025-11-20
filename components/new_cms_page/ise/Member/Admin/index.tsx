@@ -1,13 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
 import { ISE } from '@/constants/routes';
 import { useGetAdminList } from '../hooks/useMemberQueries';
+import type { GetAdminListParams } from '../api/member';
 
 export interface SearchType {
     searchValue: string;
@@ -60,30 +61,32 @@ const SEARCH_KEYWORD_MAP: Record<SearchType['type'], string | undefined> = {
 };
 
 const AdminManagement = () => {
-    const [searchState, setSearchState] = useState<SearchType>({ ...DEFAULT_SEARCH_STATE });
-    const [submittedFilters, setSubmittedFilters] = useState<SearchType>({ ...DEFAULT_SEARCH_STATE });
-
     const searchParams = useSearchParams();
-    const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
+    const pathname = usePathname();
 
-    const pageSize = SORT_COUNT_MAP[submittedFilters.sortCount];
+    const currentPage = Number(searchParams?.get('page')) || 1;
+
+    const [searchState, setSearchState] = useState<SearchType>({ ...DEFAULT_SEARCH_STATE });
+    const [appliedSearchState, setAppliedSearchState] = useState<SearchType>({ ...DEFAULT_SEARCH_STATE });
+
+    const pageSize = SORT_COUNT_MAP[appliedSearchState.sortCount];
 
     // API 파라미터 구성
     const apiParams = useMemo(() => {
-        const params: Record<string, unknown> = {
+        const params: GetAdminListParams = {
             page: currentPage - 1,
             size: pageSize,
-            sortColumn: SORT_COLUMN_MAP[submittedFilters.sortType] ?? 'REG_DD',
-            sortOrder: SORT_ORDER_MAP[submittedFilters.sortOption],
+            sortColumn: SORT_COLUMN_MAP[appliedSearchState.sortType] ?? 'REG_DD',
+            sortOrder: SORT_ORDER_MAP[appliedSearchState.sortOption],
         };
 
-        const trimmedSearchValue = submittedFilters.searchValue.trim();
+        const trimmedSearchValue = appliedSearchState.searchValue.trim();
         if (trimmedSearchValue) {
             params.searchValue = trimmedSearchValue;
 
-            const searchCode = SEARCH_CODE_MAP[submittedFilters.type];
-            const searchKeyword = SEARCH_KEYWORD_MAP[submittedFilters.type];
+            const searchCode = SEARCH_CODE_MAP[appliedSearchState.type];
+            const searchKeyword = SEARCH_KEYWORD_MAP[appliedSearchState.type];
 
             if (searchCode) {
                 params.searchCode = searchCode;
@@ -95,7 +98,7 @@ const AdminManagement = () => {
         }
 
         return params;
-    }, [currentPage, pageSize, submittedFilters]);
+    }, [currentPage, pageSize, appliedSearchState]);
 
     // 관리자 목록 조회
     const { data: adminListData, isLoading } = useGetAdminList(apiParams);
@@ -110,15 +113,15 @@ const AdminManagement = () => {
     const onPageChange = (pageNumber: number) => {
         const params = new URLSearchParams();
         params.set('page', pageNumber.toString());
-        router.push(`${ISE.MEMBER.ADMIN}?${params.toString()}`);
+        router.push(`${pathname}?${params.toString()}`);
     };
 
     const onSubmit = () => {
-        setSubmittedFilters({ ...searchState });
+        setAppliedSearchState({ ...searchState });
 
         const params = new URLSearchParams();
         params.set('page', '1');
-        router.push(`${ISE.MEMBER.ADMIN}?${params.toString()}`);
+        router.push(`${pathname}?${params.toString()}`);
     };
 
     const totalCount = adminListData?.totalCount || 0;

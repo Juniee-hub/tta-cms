@@ -57,8 +57,11 @@ const TableSection = ({ data, totalCount, isLoading, isError }: Props) => {
                         </tr>
                     ) : (
                         data.map((item) => {
-                            const detailId = item.no ?? item.contentId ?? null;
-                            const redirectUrl = detailId !== null && detailId !== undefined ? `${ISO.OUTLINE}/${detailId}` : undefined;
+                            const detailId = item.tbExpCmtRef ?? null;
+                            const redirectUrl =
+                                detailId !== null && detailId !== undefined
+                                    ? `${ISO.OUTLINE}/${detailId}`
+                                    : undefined;
 
                             return (
                                 <TableRowCell

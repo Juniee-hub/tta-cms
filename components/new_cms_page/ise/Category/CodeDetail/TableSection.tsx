@@ -20,7 +20,7 @@ interface Props {
 
 const columns = [
     { key: 'no', label: 'No', width: 'w-[100px]' },
-    { key: 'cdSeq', label: '코드번호', width: 'flex-[1_0_0]' },
+    { key: 'cd', label: '코드', width: 'flex-[1_0_0]' },
     { key: 'codeGrpNm', label: '코드 그룹명', width: 'flex-[1_0_0]' },
     { key: 'cdNm', label: '코드명', width: 'flex-[1_0_0]' },
     { key: 'regDd', label: '등록일', width: 'flex-[1_0_0]' },
@@ -46,6 +46,7 @@ const TableSection = ({ page = 0, size = 20, searchValue, onPageChange, onClickE
     // 테이블 데이터 변환
     const tableData = codes.map((item, index) => ({
         ...item,
+        id: item.cdSeq, // TableRowCell에서 필요한 id 필드
         no: (page * size) + index + 1,
         codeGrpNm: item.codeGrpNm || '-',
         regDd: item.regDd ? item.regDd.replace('T', ' ').substring(0, 19) : '-',
@@ -116,9 +117,9 @@ const TableSection = ({ page = 0, size = 20, searchValue, onPageChange, onClickE
                         총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                     </h3>
                     <div className="flex gap-3">
-                        <Button 
-                            leftIcon={<ExcelIcon />} 
-                            width="w-[120px]" 
+                        <Button
+                            leftIcon={<ExcelIcon />}
+                            width="w-[120px]"
                             fontWeight="bold"
                             onClick={handleExcelDownload}
                             disabled={excelMutation.isPending}
@@ -142,9 +143,9 @@ const TableSection = ({ page = 0, size = 20, searchValue, onPageChange, onClickE
                             tableData.map((data) => (
                                 <TableRowCell key={data.cdSeq} data={data} columns={columns} isUnClickable>
                                     <div className="flex items-center justify-center gap-2">
-                                        <Button 
-                                            width="w-[66px]" 
-                                            fontWeight="bold" 
+                                        <Button
+                                            width="w-[66px]"
+                                            fontWeight="bold"
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 onClickEdit(data.cdSeq);
@@ -152,10 +153,10 @@ const TableSection = ({ page = 0, size = 20, searchValue, onPageChange, onClickE
                                         >
                                             변경
                                         </Button>
-                                        <Button 
-                                            width={`${data.useYn === 'Y' ? 'w-[66px]' : 'w-[80px]'}`} 
-                                            fontWeight="bold" 
-                                            variant="navy" 
+                                        <Button
+                                            width={`${data.useYn === 'Y' ? 'w-[66px]' : 'w-[80px]'}`}
+                                            fontWeight="bold"
+                                            variant="navy"
                                             onClick={(e) => onChangeState(data.cdSeq, data.useYn, e)}
                                         >
                                             {data.useYn === 'Y' ? '사용' : '미사용'}
@@ -173,7 +174,7 @@ const TableSection = ({ page = 0, size = 20, searchValue, onPageChange, onClickE
                     </tbody>
                 </table>
             </section>
-            <BottomSection 
+            <BottomSection
                 totalCount={totalCount}
                 totalPages={totalPages}
                 currentPage={page}

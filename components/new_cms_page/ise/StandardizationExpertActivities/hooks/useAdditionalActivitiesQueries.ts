@@ -142,10 +142,15 @@ export const useUpdateDemandSurveyScheduleMng = () => {
 
     return useMutation({
         mutationFn: (params: UpdateDemandSurveyScheduleMngParams) => api.updateDemandSurveyScheduleMng(params),
-        onSuccess: (_, variables) => {
-            // 해당 항목의 상세 조회와 목록 조회 쿼리 무효화
-            queryClient.invalidateQueries({ queryKey: ['demandSurveyScheduleMngDetail', variables.dmdReshSsnSeq] });
-            queryClient.invalidateQueries({ queryKey: ['demandSurveyScheduleMngList'] });
+        onSuccess: async (_, variables) => {
+            // 해당 항목의 상세 조회와 목록 조회 쿼리 무효화 및 재조회
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ['demandSurveyScheduleMngDetail', variables.dmdReshSsnSeq] }),
+                queryClient.invalidateQueries({ queryKey: ['demandSurveyScheduleMngList'] }),
+            ]);
+            // 명시적으로 refetch하여 최신 데이터 가져오기
+            await queryClient.refetchQueries({ queryKey: ['demandSurveyScheduleMngDetail', variables.dmdReshSsnSeq] });
+            await queryClient.refetchQueries({ queryKey: ['demandSurveyScheduleMngList'] });
         },
     });
 };

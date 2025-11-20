@@ -59,15 +59,15 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     <Label title="검색조건" />
                     <Dropdown
                         label={searchState.searchOption}
-                        items={CODE_MANAGEMENT.SEARCH_OPTION}
+                        items={CODE_MANAGEMENT.CODE_DETAIL_SEARCH_OPTION}
                         currentValue={searchState.searchOption}
                         onChangeValue={(value) => onSearchChange('searchOption', value)}
                         width="w-[250px]"
                     />
-                    <Input 
-                        name="search" 
-                        placeholder="검색어를 입력하세요." 
-                        className="flex-[1_0_0]" 
+                    <Input
+                        name="search"
+                        placeholder="검색어를 입력하세요."
+                        className="flex-[1_0_0]"
                         value={searchState.searchKeyword}
                         onChange={(e) => onSearchChange('searchKeyword', e.target.value)}
                         onKeyDown={handleKeyDown}

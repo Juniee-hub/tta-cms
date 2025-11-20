@@ -39,18 +39,30 @@ const MentoringResult = () => {
     const [submittedFilters, setSubmittedFilters] = useState<SearchType>({ ...DEFAULT_SEARCH_STATE });
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
-    const currentPage = Number(searchParams?.get('page')) || 1;
+    const urlPage = Number(searchParams?.get('page')) || 0; // 0이면 URL 파라미터 없음
+    const [internalPage, setInternalPage] = useState<number>(1);
+    const [isSearchMode, setIsSearchMode] = useState<boolean>(false); // 검색 모드 여부
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
     const router = useRouter();
     const { toast } = useToast();
 
-    // API 쿼리 파라미터 구성
-    const trimmedSearchValue = submittedFilters.searchValue.trim();
-    const searchFieldKey =
-        submittedFilters.searchType === 'ALL' ? undefined : SEARCH_FIELD_MAP[submittedFilters.searchType];
+    // URL의 page 파라미터가 변경되면 검색 모드 해제 (페이지네이션 클릭 시)
+    useEffect(() => {
+        if (urlPage > 0) {
+            setIsSearchMode(false);
+        }
+    }, [urlPage]);
 
+    // 검색 모드이면 내부 페이지 사용, 아니면 URL 페이지 사용
+    const currentPage = isSearchMode ? internalPage : (urlPage || 1);
+
+    // API 쿼리 파라미터 구성
     const queryParams = useMemo(() => {
+        const trimmedValue = submittedFilters.searchValue.trim();
+        const fieldKey =
+            submittedFilters.searchType === 'ALL' ? undefined : SEARCH_FIELD_MAP[submittedFilters.searchType];
+
         const baseParams: GetResultListParams = {
             orderColumn: submittedFilters.orderColumn,
             orderDirection: submittedFilters.orderDirection,
@@ -59,8 +71,8 @@ const MentoringResult = () => {
         };
 
         // ✅ 검색어가 있을 때만 필터 적용
-        if (trimmedSearchValue && searchFieldKey) {
-            baseParams[searchFieldKey] = trimmedSearchValue;
+        if (trimmedValue && fieldKey) {
+            baseParams[fieldKey] = trimmedValue;
         }
 
         console.log('📋 [MentoringResult] API 쿼리 파라미터:', baseParams);
@@ -68,16 +80,16 @@ const MentoringResult = () => {
         return baseParams;
     }, [
         currentPage,
-        trimmedSearchValue,
-        searchFieldKey,
         submittedFilters.orderColumn,
         submittedFilters.orderDirection,
         submittedFilters.size,
+        submittedFilters.searchValue,
+        submittedFilters.searchType,
     ]);
 
     // 결과 목록 조회
     const { data: resultData, isLoading, refetch } = useGetResultList(queryParams);
-    
+
     // ✅ API 응답 로깅
     console.log('📊 [MentoringResult] API 응답:', {
         content: resultData?.content,
@@ -98,10 +110,10 @@ const MentoringResult = () => {
     } else {
         console.warn('⚠️ [MentoringResult] content가 비어있습니다. 검색 조건을 확인하세요.');
     }
-    
+
     // 결과 목록 수정 mutation
     const updateResultMutation = useUpdateResultList();
-    
+
     // 반려사유 입력 mutation
     const insertRejectReasonMutation = useInsertRejectReason();
 
@@ -115,6 +127,7 @@ const MentoringResult = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
+        setIsSearchMode(false); // 페이지네이션 클릭 시 검색 모드 해제
         router.push(`${ISE.MENTORING.RESULT}?page=${pageNumber}`);
     };
 
@@ -198,7 +211,9 @@ const MentoringResult = () => {
     const onSubmit = () => {
         setSubmittedFilters({ ...searchState });
         setSelectedRows([]);
-        router.push(`${ISE.MENTORING.RESULT}?page=1`);
+        setInternalPage(1); // 검색 시 페이지를 1로 리셋
+        setIsSearchMode(true); // 검색 모드 활성화
+        // router.push 제거 - 검색만 실행되도록 함
     };
 
     // 페이지 변경 시 선택 해제
@@ -214,10 +229,10 @@ const MentoringResult = () => {
     return (
         <>
             <Title>결과 관리</Title>
-            <SearchSection 
-                searchState={searchState} 
-                onSearchChange={handleSearchChange} 
-                onSubmit={onSubmit} 
+            <SearchSection
+                searchState={searchState}
+                onSearchChange={handleSearchChange}
+                onSubmit={onSubmit}
             />
             <TableSection
                 data={displayContent}
@@ -237,12 +252,12 @@ const MentoringResult = () => {
                 setIsModalOpen={setIsModalOpen}
                 refetch={refetch}
             />
-            <ReasonInputModal 
-                isOpen={isModalOpen} 
+            <ReasonInputModal
+                isOpen={isModalOpen}
                 onClose={() => {
                     setIsModalOpen(false);
                     setRejectReason('');
-                }} 
+                }}
                 onSave={onSaveReject}
                 reason={rejectReason}
                 onReasonChange={setRejectReason}

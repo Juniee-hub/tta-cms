@@ -91,7 +91,7 @@ export interface GroupCodeListResponse {
 export interface GetCodeListParams {
     categoryCode?: string;
     no?: string;
-    categoryName?: string;
+    dataName?: string;      // 코드상세명 검색용
     sortDirection?: 'ASC' | 'DESC';
     page: number;
     size: number;
@@ -99,7 +99,8 @@ export interface GetCodeListParams {
 }
 
 export interface GetGroupCodeListParams {
-    groupCode?: string;
+    categoryCode?: string;   // 그룹 코드
+    categoryName?: string;   // 그룹명
     page: number;
     size: number;
     sort?: string;

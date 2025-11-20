@@ -23,6 +23,10 @@ export interface OverviewItem {
     no: number;
     contentId: number | null;
     content: string | null;
+    /**
+     * 전문위원회 관리 고유번호 (상세 조회용 키)
+     */
+    tbExpCmtRef?: number | null;
 }
 
 export interface OverviewListResult {
@@ -95,34 +99,55 @@ export const useGetOverviewList = (params: OverviewListParams) => {
 
 /* ----------------------------- 📘 개요관리 상세 조회 ----------------------------- */
 export interface SecretaryItem {
-    USER_NAME: string; // 성명
-    COUNTRY_CODE_NAME?: string; // 국가
-    BELONG_CODE_NAME?: string; // 소속
+    USER_NAME?: string; // 성명 (기존 필드)
+    name?: string; // 성명 (신규 응답)
+    COUNTRY_CODE_NAME?: string; // 국가 (기존 필드)
+    country?: string; // 국가 (신규 응답)
+    BELONG_CODE_NAME?: string; // 소속 (기존 필드)
+    organization?: string; // 소속 (신규 응답)
+    position?: string; // 직책 (신규 응답)
     USER_REG_DATE?: string; // 등록일
     CMT_NAME?: string; // 위원회명
     CMT_TYPE?: string; // 위원회 타입
 }
 
 export interface ChairItem {
-    USER_NAME: string; // 성명
+    USER_NAME?: string; // 성명 (기존 필드)
+    name?: string; // 성명 (신규 응답)
     COUNTRY_CODE_NAME?: string; // 국가
+    country?: string;
     BELONG_CODE_NAME?: string; // 소속
-    TENURE_DAY_START?: string; // 임기 시작일
-    TENURE_DAY_END?: string; // 임기 종료일
+    organization?: string;
+    position?: string;
+    TENURE_DAY_START?: string; // 임기 시작일 (기존 응답)
+    TENURE_DAY_END?: string; // 임기 종료일 (기존 응답)
+    tenureDayStart?: string; // 임기 시작일 (신규 응답)
+    tenureDayEnd?: string; // 임기 종료일 (신규 응답)
+    tenureStartDate?: string; // 임기 시작일 (기타 케이스)
+    tenureEndDate?: string; // 임기 종료일 (기타 케이스)
     USER_REG_DATE?: string; // 등록일
     CMT_NAME?: string; // 위원회명
     CMT_TYPE?: string; // 위원회 타입
 }
 
 export interface WGItem {
-    WG_NAME?: string; // WG 약어
-    WG_NAME_KOR?: string; // WG 국문명
+    WG_NAME?: string; // WG 약어 (기존 응답)
+    wgName?: string; // WG 약어 (신규 응답)
+    WG_NAME_KOR?: string; // WG 국문명 (기존 응답)
+    wgNameKor?: string; // WG 국문명 (신규 응답)
     WG_NAME_ENG?: string; // WG 영문명
+    wgNameEng?: string;
+    wgDesc?: string; // WG 설명 (신규 응답)
     COUNTRY_CODE_NAME?: string; // 국가
+    country?: string;
     USER_NAME?: string; // 성명 (의장)
+    name?: string;
     TENURE_DAY_START?: string; // 임기 시작일
     TENURE_DAY_END?: string; // 임기 종료일
+    tenureDayStart?: string;
+    tenureDayEnd?: string;
     BELONG_CODE_NAME?: string; // 소속
+    organization?: string;
     WG_TYPE?: string; // WG 타입
     USER_REG_DATE?: string; // 등록일
     CMT_NAME?: string; // 위원회명
@@ -156,7 +181,7 @@ export interface OverviewDetailsResponse {
  * 개요관리 상세 조회 Hook
  */
 export const useGetOverviewDetails = (tbExpCmtRef: string | number) => {
-    return useQuery<OverviewDetailsResult>({
+    return useQuery<OverviewDetailsResult, Error>({
         queryKey: ['overviewDetails', tbExpCmtRef],
         queryFn: async () => {
             // Next.js 프록시를 통한 API 호출

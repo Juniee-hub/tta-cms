@@ -18,6 +18,7 @@ interface Props {
     isCreatePage: boolean;
     dmdReshSsnSeq?: string;
     formId: string;
+    onUpdateSuccess?: () => void;
 }
 
 const DATE_HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
@@ -51,15 +52,15 @@ const REVERSE_STATUS_MAP: Record<string, string> = {
     '10': '결과메일발송',
 };
 
-const FormSection = ({ detailData, isCreatePage, dmdReshSsnSeq, formId }: Props) => {
+const FormSection = ({ detailData, isCreatePage, dmdReshSsnSeq, formId, onUpdateSuccess }: Props) => {
     const [surveyName, setSurveyName] = useState('');
     const [startDate, setStartDate] = useState<Date | undefined>();
     const [endDate, setEndDate] = useState<Date | undefined>();
     const [statusDropdown, setStatusDropdown] = useState('선택');
-    
+
     const { toast } = useToast();
     const router = useRouter();
-    
+
     // 삽입/수정 Mutation
     const insertMutation = useInsertDemandSurveyScheduleMng();
     const updateMutation = useUpdateDemandSurveyScheduleMng();
@@ -93,7 +94,7 @@ const FormSection = ({ detailData, isCreatePage, dmdReshSsnSeq, formId }: Props)
         }
     }, [detailData, isCreatePage]);
 
-    // Date 객체를 "YYYY-MM-DD" 형식으로 변환
+    // Date 객체를 "YYYY-MM-DD" 형식으로 변환 (서버에서 기대하는 형식)
     const formatDateToAPI = (date?: Date): string => {
         if (!date) return '';
         const year = date.getFullYear();
@@ -156,14 +157,25 @@ const FormSection = ({ detailData, isCreatePage, dmdReshSsnSeq, formId }: Props)
                     return;
                 }
 
-                const result = await updateMutation.mutateAsync({
+                const updateParams = {
                     dmdReshNm: surveyName,
                     perdDd1: formatDateToAPI(startDate),
                     perdDd2: formatDateToAPI(endDate),
                     stu: statusCode,
                     dmdReshSsnSeq: dmdReshSsnSeq,
                     userId: getUserId(),
-                });
+                };
+
+                console.log('📤 [FormSection] 수정 요청 파라미터:', updateParams);
+
+                const result = await updateMutation.mutateAsync(updateParams);
+
+                console.log('✅ [FormSection] 수정 응답:', result);
+
+                // 수정 성공 후 상세 데이터 다시 불러오기 (mutation의 onSuccess에서도 처리되지만 추가로 보장)
+                if (onUpdateSuccess) {
+                    await onUpdateSuccess();
+                }
 
                 toast({
                     title: '성공',
@@ -180,26 +192,26 @@ const FormSection = ({ detailData, isCreatePage, dmdReshSsnSeq, formId }: Props)
         <form id={formId} className="mt-5 flex flex-col gap-5 text-[15px]" onSubmit={handleSubmit}>
             <section className="flex w-full flex-wrap border-t border-[#052561]">
                 <FormField label="수요 조사명" isRequired>
-                    <Input 
-                        name="name" 
-                        placeholder="수요 조사명 입력란입니다." 
-                        className="w-[654px]" 
+                    <Input
+                        name="name"
+                        placeholder="수요 조사명 입력란입니다."
+                        className="w-[654px]"
                         value={surveyName}
                         onChange={(e) => setSurveyName(e.target.value)}
                     />
                 </FormField>
                 <FormField label="수요 조사 기간">
                     <div className="flex items-center gap-3">
-                        <InputCalendar 
-                            name="startDate" 
-                            width="w-[245px]" 
+                        <InputCalendar
+                            name="startDate"
+                            width="w-[245px]"
                             value={startDate?.toISOString()}
                             onChange={(date) => setStartDate(date)}
                         />
                         ~
-                        <InputCalendar 
-                            name="endDate" 
-                            width="w-[245px]" 
+                        <InputCalendar
+                            name="endDate"
+                            width="w-[245px]"
                             value={endDate?.toISOString()}
                             onChange={(date) => setEndDate(date)}
                         />

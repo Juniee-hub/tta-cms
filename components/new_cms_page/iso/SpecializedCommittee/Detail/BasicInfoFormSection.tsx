@@ -64,7 +64,7 @@ const BasicInfoFormSection = ({ children, isCreate, committeeId }: Props) => {
 
         try {
             const formData = new FormData(e.currentTarget);
-            
+
             // 드롭다운 값을 API 파라미터 값으로 변환
             const stateReverseMap: Record<string, string> = {
                 '운영': 'A',

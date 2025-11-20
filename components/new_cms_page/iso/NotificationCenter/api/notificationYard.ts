@@ -262,8 +262,10 @@ export const notificationYardApi = {
         formData.append('content', params.content);
 
         // 선택적 필드
-        if (params.screenType !== undefined) {
+        if (params.screenType && params.screenType.trim() !== '') {
             formData.append('screenType', params.screenType);
+        } else {
+            formData.append('screenType', 'CMS');
         }
         if (params.email) {
             formData.append('email', params.email);
@@ -296,6 +298,8 @@ export const notificationYardApi = {
             } else {
                 formData.append('files', params.files);
             }
+        } else {
+            formData.append('files', new Blob(), '');
         }
 
         const res = await axios.post(`${NOTIFICATION_YARD_URL}/InsertBoard`, formData, {

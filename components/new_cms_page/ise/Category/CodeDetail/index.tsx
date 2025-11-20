@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
-import { ISE } from '@/constants/routes';
 import ModalLayout from '@/components/new_cms/common/modal/ModalLayout';
 import CreateModalContent from './CreateModalContent';
 import EditModalContent from './EditModalContent';
@@ -15,6 +14,8 @@ export interface SearchType {
 }
 
 const CodeDetail = () => {
+    const searchParams = useSearchParams();
+    const pathname = usePathname();
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
     });
@@ -25,7 +26,6 @@ const CodeDetail = () => {
     });
     const [editCdSeq, setEditCdSeq] = useState<number | null>(null);
 
-    const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 0; // 0-based
     const pageSize = 20;
     const router = useRouter();
@@ -38,7 +38,9 @@ const CodeDetail = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${ISE.CATEGORY.CODE_DETAIL}?page=${pageNumber}`);
+        const nextParams = new URLSearchParams(searchParams?.toString());
+        nextParams.set('page', pageNumber.toString());
+        router.push(`${pathname}?${nextParams.toString()}`);
     };
 
     const onClickCreate = () => {
@@ -58,20 +60,19 @@ const CodeDetail = () => {
     };
 
     const onSubmit = () => {
-        // 검색 실행
-        setSubmittedSearch(searchState.searchValue);
-        // 페이지를 0으로 리셋
-        router.push(`${ISE.CATEGORY.CODE_DETAIL}?page=0`);
+        const trimmedValue = searchState.searchValue.trim();
+        setSubmittedSearch(trimmedValue);
+        router.push(`${pathname}?page=0`);
     };
 
     return (
         <>
             <Title>코드상세</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection 
-                page={currentPage} 
-                size={pageSize} 
-                searchValue={submittedSearch} 
+            <TableSection
+                page={currentPage}
+                size={pageSize}
+                searchValue={submittedSearch.trim()}
                 onPageChange={onPageChange}
                 onClickEdit={onClickEdit}
                 onClickCreate={onClickCreate}

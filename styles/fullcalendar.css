@@ -2,13 +2,14 @@
     overflow: auto;
 }
 
-.calendar-wrapper .fc-view-harness-active > .fc-view {
+.calendar-wrapper .fc-view-harness-active>.fc-view {
     min-width: 450px;
 }
 
 .calendar-wrapper .fc-daygrid-body-balanced .fc-scrollgrid-sync-table {
     min-height: 450px;
 }
+
 /* .calendar-wrapper table > thead > tr > th[role='presentation'],
 .calendar-wrapper table > tbody > tr > td {
     @apply !p-0;
@@ -249,7 +250,7 @@
 }
 
 /*custom calendar*/
-.calendar-wrapper table.fc-scrollgrid > thead > tr > th {
+.calendar-wrapper table.fc-scrollgrid>thead>tr>th {
     @apply !bg-white !p-0 font-bold;
 }
 
@@ -257,7 +258,7 @@
     @apply !border-l-0 !border-t-blue-400 !bg-white;
 }
 
-.calendar-wrapper .fc-scrollgrid-section > td,
+.calendar-wrapper .fc-scrollgrid-section>td,
 .calendar-wrapper .fc-scrollgrid-section td.fc-day {
     @apply !p-0;
 }
@@ -296,16 +297,16 @@
     @apply text-2xl;
 }
 
-.fc-header-toolbar .fc-toolbar-chunk > div {
+.fc-header-toolbar .fc-toolbar-chunk>div {
     @apply flex items-center gap-3;
 }
 
-.fc-header-toolbar .fc-toolbar-chunk > div .fc-button-primary {
+.fc-header-toolbar .fc-toolbar-chunk>div .fc-button-primary {
     @apply border-transparent bg-transparent text-black outline-none;
 }
 
-.fc-header-toolbar .fc-toolbar-chunk > div .fc-button-primary.fc-today-button,
-.fc-header-toolbar .fc-toolbar-chunk > div .fc-button-primary.fc-today-button:focus {
+.fc-header-toolbar .fc-toolbar-chunk>div .fc-button-primary.fc-today-button,
+.fc-header-toolbar .fc-toolbar-chunk>div .fc-button-primary.fc-today-button:focus {
     color: #555e68;
     padding: 0.4rem 1rem;
     border-radius: 0.75rem;
@@ -314,13 +315,13 @@
     @apply text-body-md;
 }
 
-.fc-header-toolbar .fc-toolbar-chunk > div .fc-button-primary.fc-customTitle-button {
+.fc-header-toolbar .fc-toolbar-chunk>div .fc-button-primary.fc-customTitle-button {
     font-size: 1.5rem;
     color: #32383e;
     font-weight: 700;
 }
 
-.fc-header-toolbar .fc-toolbar-chunk > div .fc-button-primary:focus {
+.fc-header-toolbar .fc-toolbar-chunk>div .fc-button-primary:focus {
     @apply border-transparent bg-transparent text-grey-400 outline-none;
     @apply shadow-none !important;
 }

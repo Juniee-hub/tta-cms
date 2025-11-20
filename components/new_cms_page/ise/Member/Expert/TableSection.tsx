@@ -101,8 +101,8 @@ const TableSection = ({
     };
 
     // 탭 필터링 (regNm 필드 사용)
-    const filteredExperts = currentTap === '전체' 
-        ? experts 
+    const filteredExperts = currentTap === '전체'
+        ? experts
         : experts.filter((expert) => expert.regNm === currentTap);
 
     useEffect(() => {
@@ -147,7 +147,7 @@ const TableSection = ({
     const handleExcelDownload = async () => {
         try {
             messageApi.loading({ content: '엑셀 다운로드 중...', key: 'excel', duration: 0 });
-            
+
             // 엑셀 다운로드 파라미터 (검색 조건 포함)
             const trimmed = filters.searchValue?.trim() || '';
             const params: any = {
@@ -190,55 +190,55 @@ const TableSection = ({
             messageApi.success({ content: '다운로드가 완료되었습니다.', key: 'excel', duration: 2 });
         } catch (error: any) {
             console.error('❌ 엑셀 다운로드 에러:', error);
-            
+
             // 에러 상세 정보 확인
             if (error.response) {
                 console.error('에러 응답 상태:', error.response.status);
                 console.error('에러 응답 헤더:', error.response.headers);
-                
+
                 // Blob 에러 응답 읽기
                 if (error.response.data instanceof Blob) {
                     try {
                         const text = await error.response.data.text();
                         console.error('에러 응답 내용:', text);
-                        
+
                         // JSON 파싱 시도
                         try {
                             const jsonError = JSON.parse(text);
                             console.error('에러 JSON:', jsonError);
-                            messageApi.error({ 
-                                content: jsonError.message || '서버 오류가 발생했습니다.', 
-                                key: 'excel', 
-                                duration: 3 
+                            messageApi.error({
+                                content: jsonError.message || '서버 오류가 발생했습니다.',
+                                key: 'excel',
+                                duration: 3
                             });
                         } catch {
-                            messageApi.error({ 
-                                content: text || '서버 오류가 발생했습니다.', 
-                                key: 'excel', 
-                                duration: 3 
+                            messageApi.error({
+                                content: text || '서버 오류가 발생했습니다.',
+                                key: 'excel',
+                                duration: 3
                             });
                         }
                     } catch (blobError) {
                         console.error('Blob 읽기 실패:', blobError);
-                        messageApi.error({ 
-                            content: '서버 오류가 발생했습니다.', 
-                            key: 'excel', 
-                            duration: 3 
+                        messageApi.error({
+                            content: '서버 오류가 발생했습니다.',
+                            key: 'excel',
+                            duration: 3
                         });
                     }
                 } else {
                     console.error('에러 응답 데이터:', error.response.data);
-                    messageApi.error({ 
-                        content: error.response.data?.message || `다운로드 실패: ${error.response.status}`, 
-                        key: 'excel', 
-                        duration: 3 
+                    messageApi.error({
+                        content: error.response.data?.message || `다운로드 실패: ${error.response.status}`,
+                        key: 'excel',
+                        duration: 3
                     });
                 }
             } else {
-                messageApi.error({ 
-                    content: '다운로드 중 오류가 발생했습니다.', 
-                    key: 'excel', 
-                    duration: 2 
+                messageApi.error({
+                    content: '다운로드 중 오류가 발생했습니다.',
+                    key: 'excel',
+                    duration: 2
                 });
             }
         }
@@ -298,23 +298,23 @@ const TableSection = ({
                             const expertId = expert.expSeq.toString();
                             const expertType = expert.regNm; // 전문가, 명장, 준명장
                             const hasType = expertType && expertType !== '-';
-                            
+
                             // 상태 매핑 (stu 필드: 01, 02, 03)
                             const getStatusText = (stu: string) => {
                                 const statusMap: Record<string, string> = {
-                                    '01': '신청',
+                                    '01': '미승인',
                                     '02': '승인',
-                                    '03': '미승인',
+                                    '03': '반려',
                                 };
                                 return statusMap[stu] || stu;
                             };
 
-                        return (
+                            return (
                                 <tr key={expert.expSeq} className="text-center">
-                                {columns.map((column) => {
-                                    if (column.key === 'checkbox') {
-                                        return (
-                                            <TableRowCellDetail key={column.key} width={column.width}>
+                                    {columns.map((column) => {
+                                        if (column.key === 'checkbox') {
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width}>
                                                     <CheckBox
                                                         isSelected={selectedRows.includes(expertId)}
                                                         id={expertId}
@@ -377,22 +377,22 @@ const TableSection = ({
                                             return (
                                                 <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
                                                     {getStatusText(expert.stu)}
-                                            </TableRowCellDetail>
-                                        );
-                                    }
+                                                </TableRowCellDetail>
+                                            );
+                                        }
                                         if (column.key === 'type' && hasType) {
-                                        return (
-                                            <TableRowCellDetail key={column.key} width={column.width}>
-                                                <Dropdown
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width}>
+                                                    <Dropdown
                                                         label={expertType}
-                                                    items={MEMBER.MEMBER_TYPE.slice(1)}
+                                                        items={MEMBER.MEMBER_TYPE.slice(1)}
                                                         currentValue={expertType}
                                                         onChangeValue={(value) => handleTypeChange(expert.expSeq, value, expertType)}
-                                                    className="h-10 w-full !px-3"
-                                                />
-                                            </TableRowCellDetail>
-                                        );
-                                    }
+                                                        className="h-10 w-full !px-3"
+                                                    />
+                                                </TableRowCellDetail>
+                                            );
+                                        }
                                         if (column.key === 'type' && !hasType) {
                                             return (
                                                 <TableRowCellDetail key={column.key} width={column.width}>
@@ -407,9 +407,9 @@ const TableSection = ({
                                                 </TableRowCellDetail>
                                             );
                                         }
-                                    if (column.key === 'historyManagement') {
-                                        return (
-                                            <TableRowCellDetail key={column.key} width={column.width}>
+                                        if (column.key === 'historyManagement') {
+                                            return (
+                                                <TableRowCellDetail key={column.key} width={column.width}>
                                                     <div
                                                         className="cursor-pointer text-[#0B50D0] underline underline-offset-2"
                                                         onClick={() => {
@@ -417,30 +417,30 @@ const TableSection = ({
                                                             setIsHistoryManagementModalOpen(true);
                                                         }}
                                                     >
-                                                    이력
-                                                </div>
-                                            </TableRowCellDetail>
-                                        );
-                                    }
-                                    return (
+                                                        이력
+                                                    </div>
+                                                </TableRowCellDetail>
+                                            );
+                                        }
+                                        return (
                                             <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
                                                 -
-                                        </TableRowCellDetail>
-                                    );
-                                })}
-                            </tr>
-                        );
+                                            </TableRowCellDetail>
+                                        );
+                                    })}
+                                </tr>
+                            );
                         })
                     )}
                 </tbody>
             </table>
-            <ModalLayout 
-                title="이력관리" 
-                isOpen={isHistoryManagementModalOpen} 
+            <ModalLayout
+                title="이력관리"
+                isOpen={isHistoryManagementModalOpen}
                 onClose={() => {
                     setIsHistoryManagementModalOpen(false);
                     setSelectedExpertId(null);
-                }} 
+                }}
                 width="w-[750px]"
             >
                 <HistoryManagementModalContent expertId={selectedExpertId} />
