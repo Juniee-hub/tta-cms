@@ -60,24 +60,51 @@ const CalendarSection = ({ listData, totalCount, isLoading }: CalendarSectionPro
 
     const parseDate = (value?: string) => {
         if (!value) return null;
-        const normalized = value.includes('T') ? value : value.replace(' ', 'T');
-        const date = new Date(normalized);
-        return Number.isNaN(date.getTime()) ? null : date;
+        try {
+            // 다양한 날짜 형식 지원
+            let normalized = value.trim();
+
+            // ISO 형식이 아니면 변환 시도
+            if (!normalized.includes('T')) {
+                // 'YYYY-MM-DD HH:mm:ss' 형식을 'YYYY-MM-DDTHH:mm:ss'로 변환
+                normalized = normalized.replace(' ', 'T');
+            }
+
+            // 타임존 정보가 없으면 추가하지 않음 (로컬 시간으로 처리)
+            const date = new Date(normalized);
+
+            if (Number.isNaN(date.getTime())) {
+                console.warn('⚠️ 날짜 파싱 실패:', value);
+                return null;
+            }
+
+            return date;
+        } catch (error) {
+            console.error('❌ 날짜 파싱 오류:', value, error);
+            return null;
+        }
     };
 
     const calendarEvents = useMemo<EventInput[]>(() => {
         const mapped: EventInput[] = [];
+
+        if (!listData || listData.length === 0) {
+            return mapped;
+        }
+
         listData.forEach((item) => {
             const startDate = parseDate(item.confPeriodStart);
             if (!startDate) {
+                console.warn('⚠️ 시작 날짜가 없어 이벤트를 건너뜁니다:', item);
                 return;
             }
+
             const endDate = parseDate(item.confPeriodEnd ?? item.confPeriodStart) ?? startDate;
             const category = getCategoryLabel(item);
             const color = colorMap.get(category) ?? COLOR_PALETTE[0];
 
             mapped.push({
-                id: item.no?.toString() ?? `${item.confName}-${item.confPeriodStart}`,
+                id: item.no?.toString() ?? `${item.confName}-${item.confPeriodStart}-${Date.now()}`,
                 title: `${item.confName || '회의'}${item.cmtName ? ` / ${item.cmtName}` : ''}`,
                 start: startDate,
                 end: addDays(endDate, 1),
@@ -90,6 +117,13 @@ const CalendarSection = ({ listData, totalCount, isLoading }: CalendarSectionPro
                 },
             });
         });
+
+        console.log('📅 캘린더 이벤트 생성:', {
+            총데이터수: listData.length,
+            이벤트수: mapped.length,
+            샘플이벤트: mapped.slice(0, 3),
+        });
+
         return mapped;
     }, [listData, colorMap]);
 
@@ -204,9 +238,9 @@ const CalendarSection = ({ listData, totalCount, isLoading }: CalendarSectionPro
                     )}
                 </aside>
                 <section className="iso-calendar flex-1">
-                    {filteredEvents.length === 0 ? (
+                    {filteredEvents.length === 0 && !isLoading ? (
                         <div className="flex h-[500px] items-center justify-center rounded-md border border-dashed border-gray-200 text-gray-500">
-                            표시할 일정이 없습니다.
+                            {listData.length === 0 ? '데이터가 없습니다.' : '표시할 일정이 없습니다.'}
                         </div>
                     ) : (
                         <FullCalendar
@@ -217,7 +251,8 @@ const CalendarSection = ({ listData, totalCount, isLoading }: CalendarSectionPro
                             eventDisplay="block"
                             height="auto"
                             events={filteredEvents}
-                            dayMaxEventRows={4}
+                            dayMaxEventRows={3}
+                            moreLinkClick="popover"
                             eventClick={({ event }) => {
                                 const meetingNo =
                                     (event.extendedProps as { meetingNo?: number })?.meetingNo ?? event.id;
