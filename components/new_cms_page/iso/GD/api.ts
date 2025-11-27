@@ -133,7 +133,52 @@ export const useGDListQuery = (params: GDListParams, enabled = true) => {
         const data = response.data;
 
         if (data.status === 200 && data.result && data.result.gdList) {
-          return data.result.gdList;
+          const gdList = data.result.gdList;
+
+          // 중복 데이터 확인 및 로깅
+          if (gdList.content && gdList.content.length > 0) {
+            const uniqueNos = new Set<number>();
+            const duplicates: number[] = [];
+
+            gdList.content.forEach((item) => {
+              if (uniqueNos.has(item.no)) {
+                duplicates.push(item.no);
+              } else {
+                uniqueNos.add(item.no);
+              }
+            });
+
+            if (duplicates.length > 0) {
+              console.warn('⚠️ [GD 목록] 중복 데이터 발견:', {
+                duplicates,
+                totalCount: gdList.content.length,
+                uniqueCount: uniqueNos.size,
+                duplicateCount: duplicates.length,
+              });
+            }
+
+            // 중복 제거: no 기준으로 첫 번째 항목만 유지
+            const uniqueContent = gdList.content.filter((item, index, self) =>
+              index === self.findIndex((t) => t.no === item.no)
+            );
+
+            if (uniqueContent.length !== gdList.content.length) {
+              console.warn('🔧 [GD 목록] 중복 제거 적용:', {
+                originalCount: gdList.content.length,
+                uniqueCount: uniqueContent.length,
+                removedCount: gdList.content.length - uniqueContent.length,
+              });
+
+              return {
+                ...gdList,
+                content: uniqueContent,
+                totalElements: uniqueContent.length,
+                numberOfElements: uniqueContent.length,
+              };
+            }
+          }
+
+          return gdList;
         }
 
         return {
@@ -237,6 +282,58 @@ export const insertGD = async (params: InsertGDParams): Promise<InsertGDResponse
       error?.response?.data?.result?.resultMsg ||
       error?.response?.data?.message ||
       'GD 등록 중 오류가 발생했습니다.';
+
+    return {
+      status: error?.response?.status || 500,
+      result: { resultMsg },
+    };
+  }
+};
+
+/* ----------------------------- 📘 GD 해제 ----------------------------- */
+
+export interface UpdateGDParams {
+  no: number; // 고유번호
+}
+
+export interface UpdateGDResponse {
+  status: number;
+  result: {
+    resultMsg: string;
+  };
+}
+
+/**
+ * GD 해제 API
+ */
+export const updateGD = async (params: UpdateGDParams): Promise<UpdateGDResponse> => {
+  try {
+    // CORS 문제 해결을 위해 Next.js 프록시 사용
+    const endpoint = `${GD_MANAGEMENT_URL}/UpdateGD`;
+
+    console.log('🔵 [GD 해제] API 호출 시작:', { endpoint, no: params.no });
+
+    const response = await axios.put<UpdateGDResponse>(endpoint, null, {
+      params: { no: params.no },
+    });
+
+    console.log('✅ [GD 해제] API 호출 성공:', response.data);
+
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ [GD 해제] API 호출 실패:', error);
+    console.error('❌ [GD 해제] 에러 상세:', {
+      message: error?.message,
+      status: error?.response?.status,
+      data: error?.response?.data,
+      config: error?.config,
+    });
+
+    const resultMsg =
+      error?.response?.data?.result?.resultMsg ||
+      error?.response?.data?.message ||
+      error?.message ||
+      'GD 해제 중 오류가 발생했습니다.';
 
     return {
       status: error?.response?.status || 500,

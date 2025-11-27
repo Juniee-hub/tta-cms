@@ -54,7 +54,8 @@ export interface UploadFileResult {
 export interface DownloadFileParams {
     fileId?: string | number;
     groupId?: string | number;
-    zip?: string | 'Y' | 'N';
+    type: 'common' | 'commonZip' | 'board' | 'boardZip'; // 필수: 첨부파일 유형 지정
+    boardId?: string; // type이 boardZip일 경우 필수
 }
 
 export interface DownloadFileResult {
@@ -140,14 +141,14 @@ export const useIsoCmsCommonApi = () => {
         // /api/iso/isoCmsCommon/UploadFile → http://211.253.241.175:8050/api/v1/ISO/cms/isoCmsCommon/UploadFile
         const endpoint = `/api/iso/isoCmsCommon/UploadFile`;
 
+        const { groupId, siteCodeId = '10', entity = 'COMMON', type = 'ATTA', creator } = options;
+
         console.log('📤 [uploadFile] 요청 시작:', {
             endpoint,
             fileName: file.name,
             fileSize: file.size,
             groupId,
         });
-
-        const { groupId, siteCodeId = '10', entity = 'COMMON', type = 'ATTA', creator } = options;
 
         const formData = new FormData();
         formData.append('files', file);
@@ -175,7 +176,16 @@ export const useIsoCmsCommonApi = () => {
             throw new Error('파일 업로드 결과가 비어 있습니다.');
         }
 
-        return resultPayload as UploadFileResult;
+        // fileId와 groupId를 문자열로 변환 (API가 숫자로 반환할 수 있음)
+        const uploadResult: UploadFileResult = {
+            fileId: resultPayload.fileId != null ? String(resultPayload.fileId) : undefined,
+            fileName: resultPayload.fileName,
+            groupId: resultPayload.groupId != null ? String(resultPayload.groupId) : undefined,
+            fileSize: resultPayload.fileSize,
+            contentType: resultPayload.contentType,
+        };
+
+        return uploadResult;
     };
 
     const downloadFile = async (params: DownloadFileParams): Promise<DownloadFileResult> => {
@@ -186,16 +196,28 @@ export const useIsoCmsCommonApi = () => {
             params,
         });
 
+        // type이 boardZip인데 boardId가 없으면 에러
+        if (params.type === 'boardZip' && !params.boardId) {
+            throw new Error('boardId is required when type is boardZip');
+        }
+
         const response = await axios.get(endpoint, {
             params,
             responseType: 'blob',
+            headers: {
+                'Accept': 'application/octet-stream, application/json',
+            },
         });
 
-        console.log('✅ [downloadFile] 응답 수신 (blob):', response);
+        console.log('✅ [downloadFile] 응답 수신 (blob):', {
+            contentType: response.headers?.['content-type'],
+            contentDisposition: response.headers?.['content-disposition'],
+        });
 
         const disposition = response.headers?.['content-disposition'] as string | undefined;
         let fileName: string | undefined;
         if (disposition) {
+            // filename*=UTF-8''파일명.ext 형식 처리
             const match = disposition.match(/filename\*=UTF-8''(.+)|filename="([^"]+)"/);
             if (match) {
                 fileName = decodeURIComponent(match[1] || match[2]);
@@ -210,9 +232,9 @@ export const useIsoCmsCommonApi = () => {
 
     // 위원회 목록 조회
     const getCommitteeList = async (params: {
+        cmtType: string; // 필수 파라미터
         searchKeyword?: string;
         searchValue1?: string;
-        cmtType?: string;
         specializedCommittee?: string;
         page?: number;
         size?: number;
@@ -226,7 +248,13 @@ export const useIsoCmsCommonApi = () => {
             params,
         });
 
+        // cmtType은 필수 파라미터
+        if (!params.cmtType) {
+            throw new Error('cmtType은 필수 파라미터입니다.');
+        }
+
         const cleanParams: any = {
+            cmtType: params.cmtType, // 필수 파라미터
             page: params.page ?? 0,
             size: params.size ?? 10,
         };
@@ -239,10 +267,6 @@ export const useIsoCmsCommonApi = () => {
             cleanParams.searchValue1 = params.searchValue1;
         }
 
-        if (params.cmtType) {
-            cleanParams.cmtType = params.cmtType;
-        }
-
         if (params.specializedCommittee) {
             cleanParams.specializedCommittee = params.specializedCommittee;
         }
@@ -253,20 +277,43 @@ export const useIsoCmsCommonApi = () => {
 
         console.log('✅ [getCommitteeList] 응답 받음:', response.data);
 
-        const { result } = response.data;
+        const data = response.data;
 
-        if (Array.isArray(result)) {
-            return {
-                list: result as CommitteeSummary[],
-                totalElements: result.length,
-            };
+        // 응답 구조에 따라 처리
+        if (data.status === 200 && data.result) {
+            const { result } = data;
+
+            // result가 배열인 경우
+            if (Array.isArray(result)) {
+                return {
+                    list: result as CommitteeSummary[],
+                    totalElements: result.length,
+                };
+            }
+
+            // result에 list 필드가 있는 경우
+            if (result.list && Array.isArray(result.list)) {
+                return {
+                    list: result.list as CommitteeSummary[],
+                    totalElements: result.totalElements ?? result.list.length,
+                };
+            }
+
+            // result에 overviewList가 있는 경우
+            const overviewList = result?.overviewList;
+            if (overviewList?.content && Array.isArray(overviewList.content)) {
+                return {
+                    list: overviewList.content as CommitteeSummary[],
+                    totalElements: overviewList.totalElements ?? overviewList.content.length,
+                };
+            }
         }
 
-        const overviewList = result?.overviewList;
-        if (overviewList?.content) {
+        // 응답이 배열인 경우 (직접 배열로 반환되는 경우)
+        if (Array.isArray(data)) {
             return {
-                list: overviewList.content as CommitteeSummary[],
-                totalElements: overviewList.totalElements ?? overviewList.content.length,
+                list: data as CommitteeSummary[],
+                totalElements: data.length,
             };
         }
 

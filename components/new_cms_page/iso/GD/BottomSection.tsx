@@ -13,7 +13,7 @@ interface Props {
     currentPage: number;
     onPageChange: (page: number) => void;
     renderCount: number;
-    selectedRows: string[];
+    selectedRows: string[]; // no 값들의 배열
 }
 
 const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, selectedRows }: Props) => {
@@ -21,8 +21,10 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
 
     const handleRelease = () => {
         if (selectedRows.length === 0) {
+            // 선택된 항목이 없을 때는 모달을 열지 않음
             return;
         }
+        console.log('🔵 [GD 해제] 모달 열기:', { selectedRows, count: selectedRows.length });
         setIsReleaseModalOpen(true);
     };
 
@@ -32,11 +34,11 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
     return (
         <section className="mt-[34px] flex items-center justify-between self-stretch">
             <div className="w-64" />
-            <Pagination 
-                totalPage={totalPages} 
-                currentPage={currentPage} 
-                onPageChange={onPageChange} 
-                renderCount={renderCount} 
+            <Pagination
+                totalPage={totalPages}
+                currentPage={currentPage}
+                onPageChange={onPageChange}
+                renderCount={renderCount}
             />
             <div className="flex w-64 gap-3">
                 <Button width="w-[120px]" variant="red" fontWeight="bold" onClick={handleRelease}>
@@ -46,7 +48,11 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
                     GD 등록
                 </LinkButton>
             </div>
-            <GDAuthorityReleaseModalContent isOpen={isReleaseModalOpen} onClose={() => setIsReleaseModalOpen(false)} />
+            <GDAuthorityReleaseModalContent
+                isOpen={isReleaseModalOpen}
+                onClose={() => setIsReleaseModalOpen(false)}
+                selectedNos={selectedRows.map(no => Number(no))}
+            />
         </section>
     );
 };

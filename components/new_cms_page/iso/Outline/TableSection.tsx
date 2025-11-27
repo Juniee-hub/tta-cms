@@ -2,6 +2,7 @@ import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import { ISO } from '@/constants/routes';
 import { OverviewItem } from './api';
+import { useSearchParams } from 'next/navigation';
 
 interface Props {
     data: OverviewItem[];
@@ -17,6 +18,9 @@ const columns = [
 ];
 
 const TableSection = ({ data, totalCount, isLoading, isError }: Props) => {
+    const searchParams = useSearchParams();
+    const tapParam = searchParams?.get('tap') || 'JTC1';
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex self-stretch text-[15px]">
@@ -57,17 +61,18 @@ const TableSection = ({ data, totalCount, isLoading, isError }: Props) => {
                         </tr>
                     ) : (
                         data.map((item) => {
-                            const detailId = item.tbExpCmtRef ?? null;
+                            // 목록조회에서 조회되는 no로 상세페이지 조회 (tap 파라미터 포함)
+                            const detailId = item.no ?? null;
                             const redirectUrl =
                                 detailId !== null && detailId !== undefined
-                                    ? `${ISO.OUTLINE}/${detailId}`
+                                    ? `${ISO.OUTLINE}/${detailId}?tap=${tapParam}`
                                     : undefined;
 
                             return (
                                 <TableRowCell
-                                    key={detailId ?? `overview-${item.no}`}
+                                    key={`overview-${item.no}`}
                                     data={{
-                                        id: detailId ?? item.no,
+                                        id: item.no,
                                         no: item.no.toString().padStart(3, '0'),
                                         cmtName: item.cmtName,
                                         content: item.content || '-',

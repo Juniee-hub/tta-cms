@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useMemo } from 'react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
@@ -17,30 +17,34 @@ export interface SearchType {
 }
 
 const AffiliationChangeRequest = () => {
-    const [searchState, setSearchState] = useState<SearchType>({
-        status: '',
-        memberType: '',
-        keyword: '',
-        searchValue: '',
-    });
-
-    const handleSearchChange = (key: keyof SearchType, value: string) => {
-        setSearchState((prev) => ({
-            ...prev,
-            [key]: value,
-        }));
-    };
-
     const searchParams = useSearchParams();
-    const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
+    const path = usePathname();
+
+    // URL 쿼리 파라미터에서 검색 상태 읽기
+    const statusParam = searchParams?.get('status') || '';
+    const memberTypeParam = searchParams?.get('memberType') || '';
+    const keywordParam = searchParams?.get('keyword') || '';
+    const searchValueParam = searchParams?.get('searchValue') || '';
+
+    const searchState = useMemo<SearchType>(() => ({
+        status: statusParam,
+        memberType: memberTypeParam,
+        keyword: keywordParam,
+        searchValue: searchValueParam,
+    }), [statusParam, memberTypeParam, keywordParam, searchValueParam]);
+
+    const currentPage = Number(searchParams?.get('page')) || 1;
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`${ISO.AFFILIATION_CHANGE_REQUEST}?page=${pageNumber}`);
+        const params = new URLSearchParams(searchParams?.toString());
+        params.set('page', pageNumber.toString());
+        const queryString = params.toString();
+        router.push(queryString ? `${path}?${queryString}` : path);
     };
 
     // API 파라미터 구성
-    const buildApiParams = () => {
+    const apiParams = useMemo(() => {
         const params: any = {
             page: currentPage - 1, // 0-based 페이지
             size: 10,
@@ -59,6 +63,11 @@ const AffiliationChangeRequest = () => {
                 '정지': '5',
             };
             params.status = statusMap[searchState.status] || searchState.status;
+        }
+
+        // 회원구분
+        if (searchState.memberType && searchState.memberType !== '전체') {
+            params.memberType = searchState.memberType;
         }
 
         // 검색어가 있을 경우
@@ -84,14 +93,41 @@ const AffiliationChangeRequest = () => {
         }
 
         return params;
-    };
+    }, [currentPage, searchState]);
 
     // API 호출
-    const { data, isLoading, isError } = useAffiliationChangeRequestListQuery(buildApiParams());
+    const { data, isLoading, isError } = useAffiliationChangeRequestListQuery(apiParams);
 
-    const onSubmit = () => {
-        // 검색 시 첫 페이지로 이동
-        router.push(`${ISO.AFFILIATION_CHANGE_REQUEST}?page=1`);
+    const handleSearchSubmit = (newSearchState: SearchType) => {
+        const params = new URLSearchParams(searchParams?.toString());
+        params.set('page', '1');
+
+        if (newSearchState.status && newSearchState.status !== '전체') {
+            params.set('status', newSearchState.status);
+        } else {
+            params.delete('status');
+        }
+
+        if (newSearchState.memberType && newSearchState.memberType !== '전체') {
+            params.set('memberType', newSearchState.memberType);
+        } else {
+            params.delete('memberType');
+        }
+
+        if (newSearchState.keyword && newSearchState.keyword !== '전체') {
+            params.set('keyword', newSearchState.keyword);
+        } else {
+            params.delete('keyword');
+        }
+
+        if (newSearchState.searchValue) {
+            params.set('searchValue', newSearchState.searchValue);
+        } else {
+            params.delete('searchValue');
+        }
+
+        const queryString = params.toString();
+        router.push(queryString ? `${path}?${queryString}` : path);
     };
 
     const totalCount = data?.totalElements || 0;
@@ -101,7 +137,7 @@ const AffiliationChangeRequest = () => {
     return (
         <>
             <Title>소속기관 변경 신청 관리</Title>
-            <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
+            <SearchSection searchState={searchState} onSubmit={handleSearchSubmit} />
             {isLoading ? (
                 <div className="mt-6 text-center">로딩 중...</div>
             ) : isError ? (

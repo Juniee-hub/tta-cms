@@ -9,7 +9,7 @@ import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
 import TableRowCell from '@/components/new_cms/common/table/TableRowCell';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import { DOMESTIC_CONFERENCE } from '@/lib/data/iso/dropdown';
-import { useIsoCmsCommonApi } from '@/components/new_cms_page/iso/common/api';
+import { memberApi } from '@/components/new_cms_page/iso/Member/api/member';
 
 export type MemberSearchModalDataType = {
     id: string;
@@ -45,7 +45,6 @@ const COMMITTEE_LABEL_TO_VALUE: Record<string, string> = {
 };
 
 const MemberSearchModalContent = ({ isOpen, onClose, setRows }: Props) => {
-    const { getCommitteeList } = useIsoCmsCommonApi();
 
     const columns = useMemo(
         () => [
@@ -81,43 +80,41 @@ const MemberSearchModalContent = ({ isOpen, onClose, setRows }: Props) => {
         return value === DEFAULT_OPTION ? fallbackLabel : `${value}`;
     };
 
-    const fetchCommitteeList = async (page: number) => {
+    const fetchMemberList = async (page: number) => {
         setIsLoading(true);
         try {
-            const committeeCode =
-                dropdownItems.committeeType !== DEFAULT_OPTION
-                    ? COMMITTEE_LABEL_TO_VALUE[dropdownItems.committeeType] ?? DEFAULT_CMT_TYPE
-                    : DEFAULT_CMT_TYPE;
-
-            const result = await getCommitteeList({
+            const result = await memberApi.getMemberList({
+                searchValue1: dropdownItems.keyword !== DEFAULT_OPTION ? dropdownItems.keyword : '0', // 0:전체, 1:이름, 2:소속, 3:직위, 4:아이디
                 searchKeyword: searchKeyword.trim() || undefined,
-                searchValue1: dropdownItems.keyword !== DEFAULT_OPTION ? dropdownItems.keyword : undefined,
-                cmtType: committeeCode,
-                specializedCommittee:
+                searchValue3:
+                    dropdownItems.committeeType !== DEFAULT_OPTION
+                        ? COMMITTEE_LABEL_TO_VALUE[dropdownItems.committeeType] ?? DEFAULT_CMT_TYPE
+                        : undefined, // 전문위원회 마스터 코드
+                searchValue4:
                     dropdownItems.specializedCommitteeType !== DEFAULT_OPTION
                         ? dropdownItems.specializedCommitteeType
-                        : undefined,
-                page: page - 1,
-                size: renderCount,
+                        : undefined, // 전문위원회 고유번호
+                pageNumber: page - 1,
+                pageSize: renderCount,
             });
 
             const list = result?.list ?? [];
             const formattedList: MemberSearchModalDataType[] = list.map((item: any, index: number) => ({
                 id: String(item.no ?? index),
-                userId: item.memberId ?? '-',
-                committeeName: item.memberName ?? item.cmtNameKor ?? item.cmtName ?? '-',
-                phone: item.phone ?? '-',
-                email: item.email ?? '-',
-                affiliation: item.affiliation ?? item.councilName ?? '-',
-                position: item.position ?? '-',
-                specialCommittee: item.specialCommittee ?? item.cmtName ?? '-',
-                GD: item.gdQualification ?? item.status ?? '-',
+                userId: item.id ?? '-',
+                committeeName: item.name ?? '-',
+                phone: item.contact ?? '-',
+                email: item.repEmail ?? '-',
+                affiliation: item.departmentKor ?? '-',
+                position: item.jobPosition ?? '-',
+                specialCommittee: item.cmtNameArr ?? '-',
+                GD: item.cmtTypeArr ?? '-',
             }));
 
             setCommitteeData(formattedList);
-            setTotalCount(result?.totalElements ?? list.length ?? 0);
+            setTotalCount(result?.totalCount ?? list.length ?? 0);
         } catch (error) {
-            console.error('위원회 목록 조회 실패:', error);
+            console.error('회원 목록 조회 실패:', error);
             setCommitteeData([]);
             setTotalCount(0);
         } finally {
@@ -127,7 +124,7 @@ const MemberSearchModalContent = ({ isOpen, onClose, setRows }: Props) => {
 
     useEffect(() => {
         if (isOpen) {
-            fetchCommitteeList(currentPage);
+            fetchMemberList(currentPage);
         } else {
             setCommitteeData([]);
         }
@@ -136,7 +133,7 @@ const MemberSearchModalContent = ({ isOpen, onClose, setRows }: Props) => {
 
     const handleSearch = () => {
         setCurrentPage(1);
-        fetchCommitteeList(1);
+        fetchMemberList(1);
     };
 
     const onPageChange = (pageNumber: number) => {
@@ -199,9 +196,9 @@ const MemberSearchModalContent = ({ isOpen, onClose, setRows }: Props) => {
                 </div>
             </section>
 
-            <section className="mt-6 flex flex-col gap-[15px] self-stretch">
+            <section className="mt-6 flex max-h-[400px] flex-col gap-[15px] overflow-y-auto self-stretch">
                 <table className="w-[1300px] table-fixed">
-                    <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
+                    <thead className="sticky top-0 z-10 h-12 border-t border-[#052561] bg-white shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                         <tr>
                             {columns.map((column) => (
                                 <TableHeaderCell key={column.key} width={column.width}>

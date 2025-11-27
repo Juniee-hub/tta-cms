@@ -24,6 +24,14 @@ api.interceptors.request.use((config) => {
             config.headers.set('Authorization', `Bearer ${token}`);
         }
     }
+
+    // FormData인 경우 Content-Type을 제거하여 axios가 자동으로 multipart/form-data + boundary 설정
+    if (config.data instanceof FormData) {
+        if (config.headers) {
+            config.headers.delete('Content-Type');
+        }
+    }
+
     return config;
 });
 

@@ -42,27 +42,41 @@ const Outline = () => {
     }, [initialTap, currentTap]);
 
     const searchKeywordParam = searchParams?.get('searchKeyword') || '';
-    const specializedCommitteeParam = searchParams?.get('committee') || '전체';
+    const specializedCommitteeParam = searchParams?.get('committee') || '';
+
+    // 디버깅용 로그
+    if (process.env.NODE_ENV === 'development') {
+        console.log('🔍 [Outline] URL 파라미터:', {
+            searchKeywordParam,
+            specializedCommitteeParam,
+            searchParams: searchParams?.toString(),
+        });
+    }
 
     const searchState = useMemo<SearchType>(() => ({
-        specializedCommittee: specializedCommitteeParam,
+        specializedCommittee: specializedCommitteeParam || '전체',
         searchKeyword: searchKeywordParam,
     }), [specializedCommitteeParam, searchKeywordParam]);
 
     const handleSearchSubmit = (newSearchState: SearchType) => {
-        const params = new URLSearchParams(searchParams?.toString());
-        params.set('page', '1');
+        const params = new URLSearchParams();
 
-        if (newSearchState.searchKeyword) {
-            params.set('searchKeyword', newSearchState.searchKeyword);
-        } else {
-            params.delete('searchKeyword');
+        // tap 파라미터 유지
+        if (currentTap) {
+            params.set('tap', currentTap);
         }
 
+        // 페이지는 항상 1로 리셋
+        params.set('page', '1');
+
+        // 검색어 파라미터 설정
+        if (newSearchState.searchKeyword && newSearchState.searchKeyword.trim()) {
+            params.set('searchKeyword', newSearchState.searchKeyword.trim());
+        }
+
+        // 전문위원회 파라미터 설정
         if (newSearchState.specializedCommittee && newSearchState.specializedCommittee !== '전체') {
             params.set('committee', newSearchState.specializedCommittee);
-        } else {
-            params.delete('committee');
         }
 
         const queryString = params.toString();
@@ -71,9 +85,18 @@ const Outline = () => {
 
     const handleTabChange = (tap: TapType) => {
         setCurrentTap(tap);
-        const params = new URLSearchParams(searchParams?.toString());
+        const params = new URLSearchParams();
         params.set('tap', tap);
         params.set('page', '1');
+
+        // 검색 파라미터 유지
+        if (searchKeywordParam) {
+            params.set('searchKeyword', searchKeywordParam);
+        }
+        if (specializedCommitteeParam && specializedCommitteeParam !== '전체') {
+            params.set('committee', specializedCommitteeParam);
+        }
+
         const queryString = params.toString();
         router.push(queryString ? `${path}?${queryString}` : path);
     };
@@ -81,14 +104,31 @@ const Outline = () => {
     const currentPage = Number(searchParams?.get('page')) || 1;
 
     // API 호출
-    const apiParams = useMemo(() => ({
-        cmtType: getCmtType(currentTap),
-        page: currentPage - 1, // API는 0부터 시작
-        size: 10,
-        sort: 'no,desc',
-        searchKeyword: searchKeywordParam || undefined,
-        specializedCommittee: specializedCommitteeParam !== '전체' ? specializedCommitteeParam : undefined,
-    }), [currentPage, currentTap, searchKeywordParam, specializedCommitteeParam]);
+    const apiParams = useMemo(() => {
+        const params: any = {
+            cmtType: getCmtType(currentTap),
+            page: currentPage - 1, // API는 0부터 시작
+            size: 10,
+            sort: 'no,desc',
+        };
+
+        // 검색어 파라미터
+        if (searchKeywordParam && searchKeywordParam.trim()) {
+            params.searchKeyword = searchKeywordParam.trim();
+        }
+
+        // 전문위원회 파라미터 - URL에서 읽은 값이 있고 '전체'가 아니면 전달
+        if (specializedCommitteeParam && specializedCommitteeParam.trim() && specializedCommitteeParam !== '전체') {
+            params.specializedCommittee = specializedCommitteeParam.trim();
+        }
+
+        // 디버깅용 로그
+        if (process.env.NODE_ENV === 'development') {
+            console.log('📡 [Outline] API 파라미터:', params);
+        }
+
+        return params;
+    }, [currentPage, currentTap, searchKeywordParam, specializedCommitteeParam]);
 
     const { data, isLoading, isError } = useGetOverviewList(apiParams);
 
@@ -103,22 +143,25 @@ const Outline = () => {
     const totalCount = data?.overviewList?.totalElements || 0;
     const totalPages = data?.overviewList?.totalPages || 0;
 
+    // cmtType 계산
+    const cmtType = useMemo(() => getCmtType(currentTap), [currentTap]);
+
     return (
         <>
             <Title>개요 관리</Title>
             <TabSection currentTap={currentTap} onTapChange={handleTabChange} />
-            <SearchSection searchState={searchState} onSubmit={handleSearchSubmit} />
-            <TableSection 
-                data={overviewList} 
-                totalCount={totalCount} 
+            <SearchSection searchState={searchState} onSubmit={handleSearchSubmit} cmtType={cmtType} />
+            <TableSection
+                data={overviewList}
+                totalCount={totalCount}
                 isLoading={isLoading}
                 isError={isError}
             />
-            <BottomSection 
-                currentPage={currentPage} 
-                onPageChange={onPageChange} 
-                renderCount={overviewList.length} 
-                totalCount={totalPages} 
+            <BottomSection
+                currentPage={currentPage}
+                onPageChange={onPageChange}
+                renderCount={overviewList.length}
+                totalCount={totalPages}
             />
         </>
     );

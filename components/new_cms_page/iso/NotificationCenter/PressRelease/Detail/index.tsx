@@ -45,6 +45,18 @@ const NotificationPressReleaseDetail = () => {
     const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
     const [fileList, setFileList] = useState<FileInfo[]>([]);
 
+    // 현재 날짜 가져오기 (YYYY-MM-DD 형식)
+    const getCurrentDate = () => {
+        const today = new Date();
+        return today.toISOString().split('T')[0];
+    };
+
+    // 날짜 포맷팅 (ISO 형식을 YYYY-MM-DD로 변환)
+    const formatDate = (dateString: string) => {
+        if (!dateString) return getCurrentDate();
+        return dateString.split('T')[0];
+    };
+
     const { data: boardDetail, isLoading } = useBoardDetail({
         boardId: boardId || '',
         siteCodeId: ISO_SITE_CODE_ID,
@@ -108,9 +120,7 @@ const NotificationPressReleaseDetail = () => {
             return;
         }
 
-        const screenTypeValue =
-            PRESS_RELEASE_SCREEN_TYPE_LABEL_TO_VALUE[formData.classification] ?? PRESS_RELEASE_SCREEN_TYPE_LABEL_TO_VALUE[DEFAULT_PRESS_RELEASE_SCREEN_TYPE_LABEL];
-
+        // Notice와 동일하게 빈 문자열로 전송 (서버에서 CMS로 기본값 처리)
         insertBoard.mutate(
             {
                 siteCodeId: ISO_SITE_CODE_ID,
@@ -120,7 +130,7 @@ const NotificationPressReleaseDetail = () => {
                 potShowFlag: formData.visible === '표출' ? 'Y' : 'N',
                 pinnedFlag: formData.topFixed === '고정' ? 'Y' : 'N',
                 secretFlag: 'N',
-                screenType: screenTypeValue,
+                screenType: '', // 빈 값이라도 전송 (서버에서 CMS로 기본값 처리)
                 files: selectedFiles.length ? selectedFiles : undefined,
             },
             {
@@ -143,9 +153,7 @@ const NotificationPressReleaseDetail = () => {
             return;
         }
 
-        const screenTypeValue =
-            PRESS_RELEASE_SCREEN_TYPE_LABEL_TO_VALUE[formData.classification] ?? PRESS_RELEASE_SCREEN_TYPE_LABEL_TO_VALUE[DEFAULT_PRESS_RELEASE_SCREEN_TYPE_LABEL];
-
+        // Notice와 동일하게 빈 문자열로 전송 (서버에서 CMS로 기본값 처리)
         updateBoard.mutate(
             {
                 boardId,
@@ -154,7 +162,7 @@ const NotificationPressReleaseDetail = () => {
                 potShowFlag: formData.visible === '표출' ? 'Y' : 'N',
                 pinnedFlag: formData.topFixed === '고정' ? 'Y' : 'N',
                 secretFlag: 'N',
-                screenType: screenTypeValue,
+                screenType: '', // 빈 값이라도 전송 (서버에서 CMS로 기본값 처리)
             },
             {
                 onSuccess: () => {
@@ -199,7 +207,7 @@ const NotificationPressReleaseDetail = () => {
                     </FormField>
                 )}
                 <FormField label="등록일">
-                    {isCreate ? '-' : boardDetail?.createdDate?.split('T')[0] || '-'}
+                    {isCreate ? getCurrentDate() : formatDate(boardDetail?.createdDate || '')}
                 </FormField>
                 <FormField label="분류" isRequired>
                     <Dropdown
@@ -259,8 +267,8 @@ const NotificationPressReleaseDetail = () => {
                     />
                     {!isCreate && fileList.length > 0 && (
                         <ul className="mt-2 flex flex-col gap-1 text-sm text-[#1E2124]">
-                            {fileList.map((file) => (
-                                <li key={file.fileId}>{file.fileName}</li>
+                            {fileList.map((file, index) => (
+                                <li key={file.fileNo || index}>{file.fileName || '-'}</li>
                             ))}
                         </ul>
                     )}

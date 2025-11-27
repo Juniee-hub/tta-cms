@@ -3,53 +3,53 @@ import { useEffect, useState } from 'react';
 import { SectionTitle } from '@/components/new_cms/stc/text';
 import { TitleLeftTable, DataContent, RowContainer, GrayLabelContent } from '@/components/new_cms/stc/table';
 import Button from '@/components/ui/new-cms/Button';
-import { SearchMemberModal } from '@/components/new_cms/stc/modal';
-import { useSearchParams } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+import SearchMemberModal from './modals/SearchMemberModal';
+import axios from '@/lib/axios';
+import { useMutation } from '@tanstack/react-query';
 
 const TITLE = ` 연락책임자`;
 
-export default function ContactOfficerSection() {
-    const searchParams = useSearchParams();
-    const pk = searchParams.get('pk');
-    const proposeNo = searchParams.get('proposeNo');
-
+interface Props {
+    pk: string;
+    proposeNo: string;
+    proposalDetail: any;
+}
+export default function ContactOfficerSection({ pk, proposeNo, proposalDetail }: Props) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [data, setData] = useState(`성명 (표출)`);
-    const onClickResetButton = () => {
+
+    const { mutateAsync: resetPinMutation } = useMutation({
+        mutationFn: async (data: any) => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/pin/reset`;
+            const response = await axios.post(apiUrl, data);
+            return response.data.body;
+        },
+    })
+
+
+    const onClickResetButton = async () => {
         //TODO: 클릭 시 PIN 번호 111111 지정
+        try {
+            await resetPinMutation({
+                pk: pk,
+                proposeNo: proposeNo,
+            })
+
+            alert('PIN 번호가 초기화되었습니다.');
+        } catch (error) {
+            console.error(error);
+        }
     };
     const onClickSearchButton = () => {
         setIsModalOpen(true);
     };
 
-    const {
-        data: proposalDetail,
-        isLoading,
-        refetch,
-    } = useQuery({
-        queryKey: ['standard-submit-proposal-detail', pk, proposeNo],
-        queryFn: async () => {
-            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/dtl`;
-            const response = await axios.post(apiUrl, {
-                pk,
-                proposeNo,
-                // 상세조회
-                printSel: 'propose'
-            });
-
-            return response.data.body;
-        },
-        // select: (data) => data.body.list.map((item) => ({
-        //     ...item,
-        //     id: item.pk
-        // })),
-    });
 
     useEffect(() => {
         setIsModalOpen(false);
     }, [data]);
+
+
 
     const TABLE_DATA = [
         {
@@ -145,6 +145,7 @@ export default function ContactOfficerSection() {
             ),
         },
     ];
+
     return (
         <div>
             <SectionTitle

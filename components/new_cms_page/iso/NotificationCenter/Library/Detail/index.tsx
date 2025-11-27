@@ -36,6 +36,18 @@ const NotificationLibraryDetail = () => {
     const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
     const [fileList, setFileList] = useState<FileInfo[]>([]);
 
+    // 현재 날짜 가져오기 (YYYY-MM-DD 형식)
+    const getCurrentDate = () => {
+        const today = new Date();
+        return today.toISOString().split('T')[0];
+    };
+
+    // 날짜 포맷팅 (ISO 형식을 YYYY-MM-DD로 변환)
+    const formatDate = (dateString: string) => {
+        if (!dateString) return getCurrentDate();
+        return dateString.split('T')[0];
+    };
+
     const { data: boardDetail, isLoading } = useBoardDetail({
         boardId: boardId || '',
         siteCodeId: ISO_SITE_CODE_ID,
@@ -180,7 +192,7 @@ const NotificationLibraryDetail = () => {
                     </FormField>
                 )}
                 <FormField label="등록일">
-                    {isCreate ? '-' : boardDetail?.createdDate?.split('T')[0] || '-'}
+                    {isCreate ? getCurrentDate() : formatDate(boardDetail?.createdDate || '')}
                 </FormField>
                 <FormField label="제목" isRequired>
                     <Input
@@ -231,8 +243,8 @@ const NotificationLibraryDetail = () => {
                     />
                     {!isCreate && fileList.length > 0 && (
                         <ul className="mt-2 flex flex-col gap-1 text-sm text-[#1E2124]">
-                            {fileList.map((file) => (
-                                <li key={file.fileId}>{file.fileName}</li>
+                            {fileList.map((file, index) => (
+                                <li key={file.fileNo || index}>{file.fileName || '-'}</li>
                             ))}
                         </ul>
                     )}

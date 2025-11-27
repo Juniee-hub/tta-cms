@@ -390,7 +390,7 @@ export const menuData = [
             {
                 label: '알림마당 관리',
                 subSubmenu: [
-                    { label: '공지사항', href: '/apps/ISO/notification-center/notice' },
+                    { label: '공지사항', href: ISO.NOTIFICATION_CENTER.NOTICE },
                     { label: '보도자료/행사', href: ISO.NOTIFICATION_CENTER.PRESS_RELEASE },
                     { label: '자료실', href: ISO.NOTIFICATION_CENTER.LIBRARY },
                     { label: 'FAQ', href: ISO.NOTIFICATION_CENTER.FAQ },

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import TabSection from './TabSection';
 import { TapType } from '..';
@@ -34,8 +34,8 @@ const pickDisplayValue = (...values: Array<string | number | null | undefined>) 
 };
 
 const formatTenureRange = (...dates: Array<string | null | undefined>) => {
-    const start = formatDate(dates[0]);
-    const end = formatDate(dates[1]);
+    const start = formatDate(dates[0] || undefined);
+    const end = formatDate(dates[1] || undefined);
 
     if (start === '-' && end === '-') {
         return '-';
@@ -60,16 +60,33 @@ const buildNameWithPosition = (nameValue: string, positionValue: string) => {
 
 const OutlineDetail = () => {
     const params = useParams();
+    const searchParams = useSearchParams();
     const id = params?.id as string;
     const router = useRouter();
     const { toast } = useToast();
 
-    const [currentTap, setCurrentTap] = useState<TapType>('JTC1');
+    // URL에서 tap 파라미터 읽기
+    const tapParam = searchParams?.get('tap') || null;
+    const initialTap = tapParam === 'ISO' || tapParam === 'IEC' || tapParam === 'JTC1' ? (tapParam as TapType) : 'JTC1';
+    const [currentTap, setCurrentTap] = useState<TapType>(initialTap);
+
+    // Tab Type을 cmtType으로 변환하는 함수
+    const getCmtType = (tapType: TapType): 'A' | 'B' | 'C' => {
+        const cmtTypeMap: Record<TapType, 'A' | 'B' | 'C'> = {
+            JTC1: 'A',
+            ISO: 'B',
+            IEC: 'C',
+        };
+        return cmtTypeMap[tapType];
+    };
+
     const [content, setContent] = useState<string>('');
     const [isUpdating, setIsUpdating] = useState(false);
 
-    // API 호출
-    const { data, isLoading, isError, error } = useGetOverviewDetails(id);
+    // API 호출 - id는 no 값, cmtType도 함께 전달
+    const cmtType = getCmtType(currentTap);
+    const validId = id || '';
+    const { data, isLoading, isError, error } = useGetOverviewDetails(validId, cmtType);
 
     useEffect(() => {
         if (isError) {

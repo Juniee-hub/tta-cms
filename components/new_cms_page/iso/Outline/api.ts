@@ -75,15 +75,32 @@ export const useGetOverviewList = (params: OverviewListParams) => {
             // Next.js 프록시를 통한 API 호출
             const endpoint = '/api/iso/overviewManage/GetOverviewList';
 
+            // 빈 값 제거한 파라미터 생성
+            const cleanParams: any = {
+                cmtType: params.cmtType,
+                page: params.page,
+                size: params.size,
+                sort: params.sort,
+            };
+
+            if (params.searchKeyword && params.searchKeyword.trim()) {
+                cleanParams.searchKeyword = params.searchKeyword.trim();
+            }
+
+            if (params.specializedCommittee && params.specializedCommittee.trim()) {
+                cleanParams.specializedCommittee = params.specializedCommittee.trim();
+            }
+
             if (process.env.NODE_ENV === 'development') {
                 console.log('📋 [useGetOverviewList] 요청 시작:', {
                     endpoint,
-                    params,
+                    originalParams: params,
+                    cleanParams,
                 });
             }
 
             const response = await axios.get<OverviewListResponse>(endpoint, {
-                params,
+                params: cleanParams,
             });
 
             if (process.env.NODE_ENV === 'development') {
@@ -179,25 +196,32 @@ export interface OverviewDetailsResponse {
 
 /**
  * 개요관리 상세 조회 Hook
+ * @param no - 목록조회에서 조회되는 no 값
+ * @param cmtType - 위원회 타입 (A: JTC1, B: ISO, C: IEC)
  */
-export const useGetOverviewDetails = (tbExpCmtRef: string | number) => {
+export const useGetOverviewDetails = (no: string | number, cmtType?: 'A' | 'B' | 'C') => {
     return useQuery<OverviewDetailsResult, Error>({
-        queryKey: ['overviewDetails', tbExpCmtRef],
+        queryKey: ['overviewDetails', no, cmtType],
         queryFn: async () => {
             // Next.js 프록시를 통한 API 호출
             const endpoint = '/api/iso/overviewManage/GetOverviewDetails';
 
+            const params: any = { no };
+            if (cmtType) {
+                params.cmtType = cmtType;
+            }
+
             if (process.env.NODE_ENV === 'development') {
                 console.log('📄 [useGetOverviewDetails] 요청 시작:', {
                     endpoint,
-                    tbExpCmtRef,
-                    fullUrl: `${endpoint}?tbExpCmtRef=${tbExpCmtRef}`,
+                    params,
+                    fullUrl: `${endpoint}?${new URLSearchParams(params).toString()}`,
                 });
             }
 
             try {
                 const response = await axios.get<OverviewDetailsResponse>(endpoint, {
-                    params: { tbExpCmtRef },
+                    params,
                 });
 
                 if (process.env.NODE_ENV === 'development') {
@@ -243,7 +267,7 @@ export const useGetOverviewDetails = (tbExpCmtRef: string | number) => {
                     message: error.message,
                     response: error.response?.data,
                     status: error.response?.status,
-                    tbExpCmtRef,
+                    no,
                 });
 
                 // 백엔드에서 반환한 에러 메시지가 있으면 사용
@@ -259,7 +283,7 @@ export const useGetOverviewDetails = (tbExpCmtRef: string | number) => {
                 throw enhancedError;
             }
         },
-        enabled: !!tbExpCmtRef,
+        enabled: !!no && !!cmtType,
         retry: false, // 400 에러는 재시도하지 않음
         throwOnError: false, // 에러 발생 시 예외를 던지지 않음 (isError 상태로만 관리)
     });

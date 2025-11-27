@@ -67,27 +67,27 @@ const menuData: MenuItem[] = [
     },
     {
         id: '12',
-        label: '알림마당-공지사항',
+        label: '알림마당 관리-공지사항',
         href: ISO.NOTIFICATION_CENTER.NOTICE,
     },
     {
         id: '13',
-        label: '알림마당-보도자료/행사',
+        label: '알림마당 관리-보도자료/행사',
         href: ISO.NOTIFICATION_CENTER.PRESS_RELEASE,
     },
     {
         id: '14',
-        label: '알림마당-자료실',
+        label: '알림마당 관리-자료실',
         href: ISO.NOTIFICATION_CENTER.LIBRARY,
     },
     {
         id: '15',
-        label: '알림마당-FAQ',
+        label: '알림마당 관리-FAQ',
         href: ISO.NOTIFICATION_CENTER.FAQ,
     },
     {
         id: '16',
-        label: '알림마당-Q&A',
+        label: '알림마당 관리-Q&A',
         href: ISO.NOTIFICATION_CENTER.QNA,
     },
     {

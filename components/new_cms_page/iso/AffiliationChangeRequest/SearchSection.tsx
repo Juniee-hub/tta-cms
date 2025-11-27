@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -6,16 +9,25 @@ import { AFFILIATION_CHANGE_REQUEST } from '@/lib/data/iso/dropdown';
 
 interface Props {
     searchState: SearchType;
-    onSearchChange: (key: keyof SearchType, value: string) => void;
-    onSubmit: () => void;
+    onSubmit: (searchState: SearchType) => void;
 }
 
-const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
+const SearchSection = ({ searchState, onSubmit }: Props) => {
+    const [localSearchState, setLocalSearchState] = useState<SearchType>(searchState);
+
+    useEffect(() => {
+        setLocalSearchState(searchState);
+    }, [searchState]);
+
     const labelHandler = (value: string, label: string) => {
         if (!value || value === '전체' || value === '') {
             return label;
         }
         return `${value}`;
+    };
+
+    const handleSubmit = () => {
+        onSubmit(localSearchState);
     };
 
     return (
@@ -26,15 +38,25 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     label="상태"
                     width="w-[160px]"
                     items={AFFILIATION_CHANGE_REQUEST.STATE}
-                    currentValue={searchState.status || '전체'}
-                    onChangeValue={(value) => onSearchChange('status', value)}
+                    currentValue={localSearchState.status || '전체'}
+                    onChangeValue={(value) =>
+                        setLocalSearchState((prev) => ({
+                            ...prev,
+                            status: value,
+                        }))
+                    }
                 />
                 <Dropdown
-                    label={labelHandler(searchState.memberType, '회원구분')}
+                    label={labelHandler(localSearchState.memberType, '회원구분')}
                     width="w-[160px]"
                     items={AFFILIATION_CHANGE_REQUEST.MEMBER_TYPE}
-                    currentValue={searchState.memberType || '전체'}
-                    onChangeValue={(value) => onSearchChange('memberType', value)}
+                    currentValue={localSearchState.memberType || '전체'}
+                    onChangeValue={(value) =>
+                        setLocalSearchState((prev) => ({
+                            ...prev,
+                            memberType: value,
+                        }))
+                    }
                 />
             </div>
 
@@ -43,14 +65,35 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
             <div className="flex w-full gap-[10px] *:h-11">
                 <h3 className="w-[52px] place-content-center text-[15px] font-bold">검색</h3>
                 <Dropdown
-                    label={labelHandler(searchState.keyword, '전체')}
+                    label={labelHandler(localSearchState.keyword, '전체')}
                     width="w-[160px]"
                     items={AFFILIATION_CHANGE_REQUEST.KEYWORD}
-                    currentValue={searchState.keyword || '전체'}
-                    onChangeValue={(value) => onSearchChange('keyword', value)}
+                    currentValue={localSearchState.keyword || '전체'}
+                    onChangeValue={(value) =>
+                        setLocalSearchState((prev) => ({
+                            ...prev,
+                            keyword: value,
+                        }))
+                    }
                 />
-                <Input name="searchValue" placeholder="검색어를 입력하세요." className="flex-[1_0_0]" value={searchState.searchValue} onChange={(e) => onSearchChange('searchValue', e.target.value)} />
-                <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
+                <Input
+                    name="searchValue"
+                    placeholder="검색어를 입력하세요."
+                    className="flex-[1_0_0]"
+                    value={localSearchState.searchValue}
+                    onChange={(e) =>
+                        setLocalSearchState((prev) => ({
+                            ...prev,
+                            searchValue: e.target.value,
+                        }))
+                    }
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            handleSubmit();
+                        }
+                    }}
+                />
+                <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={handleSubmit}>
                     검색
                 </Button>
             </div>

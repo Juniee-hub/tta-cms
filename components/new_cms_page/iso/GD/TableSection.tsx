@@ -40,7 +40,7 @@ const MEMBER_TYPE_LABELS: Record<string, string> = {
 const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSelectedRows, loading, searchState }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
-    const allRowIds = gdList.map((data) => data.gdId);
+    const allRowIds = gdList.map((data) => data.no.toString());
 
     const { toast } = useToast();
     const { downloadExcel } = useDownloadGDExcel();
@@ -229,8 +229,8 @@ const TableSection = ({ gdList, totalCount, selectedRows, handleRowSelect, setSe
                                     key={uniqueKey}
                                     data={rowData}
                                     columns={columns}
-                                    isSelected={selectedRows.includes(data.gdId.toString())}
-                                    onSelect={(id: string | number) => handleRowSelect(id.toString())}
+                                    isSelected={selectedRows.includes(data.no.toString())}
+                                    onSelect={(id: string | number) => handleRowSelect(data.no.toString())}
                                     isUnClickable
                                 />
                             );

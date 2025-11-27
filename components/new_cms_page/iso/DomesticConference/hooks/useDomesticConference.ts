@@ -87,19 +87,36 @@ export const useUpdateDomesticMeeting = () => {
     return useMutation({
         mutationFn: (params: UpdateDomesticMeetingParams) => domesticConferenceApi.updateDomesticMeeting(params),
         onSuccess: (data, variables) => {
-            console.log('✅ [useUpdateDomesticMeeting] 수정 완료');
+            console.log('📝 [useUpdateDomesticMeeting] API 응답:', data);
             const isCreate = !variables.no;
-            alert(isCreate ? '회의 정보가 등록되었습니다.' : '회의 정보가 수정되었습니다.');
 
-            // 목록 및 상세 정보 캐시 무효화
-            queryClient.invalidateQueries({ queryKey: ['domesticConference', 'meetingList'] });
-            if (!isCreate) {
-                queryClient.invalidateQueries({ queryKey: ['domesticConference', 'detail', variables.no] });
+            // resultMsg 확인하여 실제 성공 여부 판단
+            const resultMsg = data?.result?.resultMsg || '';
+            const isSuccess = data.status === 200 &&
+                resultMsg &&
+                !resultMsg.includes('오류') &&
+                !resultMsg.includes('실패') &&
+                !resultMsg.toLowerCase().includes('error') &&
+                !resultMsg.toLowerCase().includes('fail');
+
+            if (isSuccess) {
+                console.log('✅ [useUpdateDomesticMeeting] 성공');
+                alert(resultMsg || (isCreate ? '회의 정보가 등록되었습니다.' : '회의 정보가 수정되었습니다.'));
+
+                // 목록 및 상세 정보 캐시 무효화
+                queryClient.invalidateQueries({ queryKey: ['domesticConference', 'meetingList'] });
+                if (!isCreate) {
+                    queryClient.invalidateQueries({ queryKey: ['domesticConference', 'detail', variables.no] });
+                }
+            } else {
+                console.error('❌ [useUpdateDomesticMeeting] API 오류 응답:', resultMsg);
+                alert(resultMsg || (isCreate ? '회의 정보 등록에 실패했습니다.' : '회의 정보 수정에 실패했습니다.'));
             }
         },
-        onError: (error) => {
-            console.error('❌ [useUpdateDomesticMeeting] 수정 실패:', error);
-            alert('회의 정보 수정에 실패했습니다.');
+        onError: (error: any) => {
+            console.error('❌ [useUpdateDomesticMeeting] 네트워크 오류:', error);
+            const errorMsg = error?.response?.data?.result?.resultMsg || error?.message || '회의 정보 처리 중 오류가 발생했습니다.';
+            alert(errorMsg);
         },
     });
 };

@@ -124,35 +124,24 @@ const CodeManagementCodeGroup = () => {
         [searchKeywordParam],
     );
 
-    // 백엔드가 어떤 필드를 쓰든 맞도록 여러 키로 전달
+    // 검색 파라미터 생성
     const getGroupCodeSearchParams = () => {
         if (!trimmedSearchKeyword) return {};
 
-        // 검색조건: 전체
+        // 검색조건: 전체 - groupCode와 categoryName으로 검색 (백엔드가 OR 조건으로 처리)
         if (searchOptionParam === '전체') {
             return {
                 groupCode: trimmedSearchKeyword,
-                groupName: trimmedSearchKeyword,
-                categoryCode: trimmedSearchKeyword,
                 categoryName: trimmedSearchKeyword,
             };
         }
 
-        // 검색조건: 코드그룹명
+        // 검색조건: 코드그룹명 - categoryName으로 검색
         if (searchOptionParam === '코드그룹명') {
             return {
-                groupName: trimmedSearchKeyword,
                 categoryName: trimmedSearchKeyword,
             };
         }
-
-        // (필요하면 코드그룹코드 옵션 추가)
-        // if (searchOptionParam === '코드그룹코드') {
-        //     return {
-        //         groupCode: trimmedSearchKeyword,
-        //         categoryCode: trimmedSearchKeyword,
-        //     };
-        // }
 
         return {};
     };
@@ -225,8 +214,17 @@ const CodeManagementCodeGroup = () => {
     const onSubmit = () => {
         const trimmedKeyword = searchState.searchKeyword.trim();
         const nextParams = new URLSearchParams();
+
+        // 검색 시 페이지는 1로 초기화
         nextParams.set('page', '1');
+
+        // 검색조건
         nextParams.set('searchOption', searchState.searchOption);
+
+        // 정렬 값 유지
+        nextParams.set('sortCount', sortCountParam);
+        nextParams.set('sortKeyword', sortKeywordParam);
+        nextParams.set('sortType', sortTypeParam);
 
         if (trimmedKeyword) {
             nextParams.set('searchKeyword', trimmedKeyword);

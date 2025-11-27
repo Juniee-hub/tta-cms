@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
 import TableHeaderCell from '@/components/new_cms/common/table/TableHeaderCell';
@@ -148,6 +147,11 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
 
     useEffect(() => {
         if (isFileType) {
+            // agenda 타입의 경우, 파일 업로드 후 즉시 화면에 표시되도록 하기 위해
+            // data prop이 비어있고 fileRows에 파일이 있으면 초기화하지 않음
+            if (type === 'agenda' && (!data || (Array.isArray(data) && data.length === 0)) && fileRows.length > 0) {
+                return; // 업로드된 파일이 있으면 data prop 초기화 무시
+            }
             const normalized = normalizeFileRows(data);
             setFileRows(normalized);
             setCurrentGroupId(normalized[0]?.groupId);
@@ -159,11 +163,22 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
     }, [data, isFileType]);
 
     const handleOpenFileDialog = () => {
+        console.log('📂 [handleOpenFileDialog] 호출됨', {
+            fileRowsLength: fileRows.length,
+            fileInputRef: fileInputRef.current,
+            type,
+        });
+
         if (fileRows.length >= MAX_FILE_COUNT) {
             alert(`첨부파일은 최대 ${MAX_FILE_COUNT}개까지 등록 가능합니다.`);
             return;
         }
-        fileInputRef.current?.click();
+
+        if (fileInputRef.current) {
+            fileInputRef.current.click();
+        } else {
+            console.error('❌ fileInputRef가 null입니다.');
+        }
     };
 
     const handleFileInputChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -188,6 +203,7 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
                     siteCodeId: '10',
                     entity: 'COMMON',
                     type: 'ATTA',
+                    creator: 'admin',
                 });
                 const newGroupId = uploadResult.groupId || currentGroupId;
 
@@ -233,7 +249,10 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
         }
 
         try {
-            const { blob, fileName } = await downloadFile({ groupId: currentGroupId, zip: 'Y' });
+            const { blob, fileName } = await downloadFile({
+                groupId: currentGroupId,
+                type: 'commonZip'
+            });
             const downloadName = fileName || `${title.replace(/\s+/g, '_')}.zip`;
             const url = URL.createObjectURL(blob);
             const anchor = document.createElement('a');
@@ -251,7 +270,15 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
 
     const handleFileDownload = async (row: FileRow) => {
         try {
-            const { blob, fileName } = await downloadFile({ fileId: row.fileId, groupId: row.groupId });
+            if (!row.fileId) {
+                alert('파일 ID가 없습니다.');
+                return;
+            }
+
+            const { blob, fileName } = await downloadFile({
+                fileId: row.fileId,
+                type: 'common'
+            });
             const downloadName = fileName || row.name;
             const url = URL.createObjectURL(blob);
             const anchor = document.createElement('a');
@@ -293,14 +320,14 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
             prev.map((item, index) =>
                 index === currentRowIndex
                     ? {
-                          ...item,
-                          user_id: row.userId,
-                          name: row.committeeName,
-                          phone: row.phone,
-                          email: row.email,
-                          affiliation: row.affiliation,
-                          position: row.position,
-                      }
+                        ...item,
+                        user_id: row.userId,
+                        name: row.committeeName,
+                        phone: row.phone,
+                        email: row.email,
+                        affiliation: row.affiliation,
+                        position: row.position,
+                    }
                     : item
             )
         );
@@ -329,21 +356,21 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
 
     const rowsToRender = isFileType
         ? fileRows.map((row) => ({
-              name: row.name,
-              extension: row.extension,
-              type: row.type,
-              size: row.size,
-              downloadCount: row.downloadCount,
-              download: row.download,
-              delete: row.delete,
-          }))
+            name: row.name,
+            extension: row.extension,
+            type: row.type,
+            size: row.size,
+            downloadCount: row.downloadCount,
+            download: row.download,
+            delete: row.delete,
+        }))
         : registrantRows;
 
     const tableColumns = columnsMap[type];
 
-    const TitleSection = () => {
-        if (isFileType) {
-            return (
+    return (
+        <>
+            {isFileType && (
                 <section className="flex w-full flex-col">
                     <SubTitle>{title}</SubTitle>
                     <div className="flex w-full items-center justify-between gap-[10px]">
@@ -358,32 +385,23 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
                             <input
                                 ref={fileInputRef}
                                 type="file"
+                                multiple
                                 className="hidden"
                                 onChange={handleFileInputChange}
                             />
                         </div>
                     </div>
                 </section>
-            );
-        }
+            )}
 
-        if (type === 'contributionRegistrant') {
-            return (
+            {type === 'contributionRegistrant' && (
                 <section className="mt-[20px] flex w-full items-center justify-between">
                     <SubTitle>{title}</SubTitle>
                     <Button width="w-[113px]" fontWeight="bold" variant="navy" onClick={handleAddRegistrant}>
                         기고자 추가
                     </Button>
                 </section>
-            );
-        }
-
-        return null;
-    };
-
-    return (
-        <>
-            <TitleSection />
+            )}
             <section className="mt-[10px] flex flex-col gap-[15px] self-stretch">
                 <table className="w-full table-fixed">
                     <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
@@ -423,11 +441,6 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
                     />
                 )}
             </section>
-            {type === 'outcome' && (
-                <div className="mt-[10px] flex size-[140px] items-center justify-center overflow-hidden rounded-lg bg-[#F6F9FA]">
-                    <Image src="/assets/newIcon/preview.svg" alt="file" width={50} height={50} />
-                </div>
-            )}
         </>
     );
 };

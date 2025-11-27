@@ -72,8 +72,8 @@ const GD = () => {
         router.push(`${ISO.GD}?page=${pageNumber}`);
     };
 
-    const handleRowSelect = (id: string) => {
-        setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
+    const handleRowSelect = (no: string) => {
+        setSelectedRows((prev) => (prev.includes(no) ? prev.filter((rowNo) => rowNo !== no) : [...prev, no]));
     };
 
     return (

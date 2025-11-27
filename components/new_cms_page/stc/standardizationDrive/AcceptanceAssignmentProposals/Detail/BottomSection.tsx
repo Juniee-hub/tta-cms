@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
 import { AddRequestModal, PrintModal, HistoryModal } from '@/components/new_cms/stc/modal';
 import { BottomContainer } from '@/components/new_cms/stc/container';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import { PrintData } from '@/components/new_cms/stc/modal/PrintModal';
 
@@ -65,6 +65,18 @@ export default function BottomSection() {
         })),
     });
 
+    const { mutateAsync: addRequestMutation } = useMutation({
+        mutationFn: async (requestReason: string) => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/dtl/desc/print/supplement`;
+            const response = await axios.post(apiUrl, {
+                pk,
+                proposeNo,
+                requestReason,
+            });
+            return response.data.body;
+        },
+    })
+
 
     // 일괄출력을 위한 데이터 초기화
     useEffect(() => {
@@ -92,8 +104,12 @@ export default function BottomSection() {
 
     }, [proposalDetailDescPrint])
 
-
-
+    const handleRequestSave = async (requestReason: string) => {
+        const result = await addRequestMutation(requestReason);
+        if (result) {
+            setIsAddRequestModalOpen(false);
+        }
+    }
 
     const onClickListButton = () => {
         router.push('/stc/standardizationDrive/acceptanceAssignmentProposals');
@@ -166,7 +182,7 @@ export default function BottomSection() {
                 }}
             />
 
-            {isAddRequestModalOpen && <AddRequestModal onClose={setIsAddRequestModalOpen} />}
+            {isAddRequestModalOpen && <AddRequestModal onSave={handleRequestSave} onClose={setIsAddRequestModalOpen} />}
             {isHistoryModalOpen && <HistoryModal onClose={setIsHistoryModalOpen} list={proposalDetailHistory} />}
             {isPrintModalOpen && printData && <PrintModal printData={printData} onClose={setIsPrintModalOpen} />}
         </>

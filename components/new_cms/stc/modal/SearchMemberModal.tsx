@@ -3,42 +3,26 @@ import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table';
 
+interface Data {
+    id: string;
+    org: string;
+    clickable: {
+        text: string;
+        onClick: () => void;
+    };
+}
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
     setData: React.Dispatch<SetStateAction<string>>;
+    datas?: Data[];
 }
 
-export default function SearchMemberModal({ onClose, setData }: Props) {
+export default function SearchMemberModal({ onClose, setData, datas = [] }: Props) {
     const columns = [
         { key: 'org', label: '소속', width: 'w-full', className: `text-center` },
         { key: 'clickable', label: '성명', width: 'w-full', className: `text-center` },
     ];
 
-    const mockData = [
-        {
-            org: '(사)한국선',
-            clickable: {
-                text: '김준식',
-                onClick: () => {
-                    setData('김준식');
-                },
-            },
-        },
-        {
-            org: '(사)한국통신학회',
-            clickable: {
-                text: '이해용',
-                onClick: () => {
-                    setData('이해용');
-                },
-            },
-        },
-    ];
-
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
 
     const handleSubmit = () => {
         //TODO: 검색 이벤트 추가
@@ -71,7 +55,7 @@ export default function SearchMemberModal({ onClose, setData }: Props) {
                         </tr>
                     </thead>
                     <tbody>
-                        {mockDataWithId.map((data, idx) => {
+                        {datas.map((data, idx) => {
                             return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
                         })}
                     </tbody>

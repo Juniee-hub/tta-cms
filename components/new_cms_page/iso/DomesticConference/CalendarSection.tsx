@@ -128,7 +128,8 @@ const CalendarSection = ({ listData, totalCount, isLoading }: CalendarSectionPro
     }, [listData, colorMap]);
 
     const filteredEvents = useMemo(() => {
-        if (selectedGroups.length === 0) return [];
+        // selectedGroups가 비어있으면 모든 이벤트 표시 (초기 상태)
+        if (selectedGroups.length === 0) return calendarEvents;
         return calendarEvents.filter((event) => {
             const category = (event.extendedProps as { category?: string })?.category;
             return !category || selectedGroups.includes(category);

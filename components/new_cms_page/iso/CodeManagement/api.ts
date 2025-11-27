@@ -101,6 +101,7 @@ export interface GetCodeListParams {
 export interface GetGroupCodeListParams {
     categoryCode?: string;   // 그룹 코드
     categoryName?: string;   // 그룹명
+    groupCode?: string;      // 그룹 코드 (categoryCode와 동일, API 호환성)
     page: number;
     size: number;
     sort?: string;

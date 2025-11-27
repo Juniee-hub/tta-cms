@@ -78,6 +78,7 @@ const NotificationFAQDetail = () => {
                 boardType: BOARD_TYPE_FAQ,
                 title: formData.question,
                 content: editorContent,
+                answer: editorContent, // FAQ일 경우 answer 필수
                 potShowFlag: formData.visible === '표출' ? 'Y' : 'N',
                 pinnedFlag: formData.topFixed === '고정' ? 'Y' : 'N',
                 secretFlag: 'N',
@@ -107,6 +108,7 @@ const NotificationFAQDetail = () => {
                 boardId,
                 title: formData.question,
                 content: editorContent,
+                answer: editorContent, // FAQ일 경우 answer 필수
                 potShowFlag: formData.visible === '표출' ? 'Y' : 'N',
                 pinnedFlag: formData.topFixed === '고정' ? 'Y' : 'N',
                 secretFlag: 'N',

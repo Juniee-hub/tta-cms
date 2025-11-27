@@ -270,7 +270,10 @@ export const notificationYardApi = {
         if (params.email) {
             formData.append('email', params.email);
         }
-        if (params.answer) {
+        // FAQ(boardType=13)일 경우 answer 필수
+        if (params.boardType === '13' || params.boardType === 13) {
+            formData.append('answer', params.answer || '');
+        } else if (params.answer) {
             formData.append('answer', params.answer);
         }
         if (params.faqClass !== undefined) {
@@ -329,7 +332,8 @@ export const notificationYardApi = {
         if (params.deleteFileIds && params.deleteFileIds.length > 0) {
             queryParams.deleteFileIds = params.deleteFileIds;
         }
-        if (params.answer) {
+        // answer가 undefined가 아닌 경우 항상 전송 (FAQ일 경우 필수)
+        if (params.answer !== undefined) {
             queryParams.answer = params.answer;
         }
         if (params.faqClass !== undefined) {
