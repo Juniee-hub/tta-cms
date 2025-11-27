@@ -22,7 +22,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
         { key: 'proposeName', label: '표준명', width: 'w-full', className: `text-center` },
         { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
         { key: 'dealingName', label: '처리단계', width: 'w-full', className: `text-center` },
-        { key: '', label: '연락책임자', width: 'w-full', className: `text-center` },
+        { key: 'entryName', label: '연락책임자', width: 'w-full', className: `text-center` },
     ];
 
     const onClickSaveExcelButton = () => {

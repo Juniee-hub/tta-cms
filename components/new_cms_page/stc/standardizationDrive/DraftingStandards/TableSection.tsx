@@ -27,7 +27,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
         { key: 'stdSectionName', label: '표준 종류', width: 'w-[130px]', className: `text-center` },
         { key: 'choanName', label: '초안명', width: 'w-[400px]', className: `text-center` },
         { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
-        { key: 'editor', label: '주에디터', width: 'w-full', className: `text-center` },
+        { key: 'draftingStandards', label: '주에디터', width: 'w-full', className: `text-center` },
         { key: 'dealingName', label: '처리단계', width: 'w-full', className: `text-center` },
     ];
 

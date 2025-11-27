@@ -19,13 +19,13 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
         { key: 'rn', label: 'No.', width: 'w-[88px]', className: `text-center` },
         { key: 'kindStdNm', label: '과제구분', width: 'w-[100px]', className: `text-center` },
         { key: 'stdSectionName', label: '표준종류', width: 'w-[100px]', className: `text-center` },
-        { key: '', label: '과제번호', width: 'w-[130px]', className: `text-center` },
+        { key: 'proposeNo', label: '과제번호', width: 'w-[130px]', className: `text-center` },
         { key: 'proposeName', label: '표준명', width: 'w-full', className: `text-center` },
         { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
         { key: 'dealingName', label: '처리단계', width: 'w-[140px]', className: `text-center` },
         { key: '', label: '의견수렴기간', width: 'w-[360px]', className: `text-center` },
         { key: '', label: '의견서', width: 'w-[100px]', className: `text-center` },
-        { key: '', label: '연락책임자', width: 'w-[120px]', className: `text-center` },
+        { key: 'entryName', label: '연락책임자', width: 'w-[120px]', className: `text-center` },
     ];
     const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장

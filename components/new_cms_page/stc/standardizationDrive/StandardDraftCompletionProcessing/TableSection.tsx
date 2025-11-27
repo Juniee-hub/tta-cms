@@ -19,7 +19,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
         { key: 'rn', label: 'No.', width: 'w-[100px]', className: `text-center` },
         { key: 'taskNo', label: '과제번호', width: 'w-full', className: `text-center` },
         { key: 'choanName', label: '초안명', width: 'w-[400px]', className: `text-center` },
-        { key: 'org', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
+        { key: '', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
         { key: 'proposeMan', label: '주에디터', width: 'w-full', className: `text-center` },
         { key: 'dealingName', label: '처리단계', width: 'w-full', className: `text-center` },
     ];
