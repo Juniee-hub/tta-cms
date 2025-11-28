@@ -163,8 +163,53 @@ export const useIseMentoringResultApi = () => {
         });
 
         console.log('✅ [getResultList] 응답 받음:', response.data);
+        console.log('✅ [getResultList] 원본 content:', response.data.result?.resultList?.content);
 
-        return response.data.result.resultList;
+        // 원본 content의 각 항목 상세 출력
+        if (response.data.result?.resultList?.content) {
+            response.data.result.resultList.content.forEach((item: any, index: number) => {
+                console.log(`✅ [getResultList] 원본 항목 ${index}:`, {
+                    mtrgResultSeq: item.mtrgResultSeq,
+                    nm: item.nm,
+                    stu: item.stu,
+                    stu_타입: typeof item.stu,
+                    mtrgActBdwn: item.mtrgActBdwn,
+                });
+            });
+        }
+
+        // 서버가 stu를 한글로 반환하는 경우 숫자로 변환
+        const resultList = response.data.result.resultList;
+        if (resultList?.content) {
+            resultList.content = resultList.content.map(item => {
+                const originalStu = item.stu;
+                // 한글 상태를 숫자로 변환
+                let stuValue = item.stu;
+                if (stuValue === '미선정' || stuValue === '비선정') {
+                    stuValue = '01';
+                } else if (stuValue === '선정' || stuValue === '승인') {
+                    stuValue = '02';
+                } else if (stuValue === '반려') {
+                    stuValue = '03';
+                }
+
+                console.log(`✅ [getResultList] 변환: ${originalStu} -> ${stuValue}`, {
+                    mtrgResultSeq: item.mtrgResultSeq,
+                    nm: item.nm,
+                    originalStu,
+                    convertedStu: stuValue,
+                });
+
+                return {
+                    ...item,
+                    stu: stuValue,
+                };
+            });
+
+            console.log('✅ [getResultList] 변환된 content:', resultList.content);
+        }
+
+        return resultList;
     };
 
     /**
@@ -206,6 +251,16 @@ export const useIseMentoringResultApi = () => {
             endpoint,
             body: params,
         });
+        console.log('✏️ [updateResultList] 요청 body 상세:', JSON.stringify(params, null, 2));
+        console.log('✏️ [updateResultList] updateResultList 배열:', params.updateResultList);
+        params.updateResultList.forEach((item, index) => {
+            console.log(`✏️ [updateResultList] 항목 ${index}:`, {
+                mtrgResultSeq: item.mtrgResultSeq,
+                stu: item.stu,
+                stu_타입: typeof item.stu,
+                apprDd: item.apprDd,
+            });
+        });
 
         const response = await axios.put<UpdateResultListResponse>(endpoint, params, {
             headers: {
@@ -214,6 +269,7 @@ export const useIseMentoringResultApi = () => {
         });
 
         console.log('✅ [updateResultList] 응답 받음:', response.data);
+        console.log('✅ [updateResultList] 응답 상세:', JSON.stringify(response.data, null, 2));
 
         return response.data.result;
     };

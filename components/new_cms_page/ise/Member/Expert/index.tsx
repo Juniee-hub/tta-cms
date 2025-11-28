@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useState, useMemo, useEffect } from 'react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
@@ -36,14 +36,35 @@ const DEFAULT_SEARCH_STATE: SearchType = {
 };
 
 const ExpertManagement = () => {
-    const [currentTap, setCurrentTap] = useState<TapType>('전체');
-    const [searchState, setSearchState] = useState<SearchType>({ ...DEFAULT_SEARCH_STATE });
-    const [appliedSearchState, setAppliedSearchState] = useState<SearchType>({ ...DEFAULT_SEARCH_STATE });
-
     const searchParams = useSearchParams();
+    const router = useRouter();
+    const pathname = usePathname();
+
+    // URL 파라미터에서 검색 조건 읽기
+    const urlSearchState = useMemo<SearchType>(() => {
+        return {
+            searchValue: searchParams?.get('searchValue') || '',
+            sortCount: searchParams?.get('sortCount') || '10개',
+            sortType: searchParams?.get('sortType') || '이름',
+            sortOption: searchParams?.get('sortOption') || '내림차순',
+            memberType: searchParams?.get('memberType') || '전체',
+            state: searchParams?.get('state') || '상태',
+            type: searchParams?.get('type') || '전체',
+        };
+    }, [searchParams]);
+
+    const [currentTap, setCurrentTap] = useState<TapType>('전체');
+    const [searchState, setSearchState] = useState<SearchType>(urlSearchState);
+    const [appliedSearchState, setAppliedSearchState] = useState<SearchType>(urlSearchState);
+
+    // URL 파라미터가 변경될 때 검색 상태 업데이트
+    useEffect(() => {
+        setSearchState(urlSearchState);
+        setAppliedSearchState(urlSearchState);
+    }, [urlSearchState]);
+
     const currentPage = Number(searchParams?.get('page')) || 1;
     const pageSize = parseInt(appliedSearchState.sortCount) || 10;
-    const router = useRouter();
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
@@ -154,17 +175,37 @@ const ExpertManagement = () => {
     const onPageChange = (pageNumber: number) => {
         const params = new URLSearchParams();
         params.set('page', pageNumber.toString());
-        router.push(`${ISE.MEMBER.EXPERT}?${params.toString()}`);
+
+        // 검색 조건 유지
+        if (appliedSearchState.searchValue) params.set('searchValue', appliedSearchState.searchValue);
+        if (appliedSearchState.sortCount) params.set('sortCount', appliedSearchState.sortCount);
+        if (appliedSearchState.sortType) params.set('sortType', appliedSearchState.sortType);
+        if (appliedSearchState.sortOption) params.set('sortOption', appliedSearchState.sortOption);
+        if (appliedSearchState.memberType && appliedSearchState.memberType !== '전체') params.set('memberType', appliedSearchState.memberType);
+        if (appliedSearchState.state && appliedSearchState.state !== '상태') params.set('state', appliedSearchState.state);
+        if (appliedSearchState.type && appliedSearchState.type !== '전체') params.set('type', appliedSearchState.type);
+
+        router.push(`${pathname}?${params.toString()}`);
         setSelectedRows([]);
     };
 
     const onSubmit = () => {
         console.log('🔍 검색 실행:', searchState);
 
-        // 검색 시 첫 페이지로 이동
+        // 검색 시 첫 페이지로 이동하고 검색 조건을 URL에 저장
         const params = new URLSearchParams();
         params.set('page', '1');
-        router.push(`${ISE.MEMBER.EXPERT}?${params.toString()}`);
+
+        // 검색 조건을 URL 파라미터에 저장
+        if (searchState.searchValue) params.set('searchValue', searchState.searchValue);
+        if (searchState.sortCount) params.set('sortCount', searchState.sortCount);
+        if (searchState.sortType) params.set('sortType', searchState.sortType);
+        if (searchState.sortOption) params.set('sortOption', searchState.sortOption);
+        if (searchState.memberType && searchState.memberType !== '전체') params.set('memberType', searchState.memberType);
+        if (searchState.state && searchState.state !== '상태') params.set('state', searchState.state);
+        if (searchState.type && searchState.type !== '전체') params.set('type', searchState.type);
+
+        router.push(`${pathname}?${params.toString()}`);
 
         setSelectedRows([]);
 

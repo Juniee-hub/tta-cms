@@ -30,6 +30,18 @@ const columns = [
 const TableSection = ({ data, totalCount, selectedRows, handleRowSelect, setSelectedRows, isLoading }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
 
+    // 데이터 변경 감지 로그
+    useEffect(() => {
+        console.log('📊 [TableSection] 데이터 변경 감지:', {
+            dataLength: data.length,
+            data: data.map(item => ({
+                mtrgResultSeq: item.mtrgResultSeq,
+                nm: item.nm,
+                stu: item.stu,
+            })),
+        });
+    }, [data]);
+
     // 상태 코드를 한글로 변환
     const getStateLabel = (stu?: string) => {
         if (!stu) {
@@ -38,9 +50,9 @@ const TableSection = ({ data, totalCount, selectedRows, handleRowSelect, setSele
 
         switch (stu) {
             case '01':
-                return '대기';
+                return '미선정';
             case '02':
-                return '승인';
+                return '선정';
             case '03':
                 return '반려';
             default:
@@ -105,9 +117,9 @@ const TableSection = ({ data, totalCount, selectedRows, handleRowSelect, setSele
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
                 <div className="flex gap-3">
-                    <Button 
-                        leftIcon={<NewCmsIconExcel />} 
-                        width="w-[133px]" 
+                    <Button
+                        leftIcon={<NewCmsIconExcel />}
+                        width="w-[133px]"
                         fontWeight="bold"
                         onClick={handleExcelDownload}
                     >
@@ -122,11 +134,11 @@ const TableSection = ({ data, totalCount, selectedRows, handleRowSelect, setSele
                             if (column.key === 'checkbox') {
                                 return (
                                     <TableHeaderCell key={column.key} width={column.width}>
-                                        <CheckBox 
-                                            isSelected={isAllSelected} 
-                                            id={0} 
-                                            content="" 
-                                            onChange={handleSelectAll} 
+                                        <CheckBox
+                                            isSelected={isAllSelected}
+                                            id={0}
+                                            content=""
+                                            onChange={handleSelectAll}
                                             className="w-full"
                                             disabled={tableData.length === 0}
                                         />

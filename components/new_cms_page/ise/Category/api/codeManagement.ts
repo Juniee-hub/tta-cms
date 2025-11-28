@@ -430,18 +430,26 @@ export const useIseCodeManagementApi = () => {
             throw new Error('필수 파라미터가 누락되었습니다.');
         }
 
+        // URL에 query parameter 직접 추가
+        const queryString = new URLSearchParams({
+            cdNm: queryParams.cdNm,
+            codeGrpSeq: queryParams.codeGrpSeq,
+            cd: queryParams.cd,
+        }).toString();
+
+        const fullUrl = `${endpoint}?${queryString}`;
+
         console.log('➕ [insertCode] 요청 시작:', {
             endpoint,
             queryParams,
             originalParams: params,
-            fullUrl: `${endpoint}?cdNm=${encodeURIComponent(queryParams.cdNm)}&codeGrpSeq=${queryParams.codeGrpSeq}&cd=${queryParams.cd}`,
+            fullUrl,
         });
 
-        // POST지만 query parameter로 전송
+        // POST지만 query parameter로 전송 (URL에 직접 추가)
         const response = await axios.post<CodeMutationResponse>(
-            endpoint,
-            null,
-            { params: queryParams }
+            fullUrl,
+            null
         );
 
         console.log('✅ [insertCode] 응답 받음:', response.data);

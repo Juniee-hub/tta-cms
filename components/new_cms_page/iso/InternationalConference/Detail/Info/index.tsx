@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import dayjs from 'dayjs';
 import FormField from '@/components/new_cms/common/form/FormField';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -53,8 +54,14 @@ const WG_ITEMS = [DEFAULT_SELECT, ...INTERNATIONAL_CONFERENCE.WG];
 const formatDateTime = (value: Date | null) => (value ? dayjs(value).format('YYYY-MM-DD HH:mm') : undefined);
 
 const InternationalConferenceDetailInfo = ({ isCreate }: Props) => {
+    const pathname = usePathname();
     const { toast } = useToast();
     const { getCommitteeList } = useIsoCmsCommonApi();
+
+    // URL에서 meetingNo 가져오기 (수정 모드일 때)
+    const pathParts = pathname?.split('/') || [];
+    const meetingNo = pathParts[pathParts.length - 1];
+    const meetingId = meetingNo && meetingNo !== 'create' ? Number(meetingNo) : undefined;
 
     const [isLoading, setIsLoading] = useState(false);
     const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
@@ -192,6 +199,7 @@ const InternationalConferenceDetailInfo = ({ isCreate }: Props) => {
             .join(' ');
 
         const payload: InternationalMeeting = {
+            ...(meetingId && { no: meetingId }), // 수정 모드일 때만 no 포함
             useAt: stateCode,
             tbExpCmtRef: selectedCommitteeId,
             confName: sanitizedName,
@@ -199,8 +207,7 @@ const InternationalConferenceDetailInfo = ({ isCreate }: Props) => {
             confPeriodEnd: confPeriodEndFormatted,
             confType: confTypeCode,
             confAreaRef: confArea || undefined,
-            ptcpPeriodStart: undefined,
-            ptcpPeriodEnd: undefined,
+            // ptcpPeriodStart와 ptcpPeriodEnd는 값이 있을 때만 포함 (현재는 UI에 입력 필드가 없으므로 제외)
         };
 
         setIsLoading(true);

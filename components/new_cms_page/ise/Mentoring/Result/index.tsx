@@ -11,7 +11,7 @@ import { ISE } from '@/constants/routes';
 import { useGetResultList, useUpdateResultList } from '../hooks';
 import { useInsertRejectReason } from '@/components/new_cms_page/ise/common/hooks/useCommonQueries';
 import { useToast } from '@/hooks/use-toast';
-import type { GetResultListParams, UpdateResultListParams } from '../api/mentoringResult';
+import type { UpdateResultListParams } from '../api/mentoringResult';
 
 export interface SearchType {
     searchValue: string;
@@ -90,26 +90,28 @@ const MentoringResult = () => {
     // 결과 목록 조회
     const { data: resultData, isLoading, refetch } = useGetResultList(queryParams);
 
-    // ✅ API 응답 로깅
-    console.log('📊 [MentoringResult] API 응답:', {
-        content: resultData?.content,
-        totalElements: resultData?.totalElements,
-        totalPages: resultData?.totalPages,
-    });
+    // ✅ 기존 데이터 로깅
+    useEffect(() => {
+        if (resultData?.content && resultData.content.length > 0) {
+            console.log('📊 [MentoringResult] ========== 기존 데이터 ==========');
+            console.log('📊 [MentoringResult] 전체 데이터:', resultData);
+            console.log('📊 [MentoringResult] 총 개수:', resultData.totalElements);
+            console.log('📊 [MentoringResult] 총 페이지:', resultData.totalPages);
 
-    // ✅ 각 항목의 mtrgResultSeq 출력
-    if (resultData?.content && resultData.content.length > 0) {
-        const availableData = resultData.content.map(item => ({
-            seq: item.mtrgResultSeq,
-            name: item.nm,
-            status: item.stu,
-            date: item.regDd
-        }));
-        console.log('📋 [MentoringResult] 사용 가능한 mtrgResultSeq 목록:', availableData);
-        console.table(availableData); // 테이블 형태로 출력
-    } else {
-        console.warn('⚠️ [MentoringResult] content가 비어있습니다. 검색 조건을 확인하세요.');
-    }
+            const dataList = resultData.content.map(item => ({
+                mtrgResultSeq: item.mtrgResultSeq,
+                nm: item.nm,
+                stu: item.stu,
+                mtrgActBdwn: item.mtrgActBdwn,
+                regDd: item.regDd,
+            }));
+            console.log('📋 [MentoringResult] 데이터 목록:', dataList);
+            console.table(dataList);
+            console.log('📊 [MentoringResult] =================================');
+        } else {
+            console.warn('⚠️ [MentoringResult] content가 비어있습니다.');
+        }
+    }, [resultData]);
 
     // 결과 목록 수정 mutation
     const updateResultMutation = useUpdateResultList();
@@ -135,11 +137,240 @@ const MentoringResult = () => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
 
+    const getCurrentTimestamp = () => {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    };
+
     const isSuccessResponse = (message?: string) => {
         if (!message) return true;
         return message.includes('성공') || message.includes('완료') || message.includes('성공적으로');
     };
 
+
+    // 승인 처리
+    const onApprove = async () => {
+        if (selectedRows.length === 0) {
+            toast({
+                title: '오류',
+                description: '선택된 항목이 없습니다.',
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        const isConfirmed = window.confirm('승인 하시겠습니까?');
+        if (!isConfirmed) {
+            return;
+        }
+
+        try {
+            // 기존 데이터에서 선택된 항목 찾기
+            const selectedItems = resultData?.content?.filter(item =>
+                selectedRows.includes(String(item.mtrgResultSeq))
+            ) || [];
+
+            console.log('🟢 [승인] ========== 수정 전 데이터 ==========');
+            console.log('🟢 [승인] 선택된 항목 ID:', selectedRows);
+            console.log('🟢 [승인] 기존 데이터:', selectedItems);
+            console.table(selectedItems.map(item => ({
+                mtrgResultSeq: item.mtrgResultSeq,
+                nm: item.nm,
+                stu: item.stu,
+                mtrgActBdwn: item.mtrgActBdwn,
+            })));
+
+            const updateList = selectedRows.map(id => ({
+                mtrgResultSeq: Number(id),
+                stu: '02' as const, // 승인
+                apprDd: getCurrentTimestamp(),
+            }));
+
+            console.log('🟢 [승인] ========== 수정 요청 데이터 ==========');
+            console.log('🟢 [승인] 요청 데이터:', { updateResultList: updateList });
+            console.table(updateList);
+            console.log('🟢 [승인] ======================================');
+
+            const result = await updateResultMutation.mutateAsync({
+                updateResultList: updateList
+            });
+
+            console.log('🟢 [승인] ========== API 응답 ==========');
+            console.log('🟢 [승인] 응답:', result);
+            console.log('🟢 [승인] =============================');
+
+            // 응답 메시지 확인 (200이어도 실패 메시지가 올 수 있음)
+            const isSuccess = result?.resultMsg?.includes('성공') || result?.resultMsg?.includes('완료');
+
+            toast({
+                title: isSuccess ? '성공' : '실패',
+                description: result?.resultMsg || '승인 처리가 완료되었습니다.',
+                variant: isSuccess ? 'default' : 'destructive',
+            });
+
+            if (isSuccess) {
+                setSelectedRows([]);
+                // 화면 업데이트를 위해 refetch
+                console.log('🟢 [승인] ========== refetch 시작 ==========');
+                const refetchResult = await refetch();
+                console.log('🟢 [승인] refetch 결과:', refetchResult);
+                console.log('🟢 [승인] 업데이트된 데이터:', refetchResult.data);
+
+                // 업데이트된 데이터의 content 상세 확인
+                if (refetchResult.data?.content) {
+                    console.log('🟢 [승인] ========== 업데이트된 content 상세 ==========');
+                    const updatedContent = refetchResult.data.content.map(item => ({
+                        mtrgResultSeq: item.mtrgResultSeq,
+                        nm: item.nm,
+                        stu: item.stu,
+                        stu_타입: typeof item.stu,
+                        mtrgActBdwn: item.mtrgActBdwn,
+                    }));
+                    console.log('🟢 [승인] 업데이트된 content:', updatedContent);
+                    console.table(updatedContent);
+
+                    // 선택했던 항목의 상태 확인
+                    const updatedItem = refetchResult.data.content.find(item =>
+                        selectedRows.includes(String(item.mtrgResultSeq))
+                    );
+                    if (updatedItem) {
+                        console.log('🟢 [승인] 선택한 항목의 업데이트된 상태:', {
+                            mtrgResultSeq: updatedItem.mtrgResultSeq,
+                            nm: updatedItem.nm,
+                            stu: updatedItem.stu,
+                            stu_타입: typeof updatedItem.stu,
+                            stu_값_비교: updatedItem.stu === '02' ? '일치' : '불일치',
+                        });
+                    }
+                    console.log('🟢 [승인] ===========================================');
+                }
+                console.log('🟢 [승인] ====================================');
+            }
+        } catch (error) {
+            console.error('승인 처리 실패:', error);
+            toast({
+                title: '오류',
+                description: '승인 처리 중 오류가 발생했습니다.',
+                variant: 'destructive',
+            });
+        }
+    };
+
+    // 미승인 처리
+    const onUnApprove = async () => {
+        if (selectedRows.length === 0) {
+            toast({
+                title: '오류',
+                description: '선택된 항목이 없습니다.',
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        const isConfirmed = window.confirm('미승인 하시겠습니까?');
+        if (!isConfirmed) {
+            return;
+        }
+
+        try {
+            // 기존 데이터에서 선택된 항목 찾기
+            const selectedItems = resultData?.content?.filter(item =>
+                selectedRows.includes(String(item.mtrgResultSeq))
+            ) || [];
+
+            console.log('🟡 [미승인] ========== 수정 전 데이터 ==========');
+            console.log('🟡 [미승인] 선택된 항목 ID:', selectedRows);
+            console.log('🟡 [미승인] 기존 데이터:', selectedItems);
+            console.table(selectedItems.map(item => ({
+                mtrgResultSeq: item.mtrgResultSeq,
+                nm: item.nm,
+                stu: item.stu,
+                mtrgActBdwn: item.mtrgActBdwn,
+            })));
+
+            const updateList = selectedRows.map(id => ({
+                mtrgResultSeq: Number(id),
+                stu: '01' as const, // 미승인
+                apprDd: null,
+            }));
+
+            console.log('🟡 [미승인] ========== 수정 요청 데이터 ==========');
+            console.log('🟡 [미승인] 요청 데이터:', { updateResultList: updateList });
+            console.table(updateList);
+            console.log('🟡 [미승인] ======================================');
+
+            const result = await updateResultMutation.mutateAsync({
+                updateResultList: updateList
+            });
+
+            console.log('🟡 [미승인] ========== API 응답 ==========');
+            console.log('🟡 [미승인] 응답:', result);
+            console.log('🟡 [미승인] =============================');
+
+            // 응답 메시지 확인 (200이어도 실패 메시지가 올 수 있음)
+            const isSuccess = result?.resultMsg?.includes('성공') || result?.resultMsg?.includes('완료');
+
+            toast({
+                title: isSuccess ? '성공' : '실패',
+                description: result?.resultMsg || '미승인 처리가 완료되었습니다.',
+                variant: isSuccess ? 'default' : 'destructive',
+            });
+
+            if (isSuccess) {
+                setSelectedRows([]);
+                // 화면 업데이트를 위해 refetch
+                console.log('🟡 [미승인] ========== refetch 시작 ==========');
+                const refetchResult = await refetch();
+                console.log('🟡 [미승인] refetch 결과:', refetchResult);
+                console.log('🟡 [미승인] 업데이트된 데이터:', refetchResult.data);
+
+                // 업데이트된 데이터의 content 상세 확인
+                if (refetchResult.data?.content) {
+                    console.log('🟡 [미승인] ========== 업데이트된 content 상세 ==========');
+                    const updatedContent = refetchResult.data.content.map(item => ({
+                        mtrgResultSeq: item.mtrgResultSeq,
+                        nm: item.nm,
+                        stu: item.stu,
+                        stu_타입: typeof item.stu,
+                        mtrgActBdwn: item.mtrgActBdwn,
+                    }));
+                    console.log('🟡 [미승인] 업데이트된 content:', updatedContent);
+                    console.table(updatedContent);
+
+                    // 선택했던 항목의 상태 확인
+                    const updatedItem = refetchResult.data.content.find(item =>
+                        selectedRows.includes(String(item.mtrgResultSeq))
+                    );
+                    if (updatedItem) {
+                        console.log('🟡 [미승인] 선택한 항목의 업데이트된 상태:', {
+                            mtrgResultSeq: updatedItem.mtrgResultSeq,
+                            nm: updatedItem.nm,
+                            stu: updatedItem.stu,
+                            stu_타입: typeof updatedItem.stu,
+                            stu_값_비교: updatedItem.stu === '01' ? '일치' : '불일치',
+                        });
+                    }
+                    console.log('🟡 [미승인] ===========================================');
+                }
+                console.log('🟡 [미승인] ====================================');
+            }
+        } catch (error) {
+            console.error('미승인 처리 실패:', error);
+            toast({
+                title: '오류',
+                description: '미승인 처리 중 오류가 발생했습니다.',
+                variant: 'destructive',
+            });
+        }
+    };
+
+    // 반려 처리
     const onSaveReject = async () => {
         if (!rejectReason.trim()) {
             toast({
@@ -159,52 +390,95 @@ const MentoringResult = () => {
             return;
         }
 
-        const isConfirmed = window.confirm('반려 하시겠습니까?');
-        if (isConfirmed) {
-            try {
-                // 반려 사유 저장 (반려 사유 API만 호출, 상태 변경은 API에서 처리)
-                await insertRejectReasonMutation.mutateAsync({
-                    targetKey: selectedRows[0], // 반려는 1건만 가능
-                    rejectReason: rejectReason,
-                    menuId: 'MENTORING_RESULT',
-                    targetTable: 'ISE_TB_MTRG_RESULT',
-                    stuBefore: '01',
-                    stuAfter: '03', // 03: 반려
-                });
+        if (selectedRows.length > 1) {
+            toast({
+                title: '오류',
+                description: '반려는 한 번에 하나의 항목만 선택할 수 있습니다.',
+                variant: 'destructive',
+            });
+            return;
+        }
 
-                const updateParams: UpdateResultListParams = {
-                    updateResultList: [{
-                        mtrgResultSeq: Number(selectedRows[0]),
-                        stu: '03',
-                        apprDd: null,
-                    }],
-                };
+        try {
+            // 기존 데이터에서 선택된 항목 찾기
+            const selectedItem = resultData?.content?.find(item =>
+                String(item.mtrgResultSeq) === selectedRows[0]
+            );
 
-                const result = await updateResultMutation.mutateAsync(updateParams);
-                const success = isSuccessResponse(result?.resultMsg);
+            console.log('🔴 [반려] ========== 수정 전 데이터 ==========');
+            console.log('🔴 [반려] 선택된 항목 ID:', selectedRows[0]);
+            console.log('🔴 [반려] 기존 데이터:', selectedItem);
+            if (selectedItem) {
+                console.table([{
+                    mtrgResultSeq: selectedItem.mtrgResultSeq,
+                    nm: selectedItem.nm,
+                    stu: selectedItem.stu,
+                    mtrgActBdwn: selectedItem.mtrgActBdwn,
+                }]);
+            }
+            console.log('🔴 [반려] 반려 사유:', rejectReason);
 
-                toast({
-                    title: success ? '성공' : '실패',
-                    description: result?.resultMsg || '반려 처리를 완료했습니다.',
-                    variant: success ? 'default' : 'destructive',
-                });
+            // 1. 반려 사유 저장
+            const rejectReasonParams = {
+                targetTable: 'ISE_TB_MTRG_RESULT',
+                targetKey: selectedRows[0],
+                rejectReason: rejectReason,
+                menuId: 'MENTORING_RESULT',
+                stuBefore: '01', // 미승인
+                stuAfter: '03', // 반려
+            };
+            console.log('🔴 [반려] ========== 반려 사유 저장 요청 ==========');
+            console.log('🔴 [반려] 반려 사유 요청 데이터:', rejectReasonParams);
 
-                if (!success) {
-                    return;
-                }
+            await insertRejectReasonMutation.mutateAsync(rejectReasonParams);
 
+            // 2. 상태 업데이트
+            const updateList = [{
+                mtrgResultSeq: Number(selectedRows[0]),
+                stu: '03' as const, // 반려
+                apprDd: null,
+            }];
+
+            console.log('🔴 [반려] ========== 상태 업데이트 요청 ==========');
+            console.log('🔴 [반려] 요청 데이터:', { updateResultList: updateList });
+            console.table(updateList);
+            console.log('🔴 [반려] ======================================');
+
+            const result = await updateResultMutation.mutateAsync({
+                updateResultList: updateList
+            });
+
+            console.log('🔴 [반려] ========== API 응답 ==========');
+            console.log('🔴 [반려] 응답:', result);
+            console.log('🔴 [반려] =============================');
+
+            // 응답 메시지 확인 (200이어도 실패 메시지가 올 수 있음)
+            const isSuccess = result?.resultMsg?.includes('성공') || result?.resultMsg?.includes('완료');
+
+            toast({
+                title: isSuccess ? '성공' : '실패',
+                description: result?.resultMsg || '반려 처리가 완료되었습니다.',
+                variant: isSuccess ? 'default' : 'destructive',
+            });
+
+            if (isSuccess) {
                 setIsModalOpen(false);
                 setSelectedRows([]);
                 setRejectReason('');
-                refetch();
-            } catch (error) {
-                console.error('반려 처리 실패:', error);
-                toast({
-                    title: '오류',
-                    description: '반려 처리 중 오류가 발생했습니다.',
-                    variant: 'destructive',
-                });
+                // 화면 업데이트를 위해 refetch
+                console.log('🔴 [반려] ========== refetch 시작 ==========');
+                const refetchResult = await refetch();
+                console.log('🔴 [반려] refetch 결과:', refetchResult);
+                console.log('🔴 [반려] 업데이트된 데이터:', refetchResult.data);
+                console.log('🔴 [반려] ====================================');
             }
+        } catch (error) {
+            console.error('반려 처리 실패:', error);
+            toast({
+                title: '오류',
+                description: '반려 처리 중 오류가 발생했습니다.',
+                variant: 'destructive',
+            });
         }
     };
 
@@ -250,7 +524,8 @@ const MentoringResult = () => {
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
                 setIsModalOpen={setIsModalOpen}
-                refetch={refetch}
+                onApprove={onApprove}
+                onUnApprove={onUnApprove}
             />
             <ReasonInputModal
                 isOpen={isModalOpen}

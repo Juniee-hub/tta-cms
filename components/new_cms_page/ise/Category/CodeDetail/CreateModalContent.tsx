@@ -57,22 +57,36 @@ const CreateModalContent = ({ onClose }: Props) => {
                 return;
             }
 
-            const result = await insertMutation.mutateAsync({
+            const requestParams = {
                 cdNm: cdNm.trim(),
                 codeGrpSeq: codeGrpSeqValue,
                 cd: cd.trim(),
-            });
+            };
+
+            console.log('📤 [CreateModalContent] 코드 등록 요청:', requestParams);
+
+            const result = await insertMutation.mutateAsync(requestParams);
+
+            console.log('📥 [CreateModalContent] 코드 등록 응답:', result);
 
             // resultMsg로 실제 성공/실패 확인
             if (result.resultMsg && result.resultMsg.includes('성공')) {
                 alert('등록되었습니다.');
                 onClose();
             } else {
-                alert(result.resultMsg || '등록에 실패했습니다.');
+                // 실패 메시지를 명확하게 표시
+                const errorMsg = result.resultMsg || '등록에 실패했습니다.';
+                console.error('❌ [CreateModalContent] 코드 등록 실패:', {
+                    requestParams,
+                    result,
+                    errorMsg,
+                });
+                alert(errorMsg);
             }
-        } catch (error) {
-            console.error('등록 실패:', error);
-            alert('등록에 실패했습니다.');
+        } catch (error: any) {
+            console.error('❌ [CreateModalContent] 코드 등록 예외 발생:', error);
+            const errorMsg = error?.response?.data?.result?.resultMsg || error?.message || '등록에 실패했습니다.';
+            alert(errorMsg);
         }
     };
 

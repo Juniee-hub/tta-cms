@@ -23,6 +23,8 @@ export interface GetAdminListParams {
     sortOrder?: string;
     page?: number;
     size?: number;
+    adminRole?: string;
+    state?: string;
 }
 
 /**
@@ -332,7 +334,7 @@ export const useIseMemberApi = () => {
 
         // Swagger 응답 구조에 맞게 변환 (adminList 또는 cmsAdminList일 수 있음)
         const adminList = response.data.result.adminList || (response.data.result as any).cmsAdminList;
-        
+
         if (adminList) {
             return {
                 admins: adminList.content,
@@ -341,7 +343,7 @@ export const useIseMemberApi = () => {
                 currentPage: adminList.number,
             };
         }
-        
+
         // 기본값 반환
         return {
             admins: [],
@@ -357,24 +359,24 @@ export const useIseMemberApi = () => {
      */
     const getCMSExpertList = async (params?: GetCMSExpertListParams) => {
         const endpoint = `${BASE_URL}/GetCMSExpertList`;
-    
+
         console.log('👥 [getCMSExpertList] 요청 시작:', {
             endpoint,
             params,
             fullURL: `${endpoint}?${new URLSearchParams(params as any).toString()}`
         });
-    
+
         const response = await axios.get<GetCMSExpertListResponse>(endpoint, {
             params,
         });
-    
+
         console.log('✅ [getCMSExpertList] 응답 받음:', response.data);
         console.log('📊 전문가 목록 데이터:', {
             totalElements: response.data.result.cmsExpertList.totalElements,
             contentLength: response.data.result.cmsExpertList.content.length,
             content: response.data.result.cmsExpertList.content
         });
-    
+
         // Swagger 응답 구조에 맞게 변환
         const cmsExpertList = response.data.result.cmsExpertList;
         return {
@@ -393,7 +395,7 @@ export const useIseMemberApi = () => {
     const getCMSExpertDetail = async (params: GetCMSExpertDetailParams): Promise<CMSExpertDetail> => {
         const baseUrl = process.env.NEXT_PUBLIC_ISE_API_URL || '';
         const expSeqNumber = Number(params.expSeq);
-        
+
         // 직접 fetch 사용
         const endpoint = `${baseUrl}/api/v1/ISE/cms/memberManage/GetCMSExpertDetail?expSeq=${expSeqNumber}`;
 
@@ -425,7 +427,7 @@ export const useIseMemberApi = () => {
             if (data.result) {
                 return data.result;
             }
-            
+
             // 직접 반환하는 경우
             if (data.expSeq !== undefined) {
                 return data as CMSExpertDetail;

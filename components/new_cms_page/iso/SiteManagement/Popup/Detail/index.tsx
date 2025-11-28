@@ -20,7 +20,7 @@ const PopupDetail = () => {
     const router = useRouter();
     const popupId = params?.id as string;
     const isCreate = pathname?.split('/').pop() === 'create';
-    
+
     const [isMounted, setIsMounted] = useState(false);
     const [formData, setFormData] = useState({
         title: '',
@@ -78,6 +78,17 @@ const PopupDetail = () => {
 
     // 등록/수정 핸들러
     const handleSubmit = () => {
+        // 날짜 형식 변환: LocalDateTime 형식 (yyyy-MM-ddTHH:mm:ss)
+        // 서버는 LocalDateTime을 기대하므로 Z와 밀리초를 제거해야 함
+        const formatDateForAPI = (date: Date | null): string | undefined => {
+            if (!date) return undefined;
+            // toISOString()은 "2025-12-04T15:00:00.000Z" 형식을 반환
+            // 서버가 기대하는 형식: "2025-12-04T15:00:00"
+            const isoString = date.toISOString();
+            // .000Z 또는 .Z를 제거
+            return isoString.replace(/\.\d{3}Z$/, '').replace(/Z$/, '');
+        };
+
         const params: any = {
             siteCodeId: '10', // ISO
             title: formData.title,
@@ -85,8 +96,8 @@ const PopupDetail = () => {
             sizeWidth: formData.width ? Number(formData.width) : undefined,
             sizeHeight: formData.height ? Number(formData.height) : undefined,
             displayOrder: formData.order ? Number(formData.order) : undefined,
-            startDate: dates.startDate?.toISOString(),
-            endDate: dates.endDate?.toISOString(),
+            startDate: formatDateForAPI(dates.startDate),
+            endDate: formatDateForAPI(dates.endDate),
             activeFlag: radioItems.state === '사용' ? 'Y' : 'N',
             notAgainFlag: 'N', // 기본값
         };
@@ -125,9 +136,9 @@ const PopupDetail = () => {
         <>
             <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                 <FormField label="제목">
-                    <Input 
-                        name="title" 
-                        placeholder="제목 입력란입니다." 
+                    <Input
+                        name="title"
+                        placeholder="제목 입력란입니다."
                         value={formData.title}
                         onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     />
@@ -155,16 +166,16 @@ const PopupDetail = () => {
                     <div className="flex w-full flex-col gap-[10px] *:h-11">
                         <FormSubField>
                             <h3 className="w-24">가로(width)</h3>
-                            <Input 
-                                name="width" 
+                            <Input
+                                name="width"
                                 value={formData.width}
                                 onChange={(e) => setFormData({ ...formData, width: e.target.value })}
                             />
                         </FormSubField>
                         <FormSubField>
                             <h3 className="w-24">세로(height)</h3>
-                            <Input 
-                                name="height" 
+                            <Input
+                                name="height"
                                 value={formData.height}
                                 onChange={(e) => setFormData({ ...formData, height: e.target.value })}
                             />
@@ -173,15 +184,15 @@ const PopupDetail = () => {
                 </FormField>
                 <FormField label="게시기간">
                     <div className="flex items-center gap-3">
-                        <FormInputCalendar 
-                            name="startDate" 
+                        <FormInputCalendar
+                            name="startDate"
                             width="w-[245px]"
                             value={dates.startDate || undefined}
                             onChange={(value) => setDates({ ...dates, startDate: value })}
                         />
                         ~
-                        <FormInputCalendar 
-                            name="endDate" 
+                        <FormInputCalendar
+                            name="endDate"
                             width="w-[245px]"
                             value={dates.endDate || undefined}
                             onChange={(value) => setDates({ ...dates, endDate: value })}
@@ -189,25 +200,25 @@ const PopupDetail = () => {
                     </div>
                 </FormField>
                 <FormField label="순서">
-                    <Input 
-                        name="order" 
-                        placeholder="순서 입력란입니다. * 1~99 숫자가 낮을수록 가장 우선순위로 노출됩니다." 
+                    <Input
+                        name="order"
+                        placeholder="순서 입력란입니다. * 1~99 숫자가 낮을수록 가장 우선순위로 노출됩니다."
                         value={formData.order}
                         onChange={(e) => setFormData({ ...formData, order: e.target.value })}
                     />
                 </FormField>
                 <FormField label="사용여부">
-                    <RadioBox 
-                        name="state" 
-                        datas={stateRadioItems} 
-                        checkedValue={radioItems.state} 
-                        onChange={(e) => setRadioItems({ ...radioItems, state: e.target.value })} 
+                    <RadioBox
+                        name="state"
+                        datas={stateRadioItems}
+                        checkedValue={radioItems.state}
+                        onChange={(e) => setRadioItems({ ...radioItems, state: e.target.value })}
                     />
                 </FormField>
             </div>
 
-            <BottomSection 
-                isCreate={isCreate} 
+            <BottomSection
+                isCreate={isCreate}
                 onSubmit={handleSubmit}
                 onDelete={handleDelete}
                 isLoading={isInserting || isUpdating || isDeleting}

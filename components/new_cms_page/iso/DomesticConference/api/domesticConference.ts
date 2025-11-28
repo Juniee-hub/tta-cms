@@ -356,9 +356,11 @@ export const domesticConferenceApi = {
 
         const res = await axios.post(
             `${DOMESTIC_CONFERENCE_URL}/meetingInformation/InsertDomesticMeeting`,
-            null,
+            params,
             {
-                params,
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                },
             }
         );
 

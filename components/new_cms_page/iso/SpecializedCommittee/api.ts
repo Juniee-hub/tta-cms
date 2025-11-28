@@ -68,7 +68,7 @@ export interface ExpertCommitteeListResponse {
   };
 }
 
-export const useExpertCommitteeListQuery = (params: ExpertCommitteeListParams) => {
+export const useExpertCommitteeListQuery = (params: ExpertCommitteeListParams, enabled = true) => {
   return useQuery({
     queryKey: ['ExpertCommitteeList', params],
     queryFn: async () => {
@@ -95,8 +95,15 @@ export const useExpertCommitteeListQuery = (params: ExpertCommitteeListParams) =
           cleanParams.searchValue2 = params.searchValue2;
         }
 
+        console.log('📋 [전문위원회 목록 조회] 요청:', { endpoint, params: cleanParams });
+
         const response = await axios.get<ExpertCommitteeListResponse>(endpoint, { params: cleanParams });
         const data = response.data;
+
+        console.log('✅ [전문위원회 목록 조회] 응답:', {
+          status: data.status,
+          contentCount: data.result?.expertCommitteeList?.content?.length || 0,
+        });
 
         if (data.status === 200 && data.result && data.result.expertCommitteeList) {
           return data.result.expertCommitteeList;
@@ -114,7 +121,7 @@ export const useExpertCommitteeListQuery = (params: ExpertCommitteeListParams) =
           empty: true,
         };
       } catch (error: any) {
-        console.error('전문위원회 목록 조회 에러:', error);
+        console.error('❌ [전문위원회 목록 조회] 에러:', error);
         return {
           content: [],
           totalElements: 0,
@@ -128,6 +135,7 @@ export const useExpertCommitteeListQuery = (params: ExpertCommitteeListParams) =
         };
       }
     },
+    enabled,
     staleTime: 1000 * 60 * 3,
     gcTime: 1000 * 60 * 5,
     retry: 0,
@@ -250,8 +258,20 @@ export const useWGListQuery = (params: WGListParams, enabled = true) => {
           cleanParams.sort = params.sort;
         }
 
+        console.log('📋 [WG 목록 조회] 요청:', { endpoint, params: cleanParams });
+
         const response = await axios.get<WGListResponse>(endpoint, { params: cleanParams });
         const data = response.data;
+
+        console.log('✅ [WG 목록 조회] 응답:', {
+          status: data.status,
+          contentCount: data.result?.wgUnitList?.content?.length || 0,
+          wgList: data.result?.wgUnitList?.content?.map((item) => ({
+            no: item.no,
+            wgName: item.wgName,
+            status: item.status,
+          })),
+        });
 
         if (data.status === 200 && data.result && data.result.wgUnitList) {
           return data.result.wgUnitList;
@@ -269,7 +289,7 @@ export const useWGListQuery = (params: WGListParams, enabled = true) => {
           empty: true,
         };
       } catch (error: any) {
-        console.error('WG 목록 조회 에러:', error);
+        console.error('❌ [WG 목록 조회] 에러:', error);
         return {
           content: [],
           totalElements: 0,

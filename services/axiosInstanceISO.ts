@@ -3,8 +3,14 @@ import axios from 'axios';
 import { parseCookies, setCookie } from 'nookies';
 
 // ISO API 전용 Axios instance (8050 포트)
+const baseUrl = process.env.NEXT_PUBLIC_ISO_API_URL || 'http://211.253.241.175:8050';
+// baseURL에 /api/v1/ISO/cms가 포함되어 있지 않으면 추가
+const isoBaseUrl = baseUrl.includes('/api/v1/ISO/cms')
+    ? baseUrl
+    : `${baseUrl}/api/v1/ISO/cms`;
+
 const axiosInstanceISO = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_ISO_API_URL || 'http://211.253.241.175:8050', // ISO API base URL
+    baseURL: isoBaseUrl, // ISO API base URL
     timeout: 180000, // Timeout set to 3 minutes (180,000 ms)
     headers: {
         'Content-Type': 'application/json', // Default content type

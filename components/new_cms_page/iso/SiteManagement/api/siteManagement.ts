@@ -308,7 +308,7 @@ export const siteManagementApi = {
 
         // FormData 생성
         const formData = new FormData();
-        
+
         // 필수 필드
         formData.append('siteCodeId', String(params.siteCodeId));
         formData.append('type', params.type);
@@ -353,7 +353,7 @@ export const siteManagementApi = {
 
         // FormData 생성
         const formData = new FormData();
-        
+
         // 필수 필드
         formData.append('bannerId', String(params.bannerId));
         formData.append('title', params.title);
@@ -466,13 +466,78 @@ export const siteManagementApi = {
         console.log('  - URL:', `${SITE_MANAGEMENT_URL}/InsertPopup`);
         console.log('  - 파라미터:', params);
 
-        // JSON으로 전송
+        // FormData 생성
+        const formData = new FormData();
+
+        // 필수 필드
+        formData.append('siteCodeId', String(params.siteCodeId));
+
+        // 선택적 필드
+        if (params.displayOrder !== undefined && params.displayOrder !== null) {
+            formData.append('displayOrder', String(params.displayOrder));
+        }
+        if (params.title) {
+            formData.append('title', params.title);
+        }
+        if (params.url) {
+            formData.append('url', params.url);
+        }
+        if (params.positionX !== undefined && params.positionX !== null) {
+            formData.append('positionX', String(params.positionX));
+        }
+        if (params.positionY !== undefined && params.positionY !== null) {
+            formData.append('positionY', String(params.positionY));
+        }
+        if (params.sizeWidth !== undefined && params.sizeWidth !== null) {
+            formData.append('sizeWidth', String(params.sizeWidth));
+        }
+        if (params.sizeHeight !== undefined && params.sizeHeight !== null) {
+            formData.append('sizeHeight', String(params.sizeHeight));
+        }
+        if (params.startDate) {
+            // 날짜 형식 변환: LocalDateTime 형식 (yyyy-MM-ddTHH:mm:ss)
+            // .000Z 또는 Z를 제거하여 서버가 기대하는 형식으로 변환
+            const formattedStartDate = String(params.startDate).replace(/\.\d{3}Z$/, '').replace(/Z$/, '');
+            formData.append('startDate', formattedStartDate);
+        }
+        if (params.endDate) {
+            // 날짜 형식 변환: LocalDateTime 형식 (yyyy-MM-ddTHH:mm:ss)
+            // .000Z 또는 Z를 제거하여 서버가 기대하는 형식으로 변환
+            const formattedEndDate = String(params.endDate).replace(/\.\d{3}Z$/, '').replace(/Z$/, '');
+            formData.append('endDate', formattedEndDate);
+        }
+        if (params.notAgainFlag) {
+            formData.append('notAgainFlag', params.notAgainFlag);
+        }
+        if (params.activeFlag) {
+            formData.append('activeFlag', params.activeFlag);
+        }
+        if (params.content) {
+            formData.append('content', params.content);
+        }
+        // files 필드 처리 (파일이 있는 경우)
+        if (params.files) {
+            if (Array.isArray(params.files)) {
+                params.files.forEach((file) => {
+                    if (file instanceof File || file instanceof Blob) {
+                        formData.append('files', file);
+                    } else {
+                        formData.append('files', String(file));
+                    }
+                });
+            } else if (params.files instanceof File || params.files instanceof Blob) {
+                formData.append('files', params.files);
+            } else {
+                formData.append('files', String(params.files));
+            }
+        }
+
         const res = await axios.post(
             `${SITE_MANAGEMENT_URL}/InsertPopup`,
-            params,
+            formData,
             {
                 headers: {
-                    'Content-Type': 'application/json',
+                    'Content-Type': 'multipart/form-data',
                 },
             }
         );
@@ -488,13 +553,81 @@ export const siteManagementApi = {
         console.log('  - URL:', `${SITE_MANAGEMENT_URL}/UpdatePopup`);
         console.log('  - 파라미터:', params);
 
-        // JSON으로 전송
+        // FormData 생성
+        const formData = new FormData();
+
+        // 필수 필드
+        formData.append('popupId', String(params.popupId));
+
+        // 선택적 필드
+        if (params.siteCodeId !== undefined && params.siteCodeId !== null) {
+            formData.append('siteCodeId', String(params.siteCodeId));
+        }
+        if (params.displayOrder !== undefined && params.displayOrder !== null) {
+            formData.append('displayOrder', String(params.displayOrder));
+        }
+        if (params.title) {
+            formData.append('title', params.title);
+        }
+        if (params.url) {
+            formData.append('url', params.url);
+        }
+        if (params.positionX !== undefined && params.positionX !== null) {
+            formData.append('positionX', String(params.positionX));
+        }
+        if (params.positionY !== undefined && params.positionY !== null) {
+            formData.append('positionY', String(params.positionY));
+        }
+        if (params.sizeWidth !== undefined && params.sizeWidth !== null) {
+            formData.append('sizeWidth', String(params.sizeWidth));
+        }
+        if (params.sizeHeight !== undefined && params.sizeHeight !== null) {
+            formData.append('sizeHeight', String(params.sizeHeight));
+        }
+        if (params.startDate) {
+            // 날짜 형식 변환: LocalDateTime 형식 (yyyy-MM-ddTHH:mm:ss)
+            // .000Z 또는 Z를 제거하여 서버가 기대하는 형식으로 변환
+            const formattedStartDate = String(params.startDate).replace(/\.\d{3}Z$/, '').replace(/Z$/, '');
+            formData.append('startDate', formattedStartDate);
+        }
+        if (params.endDate) {
+            // 날짜 형식 변환: LocalDateTime 형식 (yyyy-MM-ddTHH:mm:ss)
+            // .000Z 또는 Z를 제거하여 서버가 기대하는 형식으로 변환
+            const formattedEndDate = String(params.endDate).replace(/\.\d{3}Z$/, '').replace(/Z$/, '');
+            formData.append('endDate', formattedEndDate);
+        }
+        if (params.notAgainFlag) {
+            formData.append('notAgainFlag', params.notAgainFlag);
+        }
+        if (params.activeFlag) {
+            formData.append('activeFlag', params.activeFlag);
+        }
+        if (params.content) {
+            formData.append('content', params.content);
+        }
+        // files 필드 처리 (파일이 있는 경우)
+        if (params.files) {
+            if (Array.isArray(params.files)) {
+                params.files.forEach((file) => {
+                    if (file instanceof File || file instanceof Blob) {
+                        formData.append('files', file);
+                    } else {
+                        formData.append('files', String(file));
+                    }
+                });
+            } else if (params.files instanceof File || params.files instanceof Blob) {
+                formData.append('files', params.files);
+            } else {
+                formData.append('files', String(params.files));
+            }
+        }
+
         const res = await axios.put(
             `${SITE_MANAGEMENT_URL}/UpdatePopup`,
-            params,
+            formData,
             {
                 headers: {
-                    'Content-Type': 'application/json',
+                    'Content-Type': 'multipart/form-data',
                 },
             }
         );

@@ -1,4 +1,5 @@
 import axiosInstanceISO from './axiosInstanceISO';
+import axios from '@/lib/axios';
 
 // API Response Type
 export interface ApiResponse<T> {
@@ -96,7 +97,7 @@ export const getMeetingContributionList = async (
     ctbGubun: string = 'A'
 ): Promise<ApiResponse<ContributionListResponse>> => {
     const response = await axiosInstanceISO.get(
-        '/api/v1/ISO/cms/interdomesticConference/interContributionLetter/GetMeetingContributionList',
+        '/interdomesticConference/interContributionLetter/GetMeetingContributionList',
         {
             params: { tbCbConfRef, ctbType, ctbGubun },
         }
@@ -107,7 +108,7 @@ export const getMeetingContributionList = async (
 // 기고서 상세조회
 export const getContributionDetails = async (no: number): Promise<ApiResponse<ContributionLetter>> => {
     const response = await axiosInstanceISO.get(
-        '/api/v1/ISO/cms/interdomesticConference/interContributionLetter/GetContributionDetails',
+        '/interdomesticConference/interContributionLetter/GetContributionDetails',
         {
             params: { no },
         }
@@ -118,7 +119,7 @@ export const getContributionDetails = async (no: number): Promise<ApiResponse<Co
 // 기고서 삽입
 export const insertContribution = async (data: ContributionLetter): Promise<ApiResponse<MeetingResultResponse>> => {
     const response = await axiosInstanceISO.post(
-        '/api/v1/ISO/cms/interdomesticConference/interContributionLetter/InsertContribution',
+        '/interdomesticConference/interContributionLetter/InsertContribution',
         data,
         {
             headers: {
@@ -132,7 +133,7 @@ export const insertContribution = async (data: ContributionLetter): Promise<ApiR
 // 기고서 수정
 export const updateContribution = async (data: ContributionLetter): Promise<ApiResponse<MeetingResultResponse>> => {
     const response = await axiosInstanceISO.put(
-        '/api/v1/ISO/cms/interdomesticConference/interContributionLetter/UpdateContribution',
+        '/interdomesticConference/interContributionLetter/UpdateContribution',
         data,
         {
             headers: {
@@ -150,7 +151,7 @@ export const deleteContribution = async (
     ctbGubun: string
 ): Promise<ApiResponse<MeetingResultResponse>> => {
     const response = await axiosInstanceISO.delete(
-        '/api/v1/ISO/cms/interdomesticConference/interContributionLetter/DeleteContribution',
+        '/interdomesticConference/interContributionLetter/DeleteContribution',
         {
             data: {
                 no,
@@ -173,8 +174,9 @@ export const deleteContribution = async (
 export const insertInternationalMeeting = async (
     data: InternationalMeeting
 ): Promise<ApiResponse<MeetingResultResponse>> => {
-    const response = await axiosInstanceISO.post(
-        '/api/v1/ISO/cms/interdomesticConference/interMeetingInformation/InsertInternationalMeeting',
+    // Next.js 프록시를 통해 호출 (/api/iso/:path* → http://211.253.241.175:8050/api/v1/ISO/cms/:path*)
+    const response = await axios.post<ApiResponse<MeetingResultResponse>>(
+        '/api/iso/interdomesticConference/interMeetingInformation/InsertInternationalMeeting',
         data,
         {
             headers: {
@@ -212,7 +214,7 @@ export interface MeetingAgendaListResponse {
 // 회의안건 조회 (파일 정보 반환)
 export const getMeetingAgenda = async (no: number): Promise<ApiResponse<MeetingAgendaFile>> => {
     const response = await axiosInstanceISO.get(
-        '/api/v1/ISO/cms/interdomesticConference/interMeetingAgenda/GetMeetingAgenda',
+        '/interdomesticConference/interMeetingAgenda/GetMeetingAgenda',
         {
             params: { no },
         }
@@ -223,7 +225,7 @@ export const getMeetingAgenda = async (no: number): Promise<ApiResponse<MeetingA
 // 회의안건 삽입
 export const insertMeetingAgenda = async (data: MeetingAgenda): Promise<ApiResponse<MeetingResultResponse>> => {
     const response = await axiosInstanceISO.post(
-        '/api/v1/ISO/cms/interdomesticConference/interMeetingAgenda/InsertMeetingAgenda',
+        '/interdomesticConference/interMeetingAgenda/InsertMeetingAgenda',
         data,
         {
             headers: {
@@ -237,7 +239,7 @@ export const insertMeetingAgenda = async (data: MeetingAgenda): Promise<ApiRespo
 // 회의안건 수정
 export const updateMeetingAgenda = async (data: MeetingAgenda): Promise<ApiResponse<MeetingResultResponse>> => {
     const response = await axiosInstanceISO.put(
-        '/api/v1/ISO/cms/interdomesticConference/interMeetingAgenda/UpdateMeetingAgenda',
+        '/interdomesticConference/interMeetingAgenda/UpdateMeetingAgenda',
         data,
         {
             headers: {
@@ -251,7 +253,7 @@ export const updateMeetingAgenda = async (data: MeetingAgenda): Promise<ApiRespo
 // 회의안건 삭제
 export const deleteMeetingAgenda = async (no: number): Promise<ApiResponse<MeetingResultResponse>> => {
     const response = await axiosInstanceISO.delete(
-        '/api/v1/ISO/cms/interdomesticConference/interMeetingAgenda/DeleteMeetingAgenda',
+        '/interdomesticConference/interMeetingAgenda/DeleteMeetingAgenda',
         {
             params: { no },
             headers: {
@@ -328,7 +330,7 @@ export const getInterMeetingResultList = async (
     params: MeetingResultParams
 ): Promise<ApiResponse<MeetingResultListResponse>> => {
     const response = await axiosInstanceISO.get(
-        '/api/v1/ISO/cms/interdomesticConference/interMeetingResults/GetInterMeetingResultList',
+        '/interdomesticConference/interMeetingResults/GetInterMeetingResultList',
         {
             params: {
                 no: params.no,
@@ -344,7 +346,7 @@ export const getInterMeetingResultList = async (
 // 회의결과 삽입
 export const insertMeetingResult = async (data: MeetingResult): Promise<ApiResponse<MeetingResultResponse>> => {
     const response = await axiosInstanceISO.post(
-        '/api/v1/ISO/cms/interdomesticConference/interMeetingResults/InsertMeetingResult',
+        '/interdomesticConference/interMeetingResults/InsertMeetingResult',
         data,
         {
             headers: {
@@ -358,7 +360,7 @@ export const insertMeetingResult = async (data: MeetingResult): Promise<ApiRespo
 // 회의결과 수정
 export const updateMeetingResult = async (data: MeetingResult): Promise<ApiResponse<MeetingResultResponse>> => {
     const response = await axiosInstanceISO.put(
-        '/api/v1/ISO/cms/interdomesticConference/interMeetingResults/UpdateMeetingResult',
+        '/interdomesticConference/interMeetingResults/UpdateMeetingResult',
         data,
         {
             headers: {
@@ -372,7 +374,7 @@ export const updateMeetingResult = async (data: MeetingResult): Promise<ApiRespo
 // 회의결과 삭제
 export const deleteMeetingResult = async (no: number): Promise<ApiResponse<MeetingResultResponse>> => {
     const response = await axiosInstanceISO.delete(
-        '/api/v1/ISO/cms/interdomesticConference/interMeetingResults/DeleteMeetingResult',
+        '/interdomesticConference/interMeetingResults/DeleteMeetingResult',
         {
             params: { no },
             headers: {

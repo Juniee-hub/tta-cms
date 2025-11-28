@@ -33,7 +33,7 @@ export const useGetResultList = (params?: GetResultListParams) => {
     const { getResultList } = useIseMentoringResultApi();
 
     return useQuery({
-        queryKey: mentoringResultKeys.lists(params),
+        queryKey: ['mentoringResultList', params],
         queryFn: () => getResultList(params),
     });
 };
@@ -64,15 +64,10 @@ export const useUpdateResultList = () => {
 
     return useMutation({
         mutationFn: (params: UpdateResultListParams) => updateResultList(params),
-        onSuccess: (data, variables) => {
-            // 목록 쿼리 무효화
-            queryClient.invalidateQueries({ queryKey: mentoringResultKeys.lists() });
-            // 상세 쿼리들 무효화
-            variables.updateResultList.forEach((item) => {
-                queryClient.invalidateQueries({
-                    queryKey: mentoringResultKeys.detail({ mtrgResultSeq: String(item.mtrgResultSeq) }),
-                });
-            });
+        onSuccess: () => {
+            // 목록 조회 쿼리 무효화 및 즉시 refetch
+            queryClient.invalidateQueries({ queryKey: ['mentoringResultList'] });
+            queryClient.refetchQueries({ queryKey: ['mentoringResultList'] });
         },
     });
 };

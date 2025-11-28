@@ -11,36 +11,16 @@ const BottomSection = ({ state }: Props) => {
     const isCreate = state === 'create';
     const router = useRouter();
 
-    const onRedirect = () => {
-        router.push(ISE.CATEGORY.CODE_GROUP);
-    };
-
-    const onConfirm = (message: string, callback: () => void, e?: React.MouseEvent) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            return callback();
+    const onDelete = () => {
+        if (window.confirm('삭제 하시겠습니까?')) {
+            router.push(ISE.CATEGORY.CODE_GROUP);
         }
-
-        e?.preventDefault();
-        return;
-    };
-
-    const actions = {
-        onCreate: (e: React.MouseEvent) => {
-            onConfirm('등록 하시겠습니까?', onRedirect, e);
-        },
-        onUpdate: (e: React.MouseEvent) => {
-            onConfirm('수정 하시겠습니까?', onRedirect, e);
-        },
-        onDelete: () => {
-            onConfirm('삭제 하시겠습니까?', onRedirect);
-        },
     };
 
     const randerComponents = () => {
         if (isCreate) {
             return (
-                <Button width="w-[120px]" fontWeight="bold" type="submit" variant="navy" onClick={(e: React.MouseEvent) => actions.onCreate(e)}>
+                <Button width="w-[120px]" fontWeight="bold" type="submit" variant="navy">
                     등록
                 </Button>
             );
@@ -48,10 +28,10 @@ const BottomSection = ({ state }: Props) => {
 
         return (
             <div className="flex gap-3">
-                <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={actions.onDelete}>
+                <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={onDelete}>
                     삭제
                 </Button>
-                <Button width="w-[120px]" fontWeight="bold" type="submit" variant="navy" onClick={(e: React.MouseEvent) => actions.onUpdate(e)}>
+                <Button width="w-[120px]" fontWeight="bold" type="submit" variant="navy">
                     수정
                 </Button>
             </div>

@@ -81,7 +81,7 @@ const GDCreate = () => {
   };
 
   // 전문위원회 목록 조회
-  const { data: committeeData } = useExpertCommitteeListQuery({
+  const { data: committeeData, isLoading: isLoadingCommittee } = useExpertCommitteeListQuery({
     tabPos3: committeeTypeToApiValue[dropdownItems.committee_type] || 'A',
     page: 0,
     size: 100,
@@ -89,12 +89,37 @@ const GDCreate = () => {
   }, dropdownItems.committee_type !== '선택');
 
   // WG 목록 조회 (전문위원회가 선택된 경우에만)
-  const { data: wgData } = useWGListQuery({
+  const { data: wgData, isLoading: isLoadingWG } = useWGListQuery({
     no: dropdownItems.specialized_committee_id || '0',
+    status: 'Y', // Y:ON, N:OFF, null:전체
     page: 0,
     size: 100,
     sort: 'regDate,desc',
-  }, dropdownItems.specialized_committee_id !== '');
+  }, dropdownItems.specialized_committee_id !== '' && dropdownItems.specialized_committee_id !== '0');
+
+  // 디버깅: 데이터 로드 상태 확인
+  useEffect(() => {
+    console.log('🔍 [GD Create] 상태 확인:', {
+      committee_type: dropdownItems.committee_type,
+      specialized_committee_id: dropdownItems.specialized_committee_id,
+      committeeData: {
+        isLoading: isLoadingCommittee,
+        contentCount: committeeData?.content?.length || 0,
+        items: committeeData?.content?.slice(0, 3).map((item) => ({
+          no: item.no,
+          cmtName: item.cmtName,
+        })),
+      },
+      wgData: {
+        isLoading: isLoadingWG,
+        contentCount: wgData?.content?.length || 0,
+        items: wgData?.content?.slice(0, 3).map((item) => ({
+          no: item.no,
+          wgName: item.wgName,
+        })),
+      },
+    });
+  }, [dropdownItems, committeeData, wgData, isLoadingCommittee, isLoadingWG]);
 
   const handleInputChange = (name: keyof FormData, value: string) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -216,9 +241,12 @@ const GDCreate = () => {
         userId: 'admin01', // TODO: 로그인한 사용자 ID로 변경
       };
 
-      console.log('📤 GD 등록 요청:', params);
+      console.log('📤 [GD 등록] 요청 파라미터:', params);
+      console.log('📤 [GD 등록] API 엔드포인트:', '/api/iso/gdManagement/InsertGD');
 
       const response = await insertGD(params);
+
+      console.log('📥 [GD 등록] 응답:', response);
 
       if (!response) {
         alert('서버 응답을 받지 못했습니다. 다시 시도해주세요.');
@@ -313,8 +341,8 @@ const GDCreate = () => {
             items={GD.COMMITTEE_TYPE.slice(1)}
             currentValue={dropdownItems.committee_type}
             onChangeValue={(value) =>
-              setDropdownItems({ 
-                ...dropdownItems, 
+              setDropdownItems({
+                ...dropdownItems,
                 committee_type: value,
                 specialized_committee_type: '선택', // 위원회 구분 변경 시 하위 항목 초기화
                 specialized_committee_id: '',
@@ -352,8 +380,8 @@ const GDCreate = () => {
             currentValue={dropdownItems.wg}
             onChangeValue={(value) => {
               const selected = wgDropdownItems.find((item) => item.label === value);
-              setDropdownItems({ 
-                ...dropdownItems, 
+              setDropdownItems({
+                ...dropdownItems,
                 wg: value,
                 wg_id: selected?.id || '',
               });

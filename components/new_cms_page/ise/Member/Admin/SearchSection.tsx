@@ -47,14 +47,14 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                     width="w-[160px]"
                     items={MEMBER.ADMIN_ROLE}
                     currentValue={searchState.adminRole}
-                    onChangeValue={(value) => onSearchChange('adminRole', value)}
+                    onChangeValue={(value) => onSearchChange('adminRole', value as SearchType['adminRole'])}
                 />
                 <Dropdown
                     label={searchState.state}
                     width="w-[160px]"
                     items={MEMBER.STATE}
                     currentValue={searchState.state}
-                    onChangeValue={(value) => onSearchChange('state', value)}
+                    onChangeValue={(value) => onSearchChange('state', value as SearchType['state'])}
                 />
                 <Dropdown
                     label={searchState.type}

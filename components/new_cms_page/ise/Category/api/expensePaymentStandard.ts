@@ -8,7 +8,7 @@ import qs from 'qs';
  *
  * - 직급별 계상기준
  *   - 목록 조회: GET  /GetPositionStandardList
- *   - 삽입:     POST /InsertPositionStandard      (Query 전송)
+ *   - 삽입:     POST /InsertPositionStandard      (JSON Body 전송)
  *   - 수정:     PUT  /UpdatePositionStandard      (JSON Body 전송)
  *
  * - 국외여비정액표
@@ -131,17 +131,14 @@ export const useIseExpensePaymentStandardApi = () => {
     return res.data?.result ?? [];
   };
 
-  /** 삽입 (Query 전송) */
+  /** 삽입 (JSON Body 전송) */
   const insertPositionStandard = async (
     params: InsertPositionStandardParams
   ): Promise<InsertPositionStandardResponse['result']> => {
     const endpoint = `${BASE_URL}/InsertPositionStandard`;
 
-    // 스웨거 스펙: insertPositionStandardList 를 쿼리스트링으로
-    const query = qs.stringify(params, { arrayFormat: 'indices' });
-    const url = `${endpoint}?${query}`;
-
-    const res = await axios.post<InsertPositionStandardResponse>(url);
+    // JSON Body로 전송 (쿼리스트링 방식에서 변경)
+    const res = await axios.post<InsertPositionStandardResponse>(endpoint, params);
     return res.data.result;
   };
 
