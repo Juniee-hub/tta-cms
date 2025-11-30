@@ -17,7 +17,7 @@ const TopBannerDetail = () => {
     const params = useParams();
     const router = useRouter();
     const bannerId = params?.id as string;
-    const isCreate = pathname?.split('/').pop() === 'create';
+    const isCreate = !bannerId || pathname?.includes('/create') || pathname?.split('/').pop() === 'create';
 
     const [formData, setFormData] = useState({
         titleTop: '',
@@ -26,6 +26,7 @@ const TopBannerDetail = () => {
         url: '',
         order: '',
     });
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [radioItems, setRadioItems] = useState({
         state: '',
         url: '',
@@ -66,7 +67,7 @@ const TopBannerDetail = () => {
     // 등록/수정 핸들러
     const handleSubmit = () => {
         const bannerContentList = [formData.titleTop, formData.titleMiddle, formData.titleBottom].filter(Boolean);
-        
+
         const params: any = {
             siteCodeId: '10', // ISO
             type: 'banner',
@@ -77,6 +78,11 @@ const TopBannerDetail = () => {
             displayOrder: formData.order ? Number(formData.order) : 1,
             bannerContentList,
         };
+
+        // 파일 추가
+        if (selectedFile) {
+            params.file = selectedFile;
+        }
 
         if (isCreate) {
             insertContent(params, {
@@ -112,25 +118,25 @@ const TopBannerDetail = () => {
         <>
             <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                 <FormField label="제목(상단)">
-                    <Input 
-                        name="titleTop" 
-                        placeholder="제목 입력란입니다." 
+                    <Input
+                        name="titleTop"
+                        placeholder="제목 입력란입니다."
                         value={formData.titleTop}
                         onChange={(e) => setFormData({ ...formData, titleTop: e.target.value })}
                     />
                 </FormField>
                 <FormField label="제목(중단)">
-                    <Input 
-                        name="titleMiddle" 
-                        placeholder="제목 입력란입니다." 
+                    <Input
+                        name="titleMiddle"
+                        placeholder="제목 입력란입니다."
                         value={formData.titleMiddle}
                         onChange={(e) => setFormData({ ...formData, titleMiddle: e.target.value })}
                     />
                 </FormField>
                 <FormField label="제목(하단)">
-                    <Input 
-                        name="titleBottom" 
-                        placeholder="제목 입력란입니다." 
+                    <Input
+                        name="titleBottom"
+                        placeholder="제목 입력란입니다."
                         value={formData.titleBottom}
                         onChange={(e) => setFormData({ ...formData, titleBottom: e.target.value })}
                     />
@@ -138,43 +144,59 @@ const TopBannerDetail = () => {
                 <FormField label="URL">
                     <div className="flex w-full flex-col gap-[10px] *:h-10">
                         <FormSubField>
-                            <Input 
-                                name="url" 
-                                placeholder="URL 입력란입니다." 
+                            <Input
+                                name="url"
+                                placeholder="URL 입력란입니다."
                                 value={formData.url}
                                 onChange={(e) => setFormData({ ...formData, url: e.target.value })}
                             />
                         </FormSubField>
                         <FormSubField>
-                            <RadioBox 
-                                name="url" 
-                                datas={urlRadioItems} 
-                                checkedValue={radioItems.url} 
-                                onChange={(e) => setRadioItems({ ...radioItems, url: e.target.value })} 
+                            <RadioBox
+                                name="url"
+                                datas={urlRadioItems}
+                                checkedValue={radioItems.url}
+                                onChange={(e) => setRadioItems({ ...radioItems, url: e.target.value })}
                             />
                         </FormSubField>
                     </div>
                 </FormField>
                 <FormField label="순서">
-                    <Input 
-                        name="order" 
-                        placeholder="순서 입력란입니다. * 1~99 숫자가 낮을수록 가장 우선순위로 노출됩니다." 
+                    <Input
+                        name="order"
+                        placeholder="순서 입력란입니다. * 1~99 숫자가 낮을수록 가장 우선순위로 노출됩니다."
                         value={formData.order}
                         onChange={(e) => setFormData({ ...formData, order: e.target.value })}
                     />
                 </FormField>
                 <FormField label="사용여부">
-                    <RadioBox 
-                        name="state" 
-                        datas={stateRadioItems} 
-                        checkedValue={radioItems.state} 
-                        onChange={(e) => setRadioItems({ ...radioItems, state: e.target.value })} 
+                    <RadioBox
+                        name="state"
+                        datas={stateRadioItems}
+                        checkedValue={radioItems.state}
+                        onChange={(e) => setRadioItems({ ...radioItems, state: e.target.value })}
                     />
+                </FormField>
+                <FormField label="첨부파일">
+                    <input
+                        type="file"
+                        className="h-10 w-full rounded border border-[#D1D5DB] px-3 text-[15px]"
+                        onChange={(e) => {
+                            const file = e.target.files?.[0] || null;
+                            setSelectedFile(file);
+                        }}
+                        accept="image/*"
+                    />
+                    {selectedFile && (
+                        <p className="mt-2 text-sm text-gray-600">
+                            선택된 파일: {selectedFile.name}
+                        </p>
+                    )}
                 </FormField>
             </div>
 
-            <BottomSection 
-                isCreate={isCreate} 
+            <BottomSection
+                isCreate={isCreate}
                 onSubmit={handleSubmit}
                 onDelete={handleDelete}
                 isLoading={isInserting || isUpdating || isDeleting}

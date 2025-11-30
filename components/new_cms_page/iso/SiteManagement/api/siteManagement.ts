@@ -322,9 +322,7 @@ export const siteManagementApi = {
             formData.append('openType', params.openType);
         }
         if (params.bannerContentList && params.bannerContentList.length > 0) {
-            params.bannerContentList.forEach((content) => {
-                formData.append('bannerContentList', content);
-            });
+            formData.append('bannerContentList', JSON.stringify(params.bannerContentList));
         }
         if (params.file) {
             formData.append('file', params.file);

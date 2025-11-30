@@ -140,11 +140,11 @@ export const useDownloadInternationalStandardMeetingExcel = () => {
 };
 
 // 국제회의 상세 조회 Hook
-export const useInternationalMeetingDetail = (no: string | number) => {
+export const useInternationalMeetingDetail = (no: string | number, enabled: boolean = true) => {
     return useQuery({
         queryKey: ['internationalMeetingDetail', no],
         queryFn: () => internationalConferenceApi.getInternationalMeetingDetail({ no }),
-        enabled: !!no,
+        enabled: enabled && !!no,
         staleTime: 1000 * 60 * 5, // 5분
         retry: 1,
     });

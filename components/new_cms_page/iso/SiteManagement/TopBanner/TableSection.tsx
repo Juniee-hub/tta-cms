@@ -26,7 +26,9 @@ const TableSection = ({ totalCount, listData, isLoading, selectedRows, handleRow
     ];
 
     const [isAllSelected, setIsAllSelected] = useState(false);
-    const allRowIds = listData.map((data) => data.bannerId?.toString() || '');
+    const allRowIds = listData
+        .map((data) => data.bannerId?.toString())
+        .filter((id): id is string => id != null && id !== '');
 
     const handleSelectAll = () => {
         if (isAllSelected) {
@@ -45,6 +47,7 @@ const TableSection = ({ totalCount, listData, isLoading, selectedRows, handleRow
     // 표시용 데이터 변환
     const displayData = listData.map((item) => ({
         ...item,
+        id: item.bannerId, // TableRowCell의 checkbox에서 사용하는 id 필드
         bannerId: item.bannerId || '-',
         title: item.title || '-',
         activeFlag: item.activeFlag === 'Y' ? '사용' : '미사용',
@@ -88,16 +91,20 @@ const TableSection = ({ totalCount, listData, isLoading, selectedRows, handleRow
                             </td>
                         </tr>
                     ) : (
-                        displayData.map((data) => (
-                            <TableRowCell
-                                key={data.bannerId}
-                                data={data}
-                                columns={columns}
-                                isSelected={selectedRows.includes(data.bannerId?.toString() || '')}
-                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                                redirectUrl={`${ISO.SITE_MANAGEMENT.TOP_BANNER}/${data.bannerId}`}
-                            />
-                        ))
+                        displayData.map((data) => {
+                            const bannerIdString = data.id != null ? String(data.id) : '';
+
+                            return (
+                                <TableRowCell
+                                    key={data.id || data.bannerId}
+                                    data={data}
+                                    columns={columns}
+                                    isSelected={bannerIdString ? selectedRows.includes(bannerIdString) : false}
+                                    onSelect={(id: string | number) => handleRowSelect(String(id))}
+                                    redirectUrl={data.id ? `${ISO.SITE_MANAGEMENT.TOP_BANNER}/${data.id}` : '#'}
+                                />
+                            );
+                        })
                     )}
                 </tbody>
             </table>

@@ -111,7 +111,8 @@ const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId,
     // 파일 목록 조회
     useEffect(() => {
         const fetchFiles = async () => {
-            if ((type === 'contributionFile' || type === 'agenda') && fileId) {
+            // fileId가 'create'이거나 숫자가 아닌 경우 조회하지 않음
+            if ((type === 'contributionFile' || type === 'agenda') && fileId && fileId !== 'create' && !isNaN(Number(fileId))) {
                 try {
                     const result = await getFileList({
                         groupId,
@@ -153,22 +154,40 @@ const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId,
                     entity: 'COMMON',
                     type: 'ATTA',
                 });
-                
+
                 toast({
                     title: '성공',
                     description: `${file.name}이(가) 업로드되었습니다.`,
                 });
 
                 // 콜백 호출
-                if (onFileUpload) {
+                if (onFileUpload && result.fileId && result.fileName) {
                     onFileUpload(result.fileId, result.fileName);
                 }
 
-                // 파일 목록 새로고침
-                if (fileId) {
-                    const updatedResult = await getFileList({ groupId, fileId });
-                    if (updatedResult.files) {
-                        setUploadedFiles(updatedResult.files);
+                // 파일 목록 새로고침 (fileId가 'create'이거나 숫자가 아닌 경우 조회하지 않음)
+                // 업로드된 파일의 groupId를 사용하여 파일 목록 조회
+                if (result.groupId) {
+                    try {
+                        const updatedResult = await getFileList({
+                            groupId: String(result.groupId),
+                            fileId: String(result.fileId)
+                        });
+                        if (updatedResult.files) {
+                            setUploadedFiles(updatedResult.files);
+                        }
+                    } catch (error) {
+                        console.error('파일 목록 새로고침 실패:', error);
+                    }
+                } else if (fileId && fileId !== 'create' && !isNaN(Number(fileId))) {
+                    // 기존 fileId가 유효한 숫자인 경우에만 조회
+                    try {
+                        const updatedResult = await getFileList({ groupId, fileId });
+                        if (updatedResult.files) {
+                            setUploadedFiles(updatedResult.files);
+                        }
+                    } catch (error) {
+                        console.error('파일 목록 새로고침 실패:', error);
                     }
                 }
             }
@@ -231,8 +250,8 @@ const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId,
                     <SubTitle>{title}</SubTitle>
                     <div className="flex w-full items-center justify-between gap-[10px]">
                         <li className="text-[15px] text-[#58616A]">
-                            {type === 'outcome' && totalCount !== undefined 
-                                ? `총 ${totalCount}개의 회의 결과가 있습니다.` 
+                            {type === 'outcome' && totalCount !== undefined
+                                ? `총 ${totalCount}개의 회의 결과가 있습니다.`
                                 : '첨부파일은 최대 5개, 100MB이하만 등록 가능합니다.'}
                         </li>
                         {type !== 'outcome' && (
@@ -248,9 +267,9 @@ const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId,
                                 <Button width="w-[140px]" fontWeight="bold">
                                     ZIP파일 다운로드
                                 </Button>
-                                <Button 
-                                    width="w-[113px]" 
-                                    fontWeight="bold" 
+                                <Button
+                                    width="w-[113px]"
+                                    fontWeight="bold"
                                     variant="navy"
                                     onClick={actions.uploadFile}
                                     disabled={isUploading}
@@ -311,7 +330,7 @@ const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId,
                                         download: item.fileInfo?.fileName || item.originalName || '-',
                                         delete: '-',
                                     };
-                                    return <SubTableRowCell key={index} row={row} onClick={() => {}} onDelete={() => {}} />;
+                                    return <SubTableRowCell key={index} row={row} onClick={() => { }} onDelete={() => { }} />;
                                 })
                             )
                         ) : type === 'contributionFile' && uploadedFiles.length > 0 ? (
@@ -325,7 +344,7 @@ const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId,
                                     download: '-',
                                     delete: '삭제',
                                 };
-                                return <SubTableRowCell key={index} row={row} onClick={() => {}} onDelete={() => actions.delete(index)} />;
+                                return <SubTableRowCell key={index} row={row} onClick={() => { }} onDelete={() => actions.delete(index)} />;
                             })
                         ) : (
                             rows.map((row, index) => {

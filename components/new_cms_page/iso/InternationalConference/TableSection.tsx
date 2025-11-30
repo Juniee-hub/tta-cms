@@ -34,6 +34,17 @@ const columns = [
     { key: 'regDate', label: '등록일', width: 'flex-[1_0_0]' },
 ];
 
+const COMMITTEE_VALUE_TO_LABEL: Record<string, string> = {
+    A: 'JTC1',
+    B: 'ISO',
+    C: 'IEC',
+};
+
+const USE_AT_VALUE_TO_LABEL: Record<string, string> = {
+    Y: '사용',
+    N: '미사용',
+};
+
 const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) => {
     const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false); // 국제 회의 일정
     const [isStandardModalOpen, setIsStandardModalOpen] = useState(false); // 국제 표준화 위원회
@@ -125,6 +136,17 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
 
     if (isLoading) return <LoadingDialog isLoading={true} />;
 
+    // 회의형태 변환 함수
+    const getConfTypeName = (confType: string | undefined) => {
+        if (!confType) return '-';
+        switch (confType) {
+            case 'A': return '대면';
+            case 'B': return '원격';
+            case 'C': return '서면';
+            default: return confType;
+        }
+    };
+
     // 표시용 데이터 변환
     const displayData = listData.map((item) => {
         // 날짜 형식 변환: "2024-06-17 09:00" -> "2024-06-17"
@@ -137,18 +159,20 @@ const TableSection = ({ listData, totalCount, isLoading, searchParams }: Props) 
             ...item,
             id: item.no?.toString() || '',
             no: item.no || '-',
-            cmtType: item.cmtType || '-',
+            cmtType: COMMITTEE_VALUE_TO_LABEL[item.cmtType ?? ''] || item.cmtType || '-',
             cmtName: item.cmtName || '-',
             confName: item.confName || '-',
             date: item.confPeriodStart && item.confPeriodEnd
                 ? `${formatDate(item.confPeriodStart)} ~ ${formatDate(item.confPeriodEnd)}`
-                : '-',
-            confType: item.confType || '-',
+                : item.confPeriodStart
+                    ? formatDate(item.confPeriodStart)
+                    : '-',
+            confType: getConfTypeName(item.confType),
             confAreaRef: item.confAreaRef || '-',
             cityName: item.cityName || '-',
             wgName: item.wgName || '-',
-            ptcpCount: item.ptcpCount || 0,
-            useAt: item.useAt || '-',
+            ptcpCount: item.ptcpCount !== undefined ? item.ptcpCount : 0,
+            useAt: USE_AT_VALUE_TO_LABEL[item.useAt ?? ''] || item.useAt || '-',
             regDate: formatDate(item.regDate),
         };
     });

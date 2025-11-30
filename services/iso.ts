@@ -77,7 +77,11 @@ export interface InternationalMeeting {
     confPeriodStart: string;
     confPeriodEnd: string;
     confType: string;
-    confAreaRef: string;
+    confAreaRef?: string;
+    confPlace?: string;
+    cityName?: string;
+    wgName?: string;
+    ptcpCount?: number;
     ptcpPeriodStart?: string;
     ptcpPeriodEnd?: string;
 }
@@ -255,7 +259,7 @@ export const deleteMeetingAgenda = async (no: number): Promise<ApiResponse<Meeti
     const response = await axiosInstanceISO.delete(
         '/interdomesticConference/interMeetingAgenda/DeleteMeetingAgenda',
         {
-            params: { no },
+            data: { no },
             headers: {
                 'Content-Type': 'application/json;charset=UTF-8',
             },

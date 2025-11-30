@@ -99,12 +99,12 @@ export interface GetCodeListParams {
 }
 
 export interface GetGroupCodeListParams {
-    categoryCode?: string;   // 그룹 코드
-    categoryName?: string;   // 그룹명
-    groupCode?: string;      // 그룹 코드 (categoryCode와 동일, API 호환성)
+    groupCode?: string;             // 그룹 코드 검색 (Swagger 상 파라미터 이름)
+    categoryName?: string;         // 그룹명 검색 (BE에서 지원하면 사용, 아니면 무시됨)
+    sortDirection?: 'ASC' | 'DESC';
     page: number;
     size: number;
-    sort?: string;
+    sort?: string | string[];
 }
 
 export interface UpdateCodeParams {
@@ -162,10 +162,36 @@ export const getCodeList = async (params: GetCodeListParams): Promise<CodeListRe
 /**
  * 코드 그룹 목록 조회
  */
-export const getGroupCodeList = async (params: GetGroupCodeListParams): Promise<GroupCodeListResponse> => {
-    const response = await axios.get<GroupCodeListResponse>('/api/iso/codeManagement/GetGroupCodeList', {
-        params,
-    });
+export const getGroupCodeList = async (
+    params: GetGroupCodeListParams,
+): Promise<GroupCodeListResponse> => {
+    const { sort, sortDirection, ...rest } = params;
+
+    let sortParam: string | string[] | undefined = sort;
+
+    // sort + sortDirection -> "regDate,desc" 형태로 변환
+    if (sort && sortDirection) {
+        const dir = sortDirection.toLowerCase(); // ✅ asc/desc 로 변환
+        if (Array.isArray(sort)) {
+            sortParam = sort.map((field) => `${field},${dir}`);
+        } else {
+            sortParam = `${sort},${dir}`;
+        }
+    }
+
+    const response = await axios.get<GroupCodeListResponse>(
+        '/api/iso/codeManagement/GetGroupCodeList',
+        {
+            params: {
+                ...rest,
+                ...(sortParam ? { sort: sortParam } : {}),
+            },
+            paramsSerializer: {
+                indexes: null,
+            },
+        },
+    );
+
     return response.data;
 };
 

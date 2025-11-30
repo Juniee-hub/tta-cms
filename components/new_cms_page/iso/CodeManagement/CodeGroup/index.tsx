@@ -119,37 +119,59 @@ const CodeManagementCodeGroup = () => {
         return parseInt(sortCountParam.replace('개', ''), 10) || 10;
     }, [sortCountParam]);
 
+    const sortDirection = useMemo<'ASC' | 'DESC'>(() => {
+        return sortTypeParam === '내림차순' ? 'DESC' : 'ASC';
+    }, [sortTypeParam]);
+
     const trimmedSearchKeyword = useMemo(
         () => searchKeywordParam.trim(),
         [searchKeywordParam],
     );
 
+    // 정렬 필드명 매핑 (코드 상세와 동일한 방식)
+    const sortField = useMemo(() => {
+        if (sortKeywordParam === '등록일시') {
+            return 'regDate';
+        } else if (sortKeywordParam === '코드그룹명') {
+            return 'groupName';
+        } else if (sortKeywordParam === '그룹코드') {
+            return 'groupCode';
+        }
+        return 'regDate'; // 기본값: 등록일시
+    }, [sortKeywordParam]);
+
     // 검색 파라미터 생성
-    const getGroupCodeSearchParams = () => {
-        if (!trimmedSearchKeyword) return {};
+    const getGroupCodeSearchParams = useMemo(() => {
+        const params: {
+            groupCode?: string;
+            categoryName?: string;
+        } = {};
 
-        // 검색조건: 전체 - groupCode와 categoryName으로 검색 (백엔드가 OR 조건으로 처리)
+        // 검색어 없으면 전체 조회
+        if (!trimmedSearchKeyword) {
+            return params;
+        }
+
+        // 🔍 검색 옵션별 매핑
         if (searchOptionParam === '전체') {
-            return {
-                groupCode: trimmedSearchKeyword,
-                categoryName: trimmedSearchKeyword,
-            };
+            // 전체일 때: 코드/명 둘 다 넘김 (BE에서 필요한 것만 쓸 것)
+            params.groupCode = trimmedSearchKeyword;
+            params.categoryName = trimmedSearchKeyword;
+        } else if (searchOptionParam === '코드그룹명') {
+            params.categoryName = trimmedSearchKeyword;
+        } else if (searchOptionParam === '그룹코드') {
+            params.groupCode = trimmedSearchKeyword;
         }
 
-        // 검색조건: 코드그룹명 - categoryName으로 검색
-        if (searchOptionParam === '코드그룹명') {
-            return {
-                categoryName: trimmedSearchKeyword,
-            };
-        }
-
-        return {};
-    };
+        return params;
+    }, [trimmedSearchKeyword, searchOptionParam]);
 
     const { data, isLoading } = useGetGroupCodeList({
-        ...getGroupCodeSearchParams(),
-        page: currentPage - 1, // 0-based index
+        ...getGroupCodeSearchParams,
+        sortDirection, // DESC / ASC
+        page: currentPage - 1,
         size: pageSize,
+        sort: sortField, // "regDate" | "groupName" | "groupCode"
     });
 
     /* ----------------------------- 일괄 수정/삭제 Mutation ----------------------------- */

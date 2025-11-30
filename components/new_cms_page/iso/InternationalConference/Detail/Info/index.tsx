@@ -10,9 +10,12 @@ import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalenda
 import { insertInternationalMeeting, InternationalMeeting } from '@/services/iso';
 import { useToast } from '@/hooks/use-toast';
 import { useIsoCmsCommonApi } from '@/components/new_cms_page/iso/common/api';
+import { useInternationalMeetingDetail } from '../../hooks/useInternationalConference';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface Props {
     isCreate: boolean;
+    no?: string;
 }
 
 interface DropdownItemType {
@@ -34,15 +37,29 @@ const COMMITTEE_LABEL_TO_VALUE: Record<string, string> = {
     ISO: 'B',
     IEC: 'C',
 };
+const COMMITTEE_VALUE_TO_LABEL: Record<string, string> = {
+    A: 'JTC1',
+    B: 'ISO',
+    C: 'IEC',
+};
 const STATE_LABEL_TO_VALUE: Record<string, string> = {
     사용: 'Y',
     미사용: 'N',
+};
+const STATE_VALUE_TO_LABEL: Record<string, string> = {
+    Y: '사용',
+    N: '미사용',
 };
 const CONF_TYPE_LABEL_TO_VALUE: Record<string, string> = {
     [DEFAULT_SELECT]: '',
     대면: 'A',
     원격: 'B',
     서면: 'C',
+};
+const CONF_TYPE_VALUE_TO_LABEL: Record<string, string> = {
+    A: '대면',
+    B: '원격',
+    C: '서면',
 };
 const CONFERENCE_TYPE_ITEMS = [DEFAULT_SELECT, '대면', '원격', '서면'];
 const COMMITTEE_ITEMS = [DEFAULT_SELECT, ...INTERNATIONAL_CONFERENCE.COMMITTEE_TYPE.filter((item) => item !== '전체')];
@@ -53,17 +70,18 @@ const HOD_ITEMS = [DEFAULT_SELECT, ...INTERNATIONAL_CONFERENCE.HOD];
 const WG_ITEMS = [DEFAULT_SELECT, ...INTERNATIONAL_CONFERENCE.WG];
 const formatDateTime = (value: Date | null) => (value ? dayjs(value).format('YYYY-MM-DD HH:mm') : undefined);
 
-const InternationalConferenceDetailInfo = ({ isCreate }: Props) => {
+const InternationalConferenceDetailInfo = ({ isCreate, no }: Props) => {
     const pathname = usePathname();
     const { toast } = useToast();
     const { getCommitteeList } = useIsoCmsCommonApi();
+    const { data: detailData, isLoading } = useInternationalMeetingDetail(no || '', !isCreate && !!no);
 
     // URL에서 meetingNo 가져오기 (수정 모드일 때)
     const pathParts = pathname?.split('/') || [];
     const meetingNo = pathParts[pathParts.length - 1];
     const meetingId = meetingNo && meetingNo !== 'create' ? Number(meetingNo) : undefined;
 
-    const [isLoading, setIsLoading] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
         committee_type: DEFAULT_SELECT,
         specialized_committee_type: DEFAULT_SELECT,
@@ -89,12 +107,48 @@ const InternationalConferenceDetailInfo = ({ isCreate }: Props) => {
     const [isCommitteeLoading, setIsCommitteeLoading] = useState(false);
 
     useEffect(() => {
-        if (isCreate) {
+        if (detailData && !isCreate) {
+            // confAreaRef에서 국가와 도시 분리 (예: "EU CH Geneva" -> 국가: "EU", 도시: "Geneva")
+            const confAreaRef = detailData.confAreaRef || '';
+            const areaParts = confAreaRef.trim().split(/\s+/);
+            const country = areaParts.length > 0 ? areaParts[0] : DEFAULT_SELECT;
+            const city = areaParts.length > 1 ? areaParts.slice(1).join(' ') : DEFAULT_SELECT;
+
+            setDropdownItems({
+                committee_type: COMMITTEE_VALUE_TO_LABEL[detailData.cmtType ?? ''] ?? detailData.cmtType ?? DEFAULT_SELECT,
+                specialized_committee_type: detailData.cmtName || DEFAULT_SELECT,
+                conference_type: detailData.confType ? CONF_TYPE_VALUE_TO_LABEL[detailData.confType] ?? DEFAULT_SELECT : DEFAULT_SELECT,
+                wg: detailData.wgName || DEFAULT_SELECT,
+                country: country !== DEFAULT_SELECT && COUNTRY_ITEMS.includes(country) ? country : DEFAULT_SELECT,
+                city: city !== DEFAULT_SELECT && CITY_ITEMS.includes(city) ? city : DEFAULT_SELECT,
+                is_representative: DEFAULT_SELECT, // API에서 제공되지 않음
+                hod: DEFAULT_SELECT, // API에서 제공되지 않음
+                state: STATE_VALUE_TO_LABEL[detailData.useAt ?? ''] ?? '사용',
+            });
+            setConfName(detailData.confName || '');
+            setTotalParticipants(detailData.ptcpCount?.toString() || '');
+            setConfPeriodStart(detailData.confPeriodStart ? new Date(detailData.confPeriodStart) : null);
+            setConfPeriodEnd(detailData.confPeriodEnd ? new Date(detailData.confPeriodEnd) : null);
+            setRegistrationDate(detailData.regDate || '');
+        } else if (isCreate) {
+            setDropdownItems({
+                committee_type: DEFAULT_SELECT,
+                specialized_committee_type: DEFAULT_SELECT,
+                conference_type: DEFAULT_SELECT,
+                wg: DEFAULT_SELECT,
+                country: DEFAULT_SELECT,
+                city: DEFAULT_SELECT,
+                is_representative: DEFAULT_SELECT,
+                hod: DEFAULT_SELECT,
+                state: '사용',
+            });
+            setConfName('');
+            setTotalParticipants('');
+            setConfPeriodStart(null);
+            setConfPeriodEnd(null);
             setRegistrationDate(dayjs().format('YYYY-MM-DD HH:mm:ss'));
-        } else {
-            setRegistrationDate('');
         }
-    }, [isCreate]);
+    }, [detailData, isCreate]);
 
     useEffect(() => {
         const committeeCode = COMMITTEE_LABEL_TO_VALUE[dropdownItems.committee_type];
@@ -198,6 +252,22 @@ const InternationalConferenceDetailInfo = ({ isCreate }: Props) => {
             .filter((value) => value !== DEFAULT_SELECT && value.trim() !== '')
             .join(' ');
 
+        // 회의 장소: 국가만 선택된 경우 국가, 도시까지 선택된 경우 국가와 도시를 합침
+        const confPlace = dropdownItems.country !== DEFAULT_SELECT
+            ? (dropdownItems.city !== DEFAULT_SELECT
+                ? `${dropdownItems.country} ${dropdownItems.city}`
+                : dropdownItems.country)
+            : undefined;
+
+        // 도시명: 도시가 선택된 경우만
+        const cityName = dropdownItems.city !== DEFAULT_SELECT ? dropdownItems.city : undefined;
+
+        // WG 그룹: 선택된 경우만
+        const wgName = dropdownItems.wg !== DEFAULT_SELECT ? dropdownItems.wg : undefined;
+
+        // 총 참여인원: 숫자로 변환
+        const ptcpCount = totalParticipants.trim() ? Number(totalParticipants.trim()) : undefined;
+
         const payload: InternationalMeeting = {
             ...(meetingId && { no: meetingId }), // 수정 모드일 때만 no 포함
             useAt: stateCode,
@@ -207,10 +277,14 @@ const InternationalConferenceDetailInfo = ({ isCreate }: Props) => {
             confPeriodEnd: confPeriodEndFormatted,
             confType: confTypeCode,
             confAreaRef: confArea || undefined,
+            confPlace: confPlace,
+            cityName: cityName,
+            wgName: wgName,
+            ptcpCount: ptcpCount,
             // ptcpPeriodStart와 ptcpPeriodEnd는 값이 있을 때만 포함 (현재는 UI에 입력 필드가 없으므로 제외)
         };
 
-        setIsLoading(true);
+        setIsSubmitting(true);
         try {
             const response = await insertInternationalMeeting(payload);
             toast({
@@ -225,9 +299,11 @@ const InternationalConferenceDetailInfo = ({ isCreate }: Props) => {
                 variant: 'destructive',
             });
         } finally {
-            setIsLoading(false);
+            setIsSubmitting(false);
         }
     };
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <>
@@ -365,7 +441,7 @@ const InternationalConferenceDetailInfo = ({ isCreate }: Props) => {
                 </FormField>
             </div>
 
-            <BottomSection isCreate={isCreate} onSubmit={handleSubmit} isLoading={isLoading} />
+            <BottomSection isCreate={isCreate} onSubmit={handleSubmit} isLoading={isSubmitting} />
         </>
     );
 };

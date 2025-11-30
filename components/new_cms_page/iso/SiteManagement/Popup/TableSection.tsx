@@ -26,7 +26,9 @@ const TableSection = ({ totalCount, listData, isLoading, selectedRows, handleRow
     ];
 
     const [isAllSelected, setIsAllSelected] = useState(false);
-    const allRowIds = listData.map((data) => data.popupId?.toString() || '');
+    const allRowIds = listData
+        .map((data) => data.popupId?.toString())
+        .filter((id): id is string => id != null && id !== '');
 
     const handleSelectAll = () => {
         if (isAllSelected) {
@@ -45,12 +47,13 @@ const TableSection = ({ totalCount, listData, isLoading, selectedRows, handleRow
     // 표시용 데이터 변환
     const displayData = listData.map((item) => ({
         ...item,
+        id: item.popupId, // TableRowCell의 checkbox에서 사용하는 id 필드
         popupId: item.popupId || '-',
         title: item.title || '-',
         activeFlag: item.activeFlag === 'Y' ? '사용' : '미사용',
-        startDate: item.startDate && item.endDate 
+        startDate: item.startDate && item.endDate
             ? `${item.startDate.split('T')[0]} ~ ${item.endDate.split('T')[0]}`
-            : item.startDate 
+            : item.startDate
                 ? item.startDate.split('T')[0]
                 : '-',
         displayOrder: item.displayOrder || 0,
@@ -92,16 +95,20 @@ const TableSection = ({ totalCount, listData, isLoading, selectedRows, handleRow
                             </td>
                         </tr>
                     ) : (
-                        displayData.map((data) => (
-                            <TableRowCell
-                                key={data.popupId}
-                                data={data}
-                                columns={columns}
-                                isSelected={selectedRows.includes(data.popupId?.toString() || '')}
-                                onSelect={(id: string | number) => handleRowSelect(id.toString())}
-                                redirectUrl={`${ISO.SITE_MANAGEMENT.POPUP}/${data.popupId}`}
-                            />
-                        ))
+                        displayData.map((data) => {
+                            const popupIdString = data.id != null ? String(data.id) : '';
+
+                            return (
+                                <TableRowCell
+                                    key={data.id || data.popupId}
+                                    data={data}
+                                    columns={columns}
+                                    isSelected={popupIdString ? selectedRows.includes(popupIdString) : false}
+                                    onSelect={(id: string | number) => handleRowSelect(String(id))}
+                                    redirectUrl={data.id ? `${ISO.SITE_MANAGEMENT.POPUP}/${data.id}` : '#'}
+                                />
+                            );
+                        })
                     )}
                 </tbody>
             </table>

@@ -5,26 +5,30 @@ import LinkButton from '@/components/ui/new-cms/LinkButton';
 import { useRouter } from 'next/navigation';
 import { ISO } from '@/constants/routes';
 import { useReactToPrint } from 'react-to-print';
-import { insertMeetingAgenda } from '@/services/iso';
+import { insertMeetingAgenda, updateMeetingAgenda, deleteMeetingAgenda } from '@/services/iso';
 import { useToast } from '@/hooks/use-toast';
 
-const BottomSection = () => {
+interface Props {
+    no?: string;
+    uploadedGroupId?: string | null;
+    agendaFileId?: string | number;
+    onSave?: () => void;
+    onDelete?: () => void;
+}
+
+const BottomSection = ({ no, uploadedGroupId, agendaFileId, onSave, onDelete }: Props) => {
     const router = useRouter();
     const pathname = usePathname();
     const { toast } = useToast();
     const contentRef = useRef(null);
     const handlePrint = useReactToPrint({ contentRef });
     const [isLoading, setIsLoading] = useState(false);
-    
-    const pathParts = pathname.split('/');
-    const meetingNo = pathParts[pathParts.length - 1];
 
-    const onRedirect = () => {
-        router.push(ISO.INTERNATIONAL_CONFERENCE);
-    };
+    const pathParts = pathname.split('/');
+    const meetingNo = no || pathParts[pathParts.length - 1];
 
     const handleSave = async () => {
-        const confirmed = window.confirm('저장 하시겠습니까?');
+        const confirmed = window.confirm(agendaFileId ? '수정 하시겠습니까?' : '저장 하시겠습니까?');
         if (!confirmed) return;
 
         if (!meetingNo || meetingNo === 'create') {
@@ -36,26 +40,47 @@ const BottomSection = () => {
             return;
         }
 
+        const targetGroupId = uploadedGroupId;
+        if (!targetGroupId) {
+            toast({
+                title: '오류',
+                description: '첨부파일을 등록해주세요.',
+                variant: 'destructive',
+            });
+            return;
+        }
+
         setIsLoading(true);
         try {
-            // TODO: fileId는 실제 업로드된 파일 ID로 교체 필요
-            const response = await insertMeetingAgenda({
-                no: Number(meetingNo),
-                fileId: '125', // 임시값, 실제로는 파일 업로드 후 받은 ID 사용
-            });
+            let response;
+            if (agendaFileId) {
+                // 수정
+                response = await updateMeetingAgenda({
+                    no: Number(meetingNo),
+                    fileId: targetGroupId,
+                });
+            } else {
+                // 등록
+                response = await insertMeetingAgenda({
+                    no: Number(meetingNo),
+                    fileId: targetGroupId,
+                });
+            }
 
             // resultMsg에 "실패" 또는 "failed" 키워드가 있으면 실패로 간주
-            const isSuccess = response.status === 200 && 
-                              response.result?.resultMsg && 
-                              !response.result.resultMsg.includes('실패') && 
-                              !response.result.resultMsg.toLowerCase().includes('fail');
+            const isSuccess = response.status === 200 &&
+                response.result?.resultMsg &&
+                !response.result.resultMsg.includes('실패') &&
+                !response.result.resultMsg.toLowerCase().includes('fail');
 
             if (isSuccess) {
                 toast({
                     title: '성공',
-                    description: response.result.resultMsg || '회의 안건이 저장되었습니다.',
+                    description: response.result.resultMsg || (agendaFileId ? '회의 안건이 수정되었습니다.' : '회의 안건이 저장되었습니다.'),
                 });
-                router.push(ISO.INTERNATIONAL_CONFERENCE);
+                if (onSave) {
+                    onSave();
+                }
             } else {
                 toast({
                     title: '오류',
@@ -75,8 +100,58 @@ const BottomSection = () => {
         }
     };
 
+    const handleDelete = async () => {
+        if (!meetingNo || meetingNo === 'create') {
+            toast({
+                title: '오류',
+                description: '회의 정보를 찾을 수 없습니다.',
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        const confirmed = window.confirm('회의 안건을 삭제하시겠습니까?');
+        if (!confirmed) return;
+
+        setIsLoading(true);
+        try {
+            const response = await deleteMeetingAgenda(Number(meetingNo));
+
+            const isSuccess = response.status === 200 &&
+                response.result?.resultMsg &&
+                !response.result.resultMsg.includes('실패') &&
+                !response.result.resultMsg.toLowerCase().includes('fail');
+
+            if (isSuccess) {
+                toast({
+                    title: '성공',
+                    description: response.result.resultMsg || '회의 안건이 삭제되었습니다.',
+                });
+                if (onDelete) {
+                    onDelete();
+                }
+            } else {
+                toast({
+                    title: '오류',
+                    description: response.result?.resultMsg || '회의 안건 삭제에 실패했습니다.',
+                    variant: 'destructive',
+                });
+            }
+        } catch (error) {
+            console.error('회의 안건 삭제 실패:', error);
+            toast({
+                title: '오류',
+                description: '회의 안건 삭제 중 오류가 발생했습니다.',
+                variant: 'destructive',
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
     const actions = {
         onSave: handleSave,
+        onDelete: handleDelete,
     };
 
     return (
@@ -90,8 +165,25 @@ const BottomSection = () => {
                     미리보기
                 </Button>
                 <div ref={contentRef} />
-                <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={actions.onSave}>
-                    저장
+                {agendaFileId && (
+                    <Button
+                        width="w-[120px]"
+                        fontWeight="bold"
+                        variant="destructive"
+                        onClick={actions.onDelete}
+                        disabled={isLoading}
+                    >
+                        삭제
+                    </Button>
+                )}
+                <Button
+                    width="w-[120px]"
+                    fontWeight="bold"
+                    variant="navy"
+                    onClick={actions.onSave}
+                    disabled={isLoading}
+                >
+                    {isLoading ? '처리중...' : (agendaFileId ? '수정' : '저장')}
                 </Button>
             </div>
         </section>

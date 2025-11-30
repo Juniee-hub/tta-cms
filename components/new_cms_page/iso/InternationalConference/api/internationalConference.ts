@@ -101,7 +101,7 @@ export interface InternationalMeetingDetailParams {
     no: string | number; // 회의 번호
 }
 
-// 국제회의 상세 정보
+// 국제회의 상세 정보 (목록 아이템과 동일)
 export interface InternationalMeetingDetail {
     no?: number;
     useAt?: string;
@@ -110,23 +110,17 @@ export interface InternationalMeetingDetail {
     confPeriodStart?: string;
     confPeriodEnd?: string;
     confType?: string;
-    confAreaRef?: string;
+    confAreaRef?: string | null;
     ptcpPeriodStart?: string;
     ptcpPeriodEnd?: string;
     cmtType?: string;
     cmtName?: string;
-    confPlace?: string;
+    confPlace?: string | null;
     ptcpCount?: number;
     regDate?: string;
     cityName?: string;
-    wgName?: string;
+    wgName?: string | null;
     [key: string]: any;
-}
-
-// 국제회의 상세 응답
-export interface InternationalMeetingDetailResponse {
-    status: number;
-    result: InternationalMeetingDetail;
 }
 
 // 엑셀 다운로드 파라미터
@@ -195,24 +189,31 @@ export const internationalConferenceApi = {
         return res.data;
     },
 
-    // 국제회의 상세 조회
-    getInternationalMeetingDetail: async (params: InternationalMeetingDetailParams): Promise<InternationalMeetingDetail> => {
-        console.log('📄 [getInternationalMeetingDetail] API 요청 시작');
-        console.log('  - URL:', `${INTERNATIONAL_CONFERENCE_URL}/GetInternationalMeetingDetail`);
-        console.log('  - 파라미터:', params);
+    // 국제회의 상세 조회 (목록에서 no를 사용하여 조회)
+    getInternationalMeetingDetail: async (params: InternationalMeetingDetailParams): Promise<InternationalMeetingDetail | null> => {
+        console.log('📋 [getInternationalMeetingDetail] API 요청 시작');
+        console.log('  - no:', params.no);
 
-        const res = await axios.get<InternationalMeetingDetailResponse>(
-            `${INTERNATIONAL_CONFERENCE_URL}/GetInternationalMeetingDetail`,
+        // 실제로는 별도의 상세 조회 API가 있을 수 있지만, 
+        // 일단 목록 조회 API에서 해당 no의 데이터를 찾아 반환
+        // 실제 구현 시 백엔드에 상세 조회 API가 있다면 그것을 사용
+        const res = await axios.get<InternationalMeetingListResponse>(
+            `${INTERNATIONAL_CONFERENCE_URL}/GetInternationalMeetingList`,
             {
                 params: {
-                    no: params.no,
+                    page: 0,
+                    size: 100,
+                },
+                paramsSerializer: {
+                    indexes: null,
                 },
             }
         );
 
-        console.log('✅ [getInternationalMeetingDetail] API 응답:', res.data);
+        const item = res.data.result.internationalMeetingList.content.find((item) => item.no === Number(params.no));
+        console.log('✅ [getInternationalMeetingDetail] 상세 데이터:', item);
 
-        return res.data.result;
+        return item || null;
     },
 
     // 엑셀 다운로드 - 국제 회의 일정
