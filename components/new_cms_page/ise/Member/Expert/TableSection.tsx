@@ -24,6 +24,8 @@ interface Props {
     handleRowSelect: (id: string) => void;
     currentTap: TapType;
     filters: SearchType;
+    currentPage: number;
+    pageSize: number;
 }
 
 const columns = [
@@ -75,6 +77,8 @@ const TableSection = ({
     setSelectedRows,
     currentTap,
     filters,
+    currentPage,
+    pageSize,
 }: Props) => {
     const [isAllSelected, setIsAllSelected] = useState(false);
     const [isHistoryManagementModalOpen, setIsHistoryManagementModalOpen] = useState(false);
@@ -327,7 +331,7 @@ const TableSection = ({
                                         if (column.key === 'id') {
                                             return (
                                                 <TableRowCellDetail key={column.key} width={column.width} onClick={() => router.push(`${ISE.MEMBER.EXPERT}/${expert.expSeq}`)}>
-                                                    {index + 1}
+                                                    {(currentPage - 1) * pageSize + index + 1}
                                                 </TableRowCellDetail>
                                             );
                                         }

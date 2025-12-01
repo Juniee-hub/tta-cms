@@ -147,8 +147,39 @@ export const useIseExpensePaymentStandardApi = () => {
     params: UpdatePositionStandardParams
   ): Promise<UpdatePositionStandardResponse['result']> => {
     const endpoint = `${BASE_URL}/UpdatePositionStandard`;
-    const res = await axios.put<UpdatePositionStandardResponse>(endpoint, params);
-    return res.data.result;
+
+    console.log('🌐 [API 호출 - UpdatePositionStandard]', {
+      method: 'PUT',
+      url: endpoint,
+      baseUrl: BASE_URL,
+      requestData: params,
+      requestDataString: JSON.stringify(params, null, 2),
+    });
+
+    try {
+      const res = await axios.put<UpdatePositionStandardResponse>(endpoint, params);
+
+      console.log('✅ [API 응답 - UpdatePositionStandard]', {
+        status: res.status,
+        statusText: res.statusText,
+        headers: res.headers,
+        responseData: res.data,
+        responseDataString: JSON.stringify(res.data, null, 2),
+      });
+
+      return res.data.result;
+    } catch (error: any) {
+      console.error('❌ [API 에러 - UpdatePositionStandard]', {
+        error: error,
+        errorResponse: error?.response,
+        errorStatus: error?.response?.status,
+        errorData: error?.response?.data,
+        errorMessage: error?.message,
+        errorConfig: error?.config,
+        fullError: JSON.stringify(error, Object.getOwnPropertyNames(error), 2),
+      });
+      throw error;
+    }
   };
 
   // -------------------------- 국외 여비 정액표 ------------------------------

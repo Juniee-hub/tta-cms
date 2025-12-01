@@ -13,7 +13,7 @@ const BoardQNADetail = () => {
     const params = useParams();
     const pathname = usePathname();
     const boardId = params?.id as string;
-    
+
     // 게시글 상세 정보 조회
     const { data, isLoading, error } = useGetBoardDetail(
         { boardId },
@@ -84,13 +84,27 @@ const BoardQNADetail = () => {
                     </FormField>
                 )}
                 {boardDetail.answerInfo && (
-                    <FormField labelColor="bg-[#ECF2FE]" label="답변">
-                        <div className="whitespace-pre-wrap">{boardDetail.answerInfo.answer}</div>
-                    </FormField>
+                    <>
+                        <FormField labelColor="bg-[#ECF2FE]" label="답변">
+                            <div className="whitespace-pre-wrap">{boardDetail.answerInfo.answer || '-'}</div>
+                        </FormField>
+                    </>
                 )}
+                <FormField labelColor="bg-[#ECF2FE]" label="처리자">
+                    {boardDetail.answerInfo?.updater || boardDetail.answerInfo?.answerer || boardDetail.updater || '-'}
+                </FormField>
+                {((boardDetail.answerInfo?.answerFiles && boardDetail.answerInfo.answerFiles.length > 0) ||
+                    (boardDetail.answerInfo?.files && boardDetail.answerInfo.files.length > 0)) && (
+                        <FormField labelColor="bg-[#ECF2FE]" label="첨부파일">
+                            <BoardFileDownload
+                                files={boardDetail.answerInfo.answerFiles || boardDetail.answerInfo.files || []}
+                                boardId={boardId}
+                            />
+                        </FormField>
+                    )}
             </section>
-            <BottomSection 
-                adminName={boardDetail.updater} 
+            <BottomSection
+                adminName={boardDetail.updater}
                 boardId={boardId}
                 existingAnswer={boardDetail.answerInfo?.answer}
                 answerId={boardDetail.answerInfo?.answerId}

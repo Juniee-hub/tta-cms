@@ -21,13 +21,11 @@ interface Props {
 
 const columns = [
     { key: 'checkbox', label: '', width: 'w-[60px]' },
-    { key: 'id', label: 'No', width: 'w-[60px]' },
-    { key: 'title', label: '제목', width: 'flex-[1_0_0]' },
-    { key: 'file', label: '첨부파일', width: 'flex-[1_0_0]' },
-    { key: 'writer', label: '작성자', width: 'flex-[1_0_0]' },
-    { key: 'registerDate', label: '등록일', width: 'flex-[1_0_0]' },
+    { key: 'id', label: 'No', width: 'w-[100px]' },
+    { key: 'title', label: '제목', width: 'flex-[2_0_0]' },
+    { key: 'writer', label: '작성자', width: 'w-[120px]' },
+    { key: 'registerDate', label: '등록일', width: 'w-[150px]' },
     { key: 'isVisible', label: '노출', width: 'w-[120px]' },
-    { key: 'viewCount', label: '조회수', width: 'w-[120px]' },
 ];
 
 const TableSection = ({ totalCount, boardList, isLoading, selectedRows, handleRowSelect, setSelectedRows }: Props) => {
@@ -67,8 +65,8 @@ const TableSection = ({ totalCount, boardList, isLoading, selectedRows, handleRo
             case 'title':
                 return (
                     <p className="flex items-center justify-center gap-2 text-[15px] font-normal text-[#1e2124]">
-                        {data.isSecret && <NewCmsIconSecret className="relative bottom-[2px]" />} 
-                        {data.isNotice && <NewCmsIconAlarm className="relative bottom-[2px]" />} 
+                        {data.isSecret && <NewCmsIconSecret className="relative bottom-[2px]" />}
+                        {data.isNotice && <NewCmsIconAlarm className="relative bottom-[2px]" />}
                         {data[key]}
                     </p>
                 );
@@ -84,8 +82,8 @@ const TableSection = ({ totalCount, boardList, isLoading, selectedRows, handleRo
                     </div>
                 );
             case 'isVisible':
-                return data.isVisible === '노출' ? 
-                    <p className="text-[15px] font-medium text-[#0B50D0]">노출</p> : 
+                return data.isVisible === '노출' ?
+                    <p className="text-[15px] font-medium text-[#0B50D0]">노출</p> :
                     <p className="text-[15px] font-medium text-[#D65C66]">미노출</p>;
             default:
                 return typeof data[key] === 'number' ? data[key].toLocaleString() : data[key];
@@ -99,7 +97,7 @@ const TableSection = ({ totalCount, boardList, isLoading, selectedRows, handleRo
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
             </div>
-            <table className="w-full table-fixed">
+            <table className="w-full table-fixed border-separate border-spacing-0">
                 <thead className="h-12 border-t border-[#052561] shadow-[0px_4px_14px_0px_rgba(0,0,0,0.05)]">
                     <tr>
                         {columns.map((column) => {
@@ -139,6 +137,7 @@ const TableSection = ({ totalCount, boardList, isLoading, selectedRows, handleRo
                                 columns={columns}
                                 redirectUrl={`${ISE.BOARD.FAQ}/${data.boardId}`}
                                 customVariantHandler={(key) => customVariantHandler(key, data, selectedRows.includes(data.id), (id: string | number) => handleRowSelect(id.toString()))}
+                                className="py-3"
                             />
                         ))
                     )}

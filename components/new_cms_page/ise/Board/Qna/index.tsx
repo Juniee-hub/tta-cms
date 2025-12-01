@@ -18,19 +18,20 @@ const BoardQNA = () => {
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
     });
+    const [searchKeyword, setSearchKeyword] = useState<string>(''); // 실제 검색에 사용되는 키워드
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
-    // API 호출
+    // API 호출 - searchKeyword를 사용하여 검색 버튼 클릭 시에만 검색
     const { data, isLoading, error } = useGetBoardList({
         siteCodeId: SITE_CODES.EXPERT,     // 8: 국제표준전문가
         boardType: BOARD_TYPES.QNA,        // 14: Q&A
         page: currentPage - 1,              // 0-based pagination
         size: 10,
         searchType: 'title',
-        keyword: searchState.searchValue || undefined,
+        keyword: searchKeyword || undefined,
     });
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
@@ -49,7 +50,8 @@ const BoardQNA = () => {
     };
 
     const onSubmit = () => {
-        // 검색 시 1페이지로 이동
+        // 검색 버튼 클릭 시에만 검색 키워드 업데이트 및 1페이지로 이동
+        setSearchKeyword(searchState.searchValue);
         router.push(`${ISE.BOARD.QNA}?page=1`);
     };
 
@@ -59,21 +61,21 @@ const BoardQNA = () => {
         <>
             <Title>Q&A 관리</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection 
-                totalCount={totalElements} 
+            <TableSection
+                totalCount={totalElements}
                 boardList={boardList}
                 isLoading={isLoading}
-                selectedRows={selectedRows} 
-                setSelectedRows={setSelectedRows} 
-                handleRowSelect={handleRowSelect} 
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                handleRowSelect={handleRowSelect}
             />
-            <BottomSection 
-                currentPage={currentPage} 
-                onPageChange={onPageChange} 
-                renderCount={boardList.length} 
+            <BottomSection
+                currentPage={currentPage}
+                onPageChange={onPageChange}
+                renderCount={boardList.length}
                 totalCount={totalElements}
-                selectedRows={selectedRows} 
-                setSelectedRows={setSelectedRows} 
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
                 boardList={boardList}
             />
         </>

@@ -6,6 +6,8 @@ interface Props {
     admins: AdminInfo[];
     isLoading: boolean;
     totalCount: number;
+    currentPage: number;
+    pageSize: number;
 }
 
 const columns = [
@@ -18,7 +20,7 @@ const columns = [
     { key: 'createdAt', label: '등록일', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ admins, isLoading, totalCount }: Props) => {
+const TableSection = ({ admins, isLoading, totalCount, currentPage, pageSize }: Props) => {
     if (isLoading) {
         return (
             <section className="mt-6 flex flex-col gap-[15px] self-stretch">
@@ -59,9 +61,9 @@ const TableSection = ({ admins, isLoading, totalCount }: Props) => {
                             const phoneNumber = admin.telephoneHead && admin.telephoneMid && admin.telephoneTail
                                 ? `${admin.telephoneHead}-${admin.telephoneMid}-${admin.telephoneTail}`
                                 : '-';
-                            
+
                             // 등록일 포맷팅
-                            const formattedDate = admin.createdDate 
+                            const formattedDate = admin.createdDate
                                 ? new Date(admin.createdDate).toLocaleDateString('ko-KR', {
                                     year: 'numeric',
                                     month: '2-digit',
@@ -71,7 +73,9 @@ const TableSection = ({ admins, isLoading, totalCount }: Props) => {
 
                             return (
                                 <tr key={`${admin.loginId}-${admin.authId}-${index}`} className="text-center">
-                                    <TableRowCellDetail width={columns[0].width}>{admin.rowNum || index + 1}</TableRowCellDetail>
+                                    <TableRowCellDetail width={columns[0].width}>
+                                        {(currentPage - 1) * pageSize + index + 1}
+                                    </TableRowCellDetail>
                                     <TableRowCellDetail width={columns[1].width}>{admin.name || '-'}</TableRowCellDetail>
                                     <TableRowCellDetail width={columns[2].width}>{admin.loginId || '-'}</TableRowCellDetail>
                                     <TableRowCellDetail width={columns[3].width}>{phoneNumber}</TableRowCellDetail>

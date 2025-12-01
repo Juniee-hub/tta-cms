@@ -50,8 +50,11 @@ const columns = [
 
 const toApiCompatiblePayload = (data?: PositionStandardDisplayItem) => {
     if (!data) return {};
+    // 직급별 계상기준에 필요한 필드만 포함 (areaLel, ddEpn, fdEpn, stayEpn 제외)
+    const allowedKeys = ['lel', 'universityCriteria', 'nationalResearchInstCriteria', 'govResearchInstCriteria', 'companyCriteria'];
     return Object.entries(data).reduce<Record<string, any>>((acc, [key, value]) => {
-        if (value !== null && value !== undefined) {
+        // 허용된 키이고, 값이 null/undefined/빈 문자열이 아닐 때만 포함
+        if (allowedKeys.includes(key) && value !== null && value !== undefined && value !== '') {
             acc[key] = value;
         }
         return acc;
@@ -174,15 +177,15 @@ const GradeModalContent = ({ type, onClose, initialTap = '', initialPositionData
         setRowData(rowData.map((row) => {
             if (row.grade === grade) {
                 const updatedRow = { ...row, [key]: value };
-                
+
                 // 소계와 합계 자동 계산
                 const daily = parseFloat(updatedRow.dailyAllowance) || 0;
                 const meal = parseFloat(updatedRow.mealAllowance) || 0;
                 const accommodation = parseFloat(updatedRow.accommodationAllowance) || 0;
-                
+
                 updatedRow.subTotal = String(daily + meal);
                 updatedRow.total = String(daily + meal + accommodation);
-                
+
                 return updatedRow;
             }
             return row;
@@ -191,73 +194,130 @@ const GradeModalContent = ({ type, onClose, initialTap = '', initialPositionData
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-      
+
         if (!currentTap) {
             alert('편집할 등급을 선택해주세요.');
             return;
         }
-    
+
         // 🔥 수정: 현재 탭의 폼 데이터 검증
         const currentFormData = formValues[currentTap] ?? createEmptyFormValues();
-        
+
         console.log('💾 [저장 시도]', {
             currentTap,
             currentFormData,
             type,
             allFormValues: formValues
         });
-    
+
         // 🔥 추가: 필수 입력 검증
-        if (!currentFormData.university && !currentFormData.nationalPublic && 
+        if (!currentFormData.university && !currentFormData.nationalPublic &&
             !currentFormData.government && !currentFormData.enterprise) {
             alert('최소 하나 이상의 항목을 입력해주세요.');
             return;
         }
-    
-        const confirmMsg = type === 'create' ? '등급을 추가하시겠습니까?' : '저장하시겠습니까?';
-        if (!confirm(confirmMsg)) return;
-      
+
+        // 수정 모드일 때만 '저장하시겠습니까? Y/N' 확인
+        if (type === 'edit') {
+            const userConfirm = confirm('저장하시겠습니까?');
+            if (!userConfirm) {
+                return; // N 선택 시 저장 취소
+            }
+        } else {
+            // 추가 모드일 때는 기존 확인 메시지 사용
+            const confirmMsg = '등급을 추가하시겠습니까?';
+            if (!confirm(confirmMsg)) return;
+        }
+
         try {
-        const baseData = initialPositionData?.[currentTap];
-        const sanitizedBaseData = type === 'edit' ? toApiCompatiblePayload(baseData) : {};
-            // 폼 → API 데이터
-            const positionStandardData = {
-                ...sanitizedBaseData,
-                lel: (baseData?.lel ?? currentTap) || currentTap,
-                universityCriteria: currentFormData.university || '',
-                nationalResearchInstCriteria: currentFormData.nationalPublic || '',
-                govResearchInstCriteria: currentFormData.government || '',
-                companyCriteria: currentFormData.enterprise || '',
-            };
-    
-            console.log('📤 [API 전송 데이터]', positionStandardData);
-      
             if (type === 'create') {
-                const result = await insertMutation.mutateAsync({
+                // 추가 모드: 현재 선택된 등급만 추가
+                const baseData = initialPositionData?.[currentTap];
+                const sanitizedBaseData = toApiCompatiblePayload(baseData);
+                const positionStandardData = {
+                    ...sanitizedBaseData,
+                    lel: (baseData?.lel ?? currentTap) || currentTap,
+                    universityCriteria: currentFormData.university || undefined,
+                    nationalResearchInstCriteria: currentFormData.nationalPublic || undefined,
+                    govResearchInstCriteria: currentFormData.government || undefined,
+                    companyCriteria: currentFormData.enterprise || undefined,
+                };
+
+                const requestPayload = {
                     insertPositionStandardList: [positionStandardData],
+                };
+
+                console.log('📤 [API 전송 데이터 - 추가]', {
+                    endpoint: 'POST /InsertPositionStandard',
+                    payload: requestPayload,
+                    payloadString: JSON.stringify(requestPayload, null, 2),
                 });
-                console.log('✅ [등록 성공]', result);
+
+                const result = await insertMutation.mutateAsync(requestPayload);
+                console.log('✅ [등록 성공]', {
+                    response: result,
+                    responseString: JSON.stringify(result, null, 2),
+                });
             } else {
-                const result = await updateMutation.mutateAsync({
-                    updatePositionStandardList: [positionStandardData],
+                // 수정 모드: 모든 등급의 데이터를 한 번에 업데이트
+                const updateList = tabs.map((level) => {
+                    const levelFormData = formValues[level] ?? createEmptyFormValues();
+                    const baseData = initialPositionData?.[level];
+                    const sanitizedBaseData = toApiCompatiblePayload(baseData);
+
+                    return {
+                        ...sanitizedBaseData,
+                        lel: (baseData?.lel ?? level) || level,
+                        universityCriteria: levelFormData.university?.trim() || undefined,
+                        nationalResearchInstCriteria: levelFormData.nationalPublic?.trim() || undefined,
+                        govResearchInstCriteria: levelFormData.government?.trim() || undefined,
+                        companyCriteria: levelFormData.enterprise?.trim() || undefined,
+                    };
                 });
-                console.log('✅ [수정 성공]', result);
+
+                const requestPayload = {
+                    updatePositionStandardList: updateList,
+                };
+
+                console.log('📤 [API 전송 데이터 - 수정]', {
+                    endpoint: 'PUT /UpdatePositionStandard',
+                    payload: requestPayload,
+                    payloadString: JSON.stringify(requestPayload, null, 2),
+                    tabs: tabs,
+                    formValues: formValues,
+                    initialPositionData: initialPositionData,
+                });
+
+                const result = await updateMutation.mutateAsync(requestPayload);
+                console.log('✅ [수정 성공]', {
+                    response: result,
+                    responseString: JSON.stringify(result, null, 2),
+                });
+
+                // 🔥 수정: 저장 성공 후 명시적으로 refetch 실행
+                console.log('🔄 [명시적 refetch 시작]');
+
+                // 서버 반영을 위한 딜레이
+                await new Promise(resolve => setTimeout(resolve, 300));
+
+                if (onAfterSave) {
+                    await onAfterSave(); // refetch 실행
+                    console.log('✅ [명시적 refetch 완료]');
+                }
             }
-      
-            // 🔥 수정: 저장 성공 후 처리
-            console.log('🔄 [refetch 시작]');
-            
-            if (onAfterSave) {
-                await onAfterSave(); // refetch 실행
-                console.log('✅ [refetch 완료]');
-            }
-            
+
             alert(type === 'create' ? '등록되었습니다.' : '수정되었습니다.');
-            
+
             onClose();
         } catch (error) {
-            console.error('❌ [저장 실패]:', error);
-            
+            console.error('❌ [저장 실패]', {
+                error: error,
+                errorType: typeof error,
+                errorString: JSON.stringify(error, Object.getOwnPropertyNames(error), 2),
+                errorMessage: error instanceof Error ? error.message : String(error),
+                errorStack: error instanceof Error ? error.stack : undefined,
+            });
+
             // 🔥 추가: 상세 에러 메시지
             if (error instanceof Error) {
                 alert(`저장에 실패했습니다.\n${error.message}`);
@@ -280,13 +340,13 @@ const GradeModalContent = ({ type, onClose, initialTap = '', initialPositionData
         <form onSubmit={handleSubmit}>
             {type === 'edit' && tabs.length > 0 && (
                 <section className="mb-6">
-                    <TabSection 
-                        currentTap={currentTap} 
+                    <TabSection
+                        currentTap={currentTap}
                         onTapChange={(newTap) => {
                             console.log('🔄 탭 변경:', currentTap, '→', newTap);
                             setCurrentTap(newTap);
-                        }} 
-                        tabs={tabs} 
+                        }}
+                        tabs={tabs}
                     />
                 </section>
             )}

@@ -24,7 +24,7 @@ const FormSection = ({ boardDetail, isCreateMode = false }: Props) => {
     const router = useRouter();
     const updateMutation = useUpdateCmsBoard();
     const createMutation = useCreateBoardPost();
-    
+
     const [radioItem, setRadioItem] = useState({
         isVisible: '',
     });
@@ -54,10 +54,18 @@ const FormSection = ({ boardDetail, isCreateMode = false }: Props) => {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        
+
+        // 등록 모드일 때만 확인 alert 표시
+        if (isCreateMode) {
+            const confirmResult = window.confirm('등록하시겠습니까?');
+            if (!confirmResult) {
+                return;
+            }
+        }
+
         try {
             const faqClassNum = parseInt(faqCategory.replace('분류', ''));
-            
+
             if (isCreateMode) {
                 await createMutation.mutateAsync({
                     title: formData.title,
@@ -69,12 +77,12 @@ const FormSection = ({ boardDetail, isCreateMode = false }: Props) => {
                     boardType: Number(BOARD_TYPES.FAQ),
                     screenType: 'CMS',
                 });
-                
+
                 alert('등록되었습니다.');
                 router.push(ISE.BOARD.FAQ);
             } else {
                 if (!boardDetail) return;
-                
+
                 await updateMutation.mutateAsync({
                     boardId: boardDetail.boardId,
                     title: formData.title,
@@ -83,7 +91,7 @@ const FormSection = ({ boardDetail, isCreateMode = false }: Props) => {
                     faqClass: faqClassNum,
                     potShowFlag: radioItem.isVisible === '노출' ? 'Y' : 'N',
                 });
-                
+
                 alert('수정되었습니다.');
                 router.push(ISE.BOARD.FAQ);
             }
@@ -98,10 +106,10 @@ const FormSection = ({ boardDetail, isCreateMode = false }: Props) => {
         <form className="mt-5 flex flex-col gap-5 text-[15px]" onSubmit={handleSubmit}>
             <section className="flex w-full flex-wrap border-t border-[#052561]">
                 <FormField label="제목" isRequired>
-                    <Input 
-                        name="title" 
-                        placeholder="제목 입력란입니다." 
-                        className="w-[520px]" 
+                    <Input
+                        name="title"
+                        placeholder="제목 입력란입니다."
+                        className="w-[520px]"
                         value={formData.title}
                         onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     />
@@ -116,25 +124,25 @@ const FormSection = ({ boardDetail, isCreateMode = false }: Props) => {
                     />
                 </FormField>
                 <FormField label="노출 여부" isRequired>
-                    <RadioBox 
-                        name="isVisible" 
-                        datas={IS_VISIBLE} 
-                        checkedValue={radioItem.isVisible} 
-                        onChange={(e) => setRadioItem({ ...radioItem, isVisible: e.target.value })} 
+                    <RadioBox
+                        name="isVisible"
+                        datas={IS_VISIBLE}
+                        checkedValue={radioItem.isVisible}
+                        onChange={(e) => setRadioItem({ ...radioItem, isVisible: e.target.value })}
                     />
                 </FormField>
                 <FormField label="질문">
-                    <Textarea 
-                        name="content" 
-                        placeholder="질문 입력란입니다." 
+                    <Textarea
+                        name="content"
+                        placeholder="질문 입력란입니다."
                         value={formData.content}
                         onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                     />
                 </FormField>
                 <FormField label="답변">
-                    <Textarea 
-                        name="answer" 
-                        placeholder="답변 입력란입니다." 
+                    <Textarea
+                        name="answer"
+                        placeholder="답변 입력란입니다."
                         value={formData.answer}
                         onChange={(e) => setFormData({ ...formData, answer: e.target.value })}
                     />

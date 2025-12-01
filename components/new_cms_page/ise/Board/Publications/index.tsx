@@ -18,6 +18,7 @@ const BoardPublications = () => {
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
     });
+    const [keyword, setKeyword] = useState<string>('');
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
@@ -30,7 +31,7 @@ const BoardPublications = () => {
         page: currentPage - 1,                  // 0-based pagination
         size: 10,
         searchType: 'title',
-        keyword: searchState.searchValue || undefined,
+        keyword: keyword || undefined,
     });
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
@@ -49,7 +50,8 @@ const BoardPublications = () => {
     };
 
     const onSubmit = () => {
-        // 검색 시 1페이지로 이동
+        // 검색 키워드 업데이트 및 1페이지로 이동
+        setKeyword(searchState.searchValue);
         router.push(`${ISE.BOARD.PUBLICATIONS}?page=1`);
     };
 
@@ -61,22 +63,22 @@ const BoardPublications = () => {
         <>
             <Title>발간물 관리</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection 
-                totalCount={totalElements} 
+            <TableSection
+                totalCount={totalElements}
                 boardList={boardList}
                 isLoading={isLoading}
-                selectedRows={selectedRows} 
-                setSelectedRows={setSelectedRows} 
-                handleRowSelect={handleRowSelect} 
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                handleRowSelect={handleRowSelect}
             />
-            <BottomSection 
-                currentPage={currentPage} 
-                onPageChange={onPageChange} 
-                renderCount={boardList.length} 
+            <BottomSection
+                currentPage={currentPage}
+                onPageChange={onPageChange}
+                renderCount={boardList.length}
                 totalCount={totalElements}
                 totalPages={totalPages}
-                selectedRows={selectedRows} 
-                setSelectedRows={setSelectedRows} 
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
             />
         </>
     );

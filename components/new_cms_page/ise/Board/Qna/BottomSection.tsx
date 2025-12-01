@@ -25,14 +25,6 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
         () => (selectedRows.length === 1 ? boardList.find((item) => item.boardId.toString() === selectedRows[0]) : undefined),
         [boardList, selectedRows],
     );
-    const onConfirm = (message: string, callback: () => void) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            callback();
-        }
-
-        return;
-    };
     const actions = {
         onStateChange: () => {
             if (selectedRows.length === 0) {
@@ -53,10 +45,9 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount, sel
             setIsStateModalOpen(true);
         },
         onSave: () => {
-            onConfirm('저장 하시겠습니까?', () => {
-                setSelectedRows([]);
-                setIsStateModalOpen(false);
-            });
+            // StateModalContent에서 이미 확인을 받으므로 여기서는 모달만 닫고 선택 해제
+            setSelectedRows([]);
+            setIsStateModalOpen(false);
         },
     };
     return (

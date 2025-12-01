@@ -78,10 +78,16 @@ export interface Pageable {
  * 게시판 답변 정보
  */
 export interface AnswerInfo {
+    createdDate?: string;
+    updatedDate?: string;
+    creator?: string;
+    updater?: string;
     answerId: number;
     answer: string;
     answerDate?: string;
     answerer?: string;
+    answerFiles?: BoardFile[];
+    files?: BoardFile[];
 }
 
 /**
@@ -485,10 +491,8 @@ const appendFilesToFormData = (formData: FormData, files?: (File | Blob | string
             if (file === undefined || file === null) return;
             formData.append(fieldName, file as any);
         });
-    } else {
-        // 서버가 빈 필드를 요구하는 경우 대비
-        formData.append(fieldName, new Blob(), '');
     }
+    // files가 없으면 FormData에 추가하지 않음 (빈 값 전송 방지)
 };
 
 export const insertAnswer = async (params: InsertAnswerParams): Promise<InsertAnswerResponse> => {
@@ -528,6 +532,41 @@ export const updateAnswer = async (params: UpdateAnswerParams): Promise<UpdateAn
         params,
     });
 
+    // files가 있으면 multipart/form-data로 전송
+    if (params.files && params.files.length > 0) {
+        const formData = new FormData();
+        formData.append('boardId', params.boardId.toString());
+        formData.append('answerId', params.answerId.toString());
+        formData.append('answer', params.answer);
+
+        if (params.deleteFileIds && params.deleteFileIds.length > 0) {
+            params.deleteFileIds.forEach((id) => {
+                formData.append('deleteFileIds', id.toString());
+            });
+        }
+
+        if (params.title) formData.append('title', params.title);
+        if (params.content) formData.append('content', params.content);
+        if (params.faqClass !== undefined) formData.append('faqClass', params.faqClass.toString());
+        if (params.pinnedFlag) formData.append('pinnedFlag', params.pinnedFlag);
+        if (params.secretFlag) formData.append('secretFlag', params.secretFlag);
+        if (params.potShowFlag) formData.append('potShowFlag', params.potShowFlag);
+        if (params.publishedDate) formData.append('publishedDate', params.publishedDate);
+
+        appendFilesToFormData(formData, params.files);
+
+        const response = await axiosInstance.post<UpdateAnswerResponse>(endpoint, formData, {
+            headers: {
+                accept: 'application/json;charset=UTF-8',
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+
+        console.log('✅ [updateAnswer] 응답 받음:', response.data);
+        return response.data;
+    }
+
+    // files가 없으면 기존 방식대로 query params로 전송
     const payload: Record<string, unknown> = {
         boardId: params.boardId,
         answerId: params.answerId,

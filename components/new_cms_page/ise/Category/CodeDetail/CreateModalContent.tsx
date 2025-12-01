@@ -70,18 +70,24 @@ const CreateModalContent = ({ onClose }: Props) => {
             console.log('📥 [CreateModalContent] 코드 등록 응답:', result);
 
             // resultMsg로 실제 성공/실패 확인
-            if (result.resultMsg && result.resultMsg.includes('성공')) {
-                alert('등록되었습니다.');
-                onClose();
+            if (result?.resultMsg) {
+                if (result.resultMsg.includes('성공')) {
+                    alert('등록되었습니다.');
+                    onClose();
+                } else {
+                    // 실패 메시지를 명확하게 표시
+                    const errorMsg = result.resultMsg;
+                    console.error('❌ [CreateModalContent] 코드 등록 실패:', {
+                        requestParams,
+                        result,
+                        errorMsg,
+                    });
+                    alert(errorMsg);
+                }
             } else {
-                // 실패 메시지를 명확하게 표시
-                const errorMsg = result.resultMsg || '등록에 실패했습니다.';
-                console.error('❌ [CreateModalContent] 코드 등록 실패:', {
-                    requestParams,
-                    result,
-                    errorMsg,
-                });
-                alert(errorMsg);
+                // resultMsg가 없는 경우
+                console.error('❌ [CreateModalContent] 응답에 resultMsg가 없음:', result);
+                alert('등록에 실패했습니다. 서버 응답을 확인해주세요.');
             }
         } catch (error: any) {
             console.error('❌ [CreateModalContent] 코드 등록 예외 발생:', error);

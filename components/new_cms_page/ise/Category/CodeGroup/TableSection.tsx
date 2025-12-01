@@ -12,6 +12,7 @@ interface Props {
     page?: number;
     size?: number;
     searchValue?: string;
+    sort?: string;
     onPageChange: (page: number) => void;
 }
 
@@ -23,11 +24,12 @@ const columns = [
     { key: 'regDd', label: '등록일', width: 'flex-[1_0_0]' },
 ];
 
-const TableSection = ({ page = 0, size = 20, searchValue, onPageChange }: Props) => {
+const TableSection = ({ page = 0, size = 20, searchValue, sort, onPageChange }: Props) => {
     const params: GetCodeGroupListParams = {
         page,
         size,
         ...(searchValue && { searchValue }),
+        ...(sort && { sort }),
     };
 
     const { data: codeGroupData, isLoading, error } = useGetCodeGroupList(params);
@@ -88,11 +90,11 @@ const TableSection = ({ page = 0, size = 20, searchValue, onPageChange }: Props)
                     <tbody>
                         {tableData.length > 0 ? (
                             tableData.map((data) => (
-                                <TableRowCell 
-                                    key={data.codeGrpSeq} 
-                                    data={data} 
-                                    columns={columns} 
-                                    redirectUrl={`${ISE.CATEGORY.CODE_GROUP}/${data.codeGrpSeq}`} 
+                                <TableRowCell
+                                    key={data.codeGrpSeq}
+                                    data={data}
+                                    columns={columns}
+                                    redirectUrl={`${ISE.CATEGORY.CODE_GROUP}/${data.codeGrpSeq}`}
                                 />
                             ))
                         ) : (
@@ -105,7 +107,7 @@ const TableSection = ({ page = 0, size = 20, searchValue, onPageChange }: Props)
                     </tbody>
                 </table>
             </section>
-            <BottomSection 
+            <BottomSection
                 totalCount={totalCount}
                 totalPages={totalPages}
                 currentPage={page}

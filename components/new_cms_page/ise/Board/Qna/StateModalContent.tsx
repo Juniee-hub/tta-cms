@@ -17,10 +17,16 @@ interface Props {
 
 const StateModalContent = ({ onClose, onSave, selectedRowAdminName, boardId, existingAnswer, answerId }: Props) => {
     const [answer, setAnswer] = useState(existingAnswer || '');
+    const [isSaving, setIsSaving] = useState(false);
     const insertAnswerMutation = useInsertAnswer();
     const updateAnswerMutation = useUpdateAnswer();
 
     const handleSave = async () => {
+        // 이미 저장 중이면 중복 호출 방지
+        if (isSaving || insertAnswerMutation.isPending || updateAnswerMutation.isPending) {
+            return;
+        }
+
         if (!boardId) {
             alert('게시글 ID가 없습니다.');
             return;
@@ -30,6 +36,14 @@ const StateModalContent = ({ onClose, onSave, selectedRowAdminName, boardId, exi
             alert('답변 내용을 입력해주세요.');
             return;
         }
+
+        // 저장 확인 - 한 번만 표시
+        const confirmed = window.confirm('저장하시겠습니까?');
+        if (!confirmed) {
+            return;
+        }
+
+        setIsSaving(true);
 
         try {
             const numericBoardId = typeof boardId === 'string' ? parseInt(boardId, 10) : boardId;
@@ -50,10 +64,15 @@ const StateModalContent = ({ onClose, onSave, selectedRowAdminName, boardId, exi
                 });
                 alert('답변이 등록되었습니다.');
             }
+
+            // 성공 후에만 onSave 호출 및 모달 닫기
             onSave();
-        } catch (error) {
+        } catch (error: any) {
             console.error('답변 저장 실패:', error);
-            alert('답변 저장에 실패했습니다.');
+            const errorMessage = error?.response?.data?.result?.msg || error?.message || '답변 저장에 실패했습니다.';
+            alert(errorMessage);
+        } finally {
+            setIsSaving(false);
         }
     };
 
@@ -61,9 +80,9 @@ const StateModalContent = ({ onClose, onSave, selectedRowAdminName, boardId, exi
         <section className="w-[750px]">
             <div className="border-t border-[#052561]" />
             <FormField label="답변 내용">
-                <Textarea 
-                    name="answer" 
-                    placeholder="내용 입력란입니다." 
+                <Textarea
+                    name="answer"
+                    placeholder="내용 입력란입니다."
                     height="h-[170px]"
                     value={answer}
                     onChange={(e) => setAnswer(e.target.value)}
@@ -71,14 +90,14 @@ const StateModalContent = ({ onClose, onSave, selectedRowAdminName, boardId, exi
             </FormField>
             {selectedRowAdminName !== '' && <FormField label="처리자">{selectedRowAdminName}</FormField>}
             <div className="mt-5 flex justify-center gap-3">
-                <Button 
-                    width="w-[120px]" 
-                    fontWeight="bold" 
-                    variant="navy" 
+                <Button
+                    width="w-[120px]"
+                    fontWeight="bold"
+                    variant="navy"
                     onClick={handleSave}
-                    disabled={insertAnswerMutation.isPending || updateAnswerMutation.isPending}
+                    disabled={isSaving || insertAnswerMutation.isPending || updateAnswerMutation.isPending}
                 >
-                    {(insertAnswerMutation.isPending || updateAnswerMutation.isPending) ? '저장 중...' : '저장'}
+                    {(isSaving || insertAnswerMutation.isPending || updateAnswerMutation.isPending) ? '저장 중...' : '저장'}
                 </Button>
                 <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={onClose}>
                     닫기

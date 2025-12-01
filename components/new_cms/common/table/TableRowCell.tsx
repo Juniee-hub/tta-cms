@@ -215,7 +215,7 @@ const TableRowCell = ({ data, isSelected = false, onSelect, columns, className, 
     };
 
     return (
-        <tr onClick={handleRedirect} ref={setNodeRef} style={style}>
+        <tr onClick={handleRedirect} ref={setNodeRef} style={style} className={className}>
             {columns.map((column) => {
                 const customContent = customVariantHandler?.(column.key);
                 const cellContent = customContent !== undefined && customContent !== null ? customContent : variantHandler(column.key);

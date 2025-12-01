@@ -96,11 +96,11 @@ const PositionAllowanceSection = () => {
         const parse = (value?: string | null): string[] =>
             value
                 ? value
-                      .split(/\r?\n|,/)
-                      .map((text) => text.trim())
-                      .filter(Boolean)
-                      .map((text) => text.replace(/^[\-\u2022]+\s*/, '').trim())
-                      .filter(Boolean)
+                    .split(/\r?\n|,/)
+                    .map((text) => text.trim())
+                    .filter(Boolean)
+                    .map((text) => text.replace(/^[\-\u2022]+\s*/, '').trim())
+                    .filter(Boolean)
                 : [];
 
         const result: Record<string, string[]> = {};
@@ -248,10 +248,10 @@ const PositionAllowanceSection = () => {
                     추가
                 </Button>
             </section>
-            <ModalLayout 
-                isOpen={isGradeModalOpen} 
-                onClose={handleModalClose} 
-                title={gradeModalType === 'create' ? '등급 추가' : '등급 수정'} 
+            <ModalLayout
+                isOpen={isGradeModalOpen}
+                onClose={handleModalClose}
+                title={gradeModalType === 'create' ? '등급 추가' : '등급 수정'}
                 width="w-[1228px]"
             >
                 <GradeModalContent
@@ -262,8 +262,15 @@ const PositionAllowanceSection = () => {
                     availableLevels={resolvedLevels}
                     onAfterSave={async () => {
                         console.log('🔄 [onAfterSave 실행]');
+                        // 서버 반영을 위한 딜레이
+                        await new Promise(resolve => setTimeout(resolve, 300));
                         const result = await refetchPositionStandardList();
-                        console.log('✅ [refetch 결과]', result);
+                        console.log('✅ [refetch 결과]', {
+                            data: result.data,
+                            status: result.status,
+                            isSuccess: result.isSuccess,
+                            isError: result.isError,
+                        });
                     }}
                 />
             </ModalLayout>

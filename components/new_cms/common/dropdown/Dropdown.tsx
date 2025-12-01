@@ -13,6 +13,7 @@ interface Props {
 
 const Dropdown = ({ label, items, currentValue, onChangeValue, width, className }: Props) => {
     const displayValue = currentValue?.toString().trim() !== '' ? currentValue : '';
+    const showLabel = label && label !== displayValue;
 
     return (
         <DropdownMenu>
@@ -20,8 +21,8 @@ const Dropdown = ({ label, items, currentValue, onChangeValue, width, className 
                 className={`${className ?? ''} ${width ? width : 'flex-[1_0_0]'} flex items-center justify-between self-stretch rounded-[5px] border border-[#CDD1D9] bg-white px-5 text-[15px] font-medium text-[#1E2124] focus:text-[#1E2124] focus:outline-none focus:ring-0`.trim()}
             >
                 <span className="truncate text-left">
-                    {label}
-                    {displayValue ? `: ${displayValue}` : ''}
+                    {showLabel ? `${label}: ` : ''}
+                    {displayValue || label}
                 </span>
                 <ChevronDownIcon className="ml-2 size-5 flex-shrink-0 text-black" />
             </DropdownMenuTrigger>

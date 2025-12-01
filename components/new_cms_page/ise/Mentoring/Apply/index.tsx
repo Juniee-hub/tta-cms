@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
@@ -25,30 +25,88 @@ export interface SearchType {
 }
 
 const MentoringApply = () => {
-    const [searchState, setSearchState] = useState<SearchType>({
-        searchCond: 'NM',
-        searchText: '',
-        searchGrp: '26',
-        searchCd: '',
-        orderColumn: 'NM', // REG_DD 대신 NM 사용 (SQL 에러 회피)
-        orderDirection: 'DESC',
-        searchStndOrg: '',
-        size: 10,
-    });
-    const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
+    const router = useRouter();
+
+    // URL 파라미터에서 검색 상태 가져오기
+    const searchTextParam = useMemo(() => searchParams?.get('searchText') || '', [searchParams]);
+    const searchCondParam = useMemo(() => searchParams?.get('searchCond') || '', [searchParams]);
+    const searchGrpParam = useMemo(() => searchParams?.get('searchGrp') || '', [searchParams]);
+    const searchCdParam = useMemo(() => searchParams?.get('searchCd') || '', [searchParams]);
+    const searchStndOrgParam = useMemo(() => searchParams?.get('searchStndOrg') || '', [searchParams]);
+    const orderColumnParam = useMemo(() => searchParams?.get('orderColumn') || 'REG_DD', [searchParams]);
+    const orderDirectionParam = useMemo(() => (searchParams?.get('orderDirection') as 'ASC' | 'DESC') || 'DESC', [searchParams]);
+    const sizeParam = useMemo(() => {
+        const size = searchParams?.get('size');
+        return size ? parseInt(size, 10) : 10;
+    }, [searchParams]);
+
+    // 실제 검색에 사용되는 상태 (API 호출에 사용)
+    const [searchState, setSearchState] = useState<SearchType>({
+        searchCond: searchCondParam,
+        searchText: searchTextParam,
+        searchGrp: searchGrpParam,
+        searchCd: searchCdParam,
+        orderColumn: orderColumnParam,
+        orderDirection: orderDirectionParam,
+        searchStndOrg: searchStndOrgParam,
+        size: sizeParam,
+    });
+
+    // URL 파라미터 변경 시 상태 동기화
+    useEffect(() => {
+        setSearchState({
+            searchCond: searchCondParam,
+            searchText: searchTextParam,
+            searchGrp: searchGrpParam,
+            searchCd: searchCdParam,
+            orderColumn: orderColumnParam,
+            orderDirection: orderDirectionParam,
+            searchStndOrg: searchStndOrgParam,
+            size: sizeParam,
+        });
+    }, [searchCondParam, searchTextParam, searchGrpParam, searchCdParam, searchStndOrgParam, orderColumnParam, orderDirectionParam, sizeParam]);
+
+    const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const currentPage = Number(searchParams?.get('page')) || 1;
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
-    const router = useRouter();
     const { toast } = useToast();
     const queryClient = useQueryClient();
 
-    // API 호출
-    const { data: applyListData, isLoading, refetch } = useGetApplyList({
-        ...searchState,
-        page: currentPage - 1, // 0-based index
-    });
+    // API 호출 파라미터 메모이제이션 - 빈 문자열이나 undefined 값 제거
+    const apiParams = useMemo(() => {
+        const params: Partial<SearchType> = {
+            orderColumn: searchState.orderColumn || 'REG_DD',
+            orderDirection: searchState.orderDirection || 'DESC',
+            page: currentPage - 1, // 0-based index
+            size: searchState.size || 10,
+        };
+
+        // searchText가 있으면 searchCond도 반드시 전달
+        if (searchState.searchText !== undefined && searchState.searchText !== '') {
+            params.searchText = searchState.searchText;
+            // searchCond가 'NULL'이거나 없으면 전체검색이므로 파라미터에서 제외
+            if (searchState.searchCond && searchState.searchCond !== '' && searchState.searchCond !== 'NULL') {
+                params.searchCond = searchState.searchCond;
+            }
+            // searchCond가 'NULL'이거나 없으면 파라미터에서 제외하여 전체검색으로 처리
+        }
+
+        if (searchState.searchGrp !== undefined && searchState.searchGrp !== '') {
+            params.searchGrp = searchState.searchGrp;
+        }
+        if (searchState.searchCd !== undefined && searchState.searchCd !== '') {
+            params.searchCd = searchState.searchCd;
+        }
+        if (searchState.searchStndOrg !== undefined && searchState.searchStndOrg !== '') {
+            params.searchStndOrg = searchState.searchStndOrg;
+        }
+
+        return params;
+    }, [searchState, currentPage]);
+
+    const { data: applyListData, isLoading, refetch } = useGetApplyList(apiParams);
 
     const insertRejectReasonMutation = useInsertRejectReason();
     const updateMutation = useUpdateApplyList();
@@ -58,7 +116,50 @@ const MentoringApply = () => {
             ...prev,
             [key]: value,
         }));
-    }, []);
+
+        // 정렬 옵션(정렬 컬럼, 정렬 방향, 페이지 크기)은 즉시 URL 업데이트
+        if (key === 'orderColumn' || key === 'orderDirection' || key === 'size') {
+            const nextParams = new URLSearchParams(searchParams?.toString());
+            nextParams.set('page', '1');
+            nextParams.set(key, String(value));
+            router.push(`${ISE.MENTORING.APPLY}?${nextParams.toString()}`);
+        }
+    }, [router, searchParams]);
+
+    // 검색 실행 시 URL 업데이트
+    const onSubmit = useCallback(() => {
+        setSelectedRows([]);
+        const nextParams = new URLSearchParams();
+
+        // 페이지는 항상 1로 리셋
+        nextParams.set('page', '1');
+
+        // 정렬 옵션은 항상 포함
+        nextParams.set('orderColumn', searchState.orderColumn || 'REG_DD');
+        nextParams.set('orderDirection', searchState.orderDirection || 'DESC');
+        nextParams.set('size', String(searchState.size || 10));
+
+        // 검색 필터는 값이 있을 때만 포함
+        if (searchState.searchText) {
+            nextParams.set('searchText', searchState.searchText);
+            // searchCond가 'NULL'이 아니면 포함 (NULL은 전체검색이므로 파라미터에서 제외)
+            if (searchState.searchCond && searchState.searchCond !== 'NULL') {
+                nextParams.set('searchCond', searchState.searchCond);
+            }
+        }
+
+        if (searchState.searchGrp) {
+            nextParams.set('searchGrp', searchState.searchGrp);
+        }
+        if (searchState.searchCd) {
+            nextParams.set('searchCd', searchState.searchCd);
+        }
+        if (searchState.searchStndOrg) {
+            nextParams.set('searchStndOrg', searchState.searchStndOrg);
+        }
+
+        router.push(`${ISE.MENTORING.APPLY}?${nextParams.toString()}`);
+    }, [router, searchState]);
 
     const onPageChange = (pageNumber: number) => {
         router.push(`${ISE.MENTORING.APPLY}?page=${pageNumber}`);
@@ -166,10 +267,6 @@ const MentoringApply = () => {
         }
     };
 
-    const onSubmit = () => {
-        setSelectedRows([]);
-        router.push(`${ISE.MENTORING.APPLY}?page=1`);
-    };
 
     const totalCount = applyListData?.totalElements || 0;
 
@@ -177,28 +274,28 @@ const MentoringApply = () => {
         <>
             <Title>멘토링 신청 관리</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection 
+            <TableSection
                 data={applyListData?.content || []}
                 isLoading={isLoading}
-                totalCount={totalCount} 
-                selectedRows={selectedRows} 
-                setSelectedRows={setSelectedRows} 
+                totalCount={totalCount}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
                 handleRowSelect={handleRowSelect}
                 searchState={searchState}
             />
             <BottomSection
                 currentPage={currentPage}
                 onPageChange={onPageChange}
-                renderCount={searchState.size || 10}
+                renderCount={10}
                 totalCount={applyListData?.totalPages || 0}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
                 setIsModalOpen={setIsModalOpen}
                 refetch={refetch}
             />
-            <ReasonInputModal 
-                isOpen={isModalOpen} 
-                onClose={() => setIsModalOpen(false)} 
+            <ReasonInputModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
                 onSave={onSaveReject}
                 reason={rejectReason}
                 onReasonChange={setRejectReason}

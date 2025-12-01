@@ -166,10 +166,32 @@ const ExpertManagement = () => {
     };
 
     const handleSearchChange = (key: keyof SearchType, value: string) => {
-        setSearchState((prev) => ({
-            ...prev,
+        const newSearchState = {
+            ...searchState,
             [key]: value,
-        }));
+        };
+        setSearchState(newSearchState);
+
+        // 정렬 필터는 즉시 적용
+        const sortFields: (keyof SearchType)[] = ['sortCount', 'sortType', 'sortOption', 'memberType'];
+        if (sortFields.includes(key)) {
+            // 정렬 필터 변경 시 즉시 URL과 appliedSearchState 업데이트
+            const params = new URLSearchParams();
+            params.set('page', '1'); // 정렬 변경 시 첫 페이지로
+
+            // 새로운 검색 상태로 URL 파라미터 설정
+            if (newSearchState.searchValue) params.set('searchValue', newSearchState.searchValue);
+            if (newSearchState.sortCount) params.set('sortCount', newSearchState.sortCount);
+            if (newSearchState.sortType) params.set('sortType', newSearchState.sortType);
+            if (newSearchState.sortOption) params.set('sortOption', newSearchState.sortOption);
+            if (newSearchState.memberType && newSearchState.memberType !== '전체') params.set('memberType', newSearchState.memberType);
+            if (newSearchState.state && newSearchState.state !== '상태') params.set('state', newSearchState.state);
+            if (newSearchState.type && newSearchState.type !== '전체') params.set('type', newSearchState.type);
+
+            router.push(`${pathname}?${params.toString()}`);
+            setAppliedSearchState(newSearchState);
+            setSelectedRows([]);
+        }
     };
 
     const onPageChange = (pageNumber: number) => {
@@ -279,6 +301,8 @@ const ExpertManagement = () => {
                 handleRowSelect={handleRowSelect}
                 currentTap={currentTap}
                 filters={appliedSearchState}
+                currentPage={currentPage}
+                pageSize={pageSize}
             />
             <BottomSection
                 currentPage={currentPage}

@@ -4,7 +4,7 @@ const BASE_PATH = {
     THREE_GPP: '/3gpp',
     TDC: '/tdc',
     ISO: '/apps/ISO',
-    ISE: '/ise',
+    ISE: '/apps/ISE',
     STC: '/stc',
 } as const;
 

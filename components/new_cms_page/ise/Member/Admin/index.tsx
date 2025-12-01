@@ -137,10 +137,32 @@ const AdminManagement = () => {
     const { data: adminListData, isLoading } = useGetAdminList(apiParams);
 
     const handleSearchChange = <K extends keyof SearchType>(key: K, value: SearchType[K]) => {
-        setSearchState((prev) => ({
-            ...prev,
+        const newSearchState = {
+            ...searchState,
             [key]: value,
-        }));
+        };
+        setSearchState(newSearchState);
+
+        // 정렬 필터는 즉시 적용
+        const sortFields: (keyof SearchType)[] = ['sortCount', 'sortType', 'sortOption'];
+        if (sortFields.includes(key)) {
+            // 정렬 필터 변경 시 즉시 URL 업데이트
+            // appliedSearchState는 URL 파라미터 변경 후 useEffect에서 자동 업데이트됨
+            const params = new URLSearchParams();
+            params.set('page', '1'); // 정렬 변경 시 첫 페이지로
+
+            // 새로운 검색 상태로 URL 파라미터 설정 (모든 필터 조건 유지)
+            if (newSearchState.searchValue) params.set('searchValue', newSearchState.searchValue);
+            if (newSearchState.sortCount) params.set('sortCount', newSearchState.sortCount);
+            if (newSearchState.sortType) params.set('sortType', newSearchState.sortType);
+            if (newSearchState.sortOption) params.set('sortOption', newSearchState.sortOption);
+            if (newSearchState.type && newSearchState.type !== '전체') params.set('type', newSearchState.type);
+            if (newSearchState.adminRole && newSearchState.adminRole !== '전체') params.set('adminRole', newSearchState.adminRole);
+            if (newSearchState.state && newSearchState.state !== '전체') params.set('state', newSearchState.state);
+
+            router.push(`${pathname}?${params.toString()}`);
+            // appliedSearchState는 URL 변경 후 useEffect에서 자동으로 업데이트됨
+        }
     };
 
     const onPageChange = (pageNumber: number) => {
@@ -180,14 +202,30 @@ const AdminManagement = () => {
     };
 
     const totalCount = adminListData?.totalCount || 0;
+    const totalPages = adminListData?.totalPages || 0;
     const admins = adminListData?.admins || [];
+
+    console.log('📊 [AdminManagement] 데이터 상태:', {
+        totalCount,
+        totalPages,
+        adminsLength: admins.length,
+        currentPage,
+        pageSize,
+        appliedSearchState,
+    });
 
     return (
         <>
             <Title>관리자 관리</Title>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
-            <TableSection admins={admins} isLoading={isLoading} totalCount={totalCount} />
-            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={pageSize} totalCount={totalCount} />
+            <TableSection
+                admins={admins}
+                isLoading={isLoading}
+                totalCount={totalCount}
+                currentPage={currentPage}
+                pageSize={pageSize}
+            />
+            <BottomSection currentPage={currentPage} onPageChange={onPageChange} renderCount={pageSize} totalPages={totalPages} />
         </>
     );
 };

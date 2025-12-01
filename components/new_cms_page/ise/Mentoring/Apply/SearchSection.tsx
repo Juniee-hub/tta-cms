@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Input from '@/components/ui/new-cms/Input';
 import Button from '@/components/ui/new-cms/Button';
 import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
@@ -15,24 +15,47 @@ type DropdownItemType = {
     sortCount: string;
     sortType: string;
     sortOption: string;
-    searchType: string;
     fieldType: string;
     targetStandardizationOrg: string;
     mentoringType: string;
+    searchType: string;
 };
 
 const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
+    // searchCond에서 검색 타입 역매핑
+    const getSearchTypeFromCond = (cond?: string) => {
+        if (!cond || cond === 'NULL' || cond === '') return '전체';
+        const map: Record<string, string> = {
+            'NM': '이름',
+            'ACTAREA': '대분류',
+            'DET_AREA': '소분류',
+        };
+        return map[cond] || '전체';
+    };
+
     const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
-        sortCount: '10개',
-        sortType: '성명', // REG_DD 대신 NM 사용 (백엔드 SQL 에러 회피)
-        sortOption: '내림차순',
-        searchType: '성명',
+        sortCount: `${searchState.size || 10}개`,
+        sortType: searchState.orderColumn === 'NM' ? '이름' : '등록일시',
+        sortOption: searchState.orderDirection === 'ASC' ? '오름차순' : '내림차순',
         fieldType: '선택',
         targetStandardizationOrg: '선택',
         mentoringType: '선택',
+        searchType: getSearchTypeFromCond(searchState.searchCond),
     });
 
-    const [localSearchValue, setLocalSearchValue] = useState('');
+    // searchState 변경 시 드롭다운 상태 동기화
+    useEffect(() => {
+        setDropdownItems((prev) => ({
+            ...prev,
+            sortCount: `${searchState.size || 10}개`,
+            sortType: searchState.orderColumn === 'NM' ? '이름' : '등록일시',
+            sortOption: searchState.orderDirection === 'ASC' ? '오름차순' : '내림차순',
+            searchType: getSearchTypeFromCond(searchState.searchCond),
+        }));
+    }, [searchState.size, searchState.orderColumn, searchState.orderDirection, searchState.searchCond]);
+
+    // 검색어는 searchState에서 직접 사용
+    const searchText = searchState.searchText || '';
 
     const labelHandler = (label: string, currentValue: string) => {
         return `${currentValue !== '선택' ? currentValue : label}`;
@@ -54,8 +77,8 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
     const handleSortTypeChange = (value: string) => {
         setDropdownItems((prev) => ({ ...prev, sortType: value }));
         const orderColumnMap: { [key: string]: string } = {
-            '성명': 'NM',
-            '등록일': 'REG_DD',
+            '등록일시': 'REG_DD',
+            '이름': 'NM',
         };
         onSearchChange('orderColumn', orderColumnMap[value] || 'REG_DD');
     };
@@ -71,39 +94,53 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
 
     const handleFieldTypeChange = (value: string) => {
         setDropdownItems((prev) => ({ ...prev, fieldType: value }));
-        // searchGrp 설정 (지원분야는 코드 그룹 27)
-        onSearchChange('searchGrp', '27');
-        // 실제 코드값은 드롭다운 데이터에서 매핑 필요
-        // TODO: MENTORING.APPLY.FIELD_TYPE 데이터 구조 확인 후 매핑
+        if (value === '선택') {
+            onSearchChange('searchGrp', '');
+            onSearchChange('searchCd', '');
+        } else {
+            // searchGrp 설정 (지원분야는 코드 그룹 27)
+            onSearchChange('searchGrp', '27');
+            // 실제 코드값은 드롭다운 데이터에서 매핑 필요
+            // TODO: MENTORING.APPLY.FIELD_TYPE 데이터 구조 확인 후 매핑
+        }
     };
 
     const handleTargetStndOrgChange = (value: string) => {
         setDropdownItems((prev) => ({ ...prev, targetStandardizationOrg: value }));
-        // TODO: 표준화 기구 코드 매핑 필요
-        onSearchChange('searchStndOrg', value);
+        if (value === '선택') {
+            onSearchChange('searchStndOrg', '');
+        } else {
+            // TODO: 표준화 기구 코드 매핑 필요
+            onSearchChange('searchStndOrg', value);
+        }
     };
 
     const handleMentoringTypeChange = (value: string) => {
         setDropdownItems((prev) => ({ ...prev, mentoringType: value }));
-        // searchGrp 설정 (멘토링 구분은 코드 그룹 26)
-        onSearchChange('searchGrp', '26');
-        // TODO: MENTORING.APPLY.MENTORING_TYPE 데이터 구조 확인 후 매핑
+        if (value === '선택') {
+            onSearchChange('searchGrp', '');
+            onSearchChange('searchCd', '');
+        } else {
+            // searchGrp 설정 (멘토링 구분은 코드 그룹 26)
+            onSearchChange('searchGrp', '26');
+            // TODO: MENTORING.APPLY.MENTORING_TYPE 데이터 구조 확인 후 매핑
+        }
     };
 
     const handleSearchTypeChange = (value: string) => {
         setDropdownItems((prev) => ({ ...prev, searchType: value }));
+        // API 스펙: NULL이 전체검색이지만, 파라미터에서 제외하면 전체검색으로 처리
         const searchCondMap: { [key: string]: string } = {
-            '성명': 'NM',
-            '세부분야': 'DET_AREA',
+            '전체': 'NULL', // NULL은 전체검색으로 처리 (파라미터에서 제외)
+            '이름': 'NM',
             '대분류': 'ACTAREA',
-            '전체': '',
+            '소분류': 'DET_AREA',
         };
-        onSearchChange('searchCond', searchCondMap[value] || 'NM');
+        onSearchChange('searchCond', searchCondMap[value] || 'NULL');
     };
 
-    const handleSearch = () => {
-        onSearchChange('searchText', localSearchValue);
-        onSubmit();
+    const handleSearchTextChange = (value: string) => {
+        onSearchChange('searchText', value);
     };
 
     return (
@@ -140,44 +177,44 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
                 <Dropdown
                     label={dropdownItems.searchType}
                     width="w-[160px]"
-                    items={['성명', '세부분야', '대분류', '전체']}
+                    items={MENTORING.APPLY.SEARCH_TYPE || ['전체', '이름', '대분류', '소분류']}
                     currentValue={dropdownItems.searchType}
                     onChangeValue={handleSearchTypeChange}
                 />
                 <Dropdown
-                    label={labelHandler('지원분야', dropdownItems.fieldType)}
+                    label={dropdownItems.fieldType === '선택' ? '지원분야' : dropdownItems.fieldType}
                     width="w-[200px]"
-                    items={MENTORING.APPLY.FIELD_TYPE}
+                    items={['선택', ...MENTORING.APPLY.FIELD_TYPE]}
                     currentValue={dropdownItems.fieldType}
                     onChangeValue={handleFieldTypeChange}
                 />
                 <Dropdown
-                    label={labelHandler('목표 표준화 기구', dropdownItems.targetStandardizationOrg)}
+                    label={dropdownItems.targetStandardizationOrg === '선택' ? '목표 표준화 기구' : dropdownItems.targetStandardizationOrg}
                     width="w-[200px]"
-                    items={MENTORING.APPLY.TARGET_STANDARDIZATION_ORG}
+                    items={['선택', ...MENTORING.APPLY.TARGET_STANDARDIZATION_ORG]}
                     currentValue={dropdownItems.targetStandardizationOrg}
                     onChangeValue={handleTargetStndOrgChange}
                 />
                 <Dropdown
-                    label={labelHandler('멘토링 구분', dropdownItems.mentoringType)}
+                    label={dropdownItems.mentoringType === '선택' ? '멘토링 구분' : dropdownItems.mentoringType}
                     width="w-[200px]"
-                    items={MENTORING.APPLY.MENTORING_TYPE}
+                    items={['선택', ...MENTORING.APPLY.MENTORING_TYPE]}
                     currentValue={dropdownItems.mentoringType}
                     onChangeValue={handleMentoringTypeChange}
                 />
-                <Input 
-                    name="searchValue" 
-                    placeholder="검색어를 입력하세요." 
-                    className="flex-[1_0_0]" 
-                    value={localSearchValue} 
-                    onChange={(e) => setLocalSearchValue(e.target.value)}
+                <Input
+                    name="searchValue"
+                    placeholder="검색어를 입력해주세요."
+                    className="flex-[1_0_0]"
+                    value={searchText}
+                    onChange={(e) => handleSearchTextChange(e.target.value)}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter') {
-                            handleSearch();
+                            onSubmit();
                         }
                     }}
                 />
-                <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={handleSearch}>
+                <Button width="w-[86px]" variant="navy" fontWeight="bold" onClick={onSubmit}>
                     검색
                 </Button>
             </div>
