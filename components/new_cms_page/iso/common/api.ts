@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import axios from '@/lib/axios';
 
 // 다운로드 사유 입력 파라미터
@@ -81,6 +82,7 @@ export interface CommitteeListResult {
 
 // 공통 API 함수들
 export const useIsoCmsCommonApi = () => {
+    // useMemo를 사용하여 함수 참조를 안정화 (무한 루프 방지)
     // 다운로드 사유 입력
     const insertDownloadReason = async (params: InsertDownloadReasonParams): Promise<InsertDownloadReasonResponse['result']> => {
         // CORS 문제 해결을 위해 Next.js 프록시 사용
@@ -323,11 +325,11 @@ export const useIsoCmsCommonApi = () => {
         };
     };
 
-    return {
+    return useMemo(() => ({
         insertDownloadReason,
         getFileList,
         uploadFile,
         getCommitteeList,
         downloadFile,
-    };
+    }), []);
 };

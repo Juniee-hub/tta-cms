@@ -287,9 +287,8 @@ export const siteManagementApi = {
         console.log('  - URL:', `${SITE_MANAGEMENT_URL}/getContentDetails`);
         console.log('  - 파라미터:', params);
 
-        const res = await axios.post(
+        const res = await axios.get(
             `${SITE_MANAGEMENT_URL}/getContentDetails`,
-            null,
             {
                 params,
             }
@@ -322,7 +321,10 @@ export const siteManagementApi = {
             formData.append('openType', params.openType);
         }
         if (params.bannerContentList && params.bannerContentList.length > 0) {
-            formData.append('bannerContentList', JSON.stringify(params.bannerContentList));
+            // 문자열 배열인 경우 각각 append (이미지 파일명 배열)
+            params.bannerContentList.forEach((fileName) => {
+                formData.append('bannerContentList', String(fileName));
+            });
         }
         if (params.file) {
             formData.append('file', params.file);
@@ -364,7 +366,10 @@ export const siteManagementApi = {
             formData.append('openType', params.openType);
         }
         if (params.bannerContentList && params.bannerContentList.length > 0) {
-            formData.append('bannerContentList', JSON.stringify(params.bannerContentList));
+            // 문자열 배열인 경우 각각 append (이미지 파일명 배열)
+            params.bannerContentList.forEach((fileName) => {
+                formData.append('bannerContentList', String(fileName));
+            });
         }
         if (params.deleteContentIds && params.deleteContentIds.length > 0) {
             params.deleteContentIds.forEach((id) => {

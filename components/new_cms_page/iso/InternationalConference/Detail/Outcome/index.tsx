@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import SubTableSection from '../SubTableSection';
 import BottomSection from './BottomSection';
 import LoadingDialog from '@/components/common/form/Loading';
@@ -14,11 +14,11 @@ const InternationalConferenceDetailOutcome = () => {
     const router = useRouter();
     const searchParams = useSearchParams();
     const { getFileList } = useIsoCmsCommonApi();
-    
+
     // URL에서 회의 번호 추출
     const pathParts = pathname.split('/');
     const meetingNo = pathParts[pathParts.length - 1];
-    
+
     const currentPage = Number(searchParams?.get('resultPage')) || 1;
     const pageSize = 10;
 
@@ -27,9 +27,13 @@ const InternationalConferenceDetailOutcome = () => {
     const [fileList, setFileList] = useState<FileInfo[]>([]);
 
     // 회의 결과 목록 조회
-    const fetchResultList = async () => {
-        if (!meetingNo || meetingNo === 'create') return;
-        
+    const fetchResultList = useCallback(async () => {
+        if (!meetingNo || meetingNo === 'create') {
+            console.log('🔍 [Outcome] 회의 결과 목록 조회 건너뜀 - meetingNo:', meetingNo);
+            return;
+        }
+
+        console.log('📋 [Outcome] 회의 결과 목록 조회 시작 - meetingNo:', meetingNo, 'currentPage:', currentPage);
         setIsLoading(true);
         try {
             const response = await getInterMeetingResultList({
@@ -37,38 +41,28 @@ const InternationalConferenceDetailOutcome = () => {
                 page: currentPage - 1, // API는 0-based 페이지
                 size: pageSize,
             });
-            
+
+            console.log('✅ [Outcome] 회의 결과 목록 조회 성공:', response);
             if (response.status === 200 && response.result) {
                 setResultData(response.result);
             }
         } catch (error) {
-            console.error('회의 결과 조회 실패:', error);
+            console.error('❌ [Outcome] 회의 결과 목록 조회 실패:', error);
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [meetingNo, currentPage, pageSize]);
 
-    // 파일 목록 조회
-    const fetchFileList = async () => {
-        if (!meetingNo || meetingNo === 'create') return;
-        
-        try {
-            const result = await getFileList({
-                groupId: '1', // TODO: 실제 그룹 ID로 교체 필요
-                fileId: meetingNo,
-            });
-            if (result.files) {
-                setFileList(result.files);
-            }
-        } catch (error) {
-            console.error('파일 목록 조회 실패:', error);
-        }
-    };
+    // 파일 업로드 핸들러 (저장 시 리스트 재조회하므로 여기서는 호출하지 않음)
+    const handleFileUpload = useCallback(async (fileId: string, fileName: string) => {
+        console.log('📤 [Outcome] 파일 업로드 완료:', { fileId, fileName });
+        // 저장 버튼 클릭 시 리스트 재조회하므로 여기서는 호출하지 않음
+    }, []);
 
     useEffect(() => {
         fetchResultList();
-        fetchFileList();
-    }, [meetingNo, currentPage]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [meetingNo, currentPage, pageSize]);
 
     // 페이지 변경 핸들러
     const onPageChange = (pageNumber: number) => {
@@ -84,13 +78,16 @@ const InternationalConferenceDetailOutcome = () => {
 
     return (
         <>
-            <SubTableSection 
-                type="outcome" 
-                title="회의 결과 첨부파일" 
+            <SubTableSection
+                type="outcome"
+                title="회의 결과 첨부파일"
                 data={listData}
                 totalCount={totalCount}
+                groupId="1"
+                fileId={meetingNo}
+                onFileUpload={handleFileUpload}
             />
-            
+
             {totalCount > 0 && (
                 <section className="mb-6 mt-[18px] flex items-center justify-center">
                     <Pagination
@@ -101,8 +98,8 @@ const InternationalConferenceDetailOutcome = () => {
                     />
                 </section>
             )}
-            
-            <BottomSection />
+
+            <BottomSection onSave={fetchResultList} />
         </>
     );
 };

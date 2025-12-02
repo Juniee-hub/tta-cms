@@ -76,18 +76,18 @@ export interface InternationalMeetingListResponse {
     };
 }
 
-// 국제회의 기본정보 등록 파라미터
+// 국제회의 기본정보 등록 파라미터 (Swagger InsertInternationalMeetingReqDTO 기준)
 export interface InsertInternationalMeetingParams {
-    no?: number;
-    useAt: string; // 사용여부 (Y/N)
-    tbExpCmtRef: number; // 전문위원회 참조
-    confName: string; // 회의명
-    confPeriodStart: string; // 회의 시작일시 (yyyy-MM-dd HH:mm)
-    confPeriodEnd: string; // 회의 종료일시 (yyyy-MM-dd HH:mm)
-    confType: string; // 회의형태 (A, B 등)
-    confAreaRef: string; // 회의지역 (예: EU-CH-Geneva)
-    ptcpPeriodStart: string; // 참여기간 시작 (yyyy-MM-dd HH:mm)
-    ptcpPeriodEnd: string; // 참여기간 종료 (yyyy-MM-dd HH:mm)
+    no?: number; // 수정 시에만 필요
+    useAt: string; // 사용여부 (Y/N) - 필수
+    tbExpCmtRef: number; // 전문위원회 참조 - 필수
+    confName: string; // 회의명 - 필수
+    confPeriodStart: string; // 회의 시작일시 (yyyy-MM-dd HH:mm) - 필수
+    confPeriodEnd: string; // 회의 종료일시 (yyyy-MM-dd HH:mm) - 필수
+    confType: string; // 회의형태 (A, B 등) - 필수
+    confAreaRef: string; // 회의지역 (예: EU-CH-Geneva) - 필수 (Swagger DTO 기준)
+    ptcpPeriodStart: string; // 참여기간 시작 (yyyy-MM-dd HH:mm) - 필수 (Swagger DTO 기준)
+    ptcpPeriodEnd: string; // 참여기간 종료 (yyyy-MM-dd HH:mm) - 필수 (Swagger DTO 기준)
 }
 
 // 국제회의 기본정보 등록 응답

@@ -7,9 +7,9 @@ import { DOMESTIC_CONFERENCE } from '@/lib/data/iso/dropdown';
 import SubTitle from '@/components/ui/new-cms/SubTitle';
 import SubTableSection from '../../SubTableSection';
 import BottomSection from './BottomSection';
-import { 
-    insertContribution, 
-    updateContribution, 
+import {
+    insertContribution,
+    updateContribution,
     getContributionDetails,
     ContributionLetter,
     ContributionRegistrant
@@ -34,16 +34,16 @@ const ContributionArticleDetail = ({ isCreate, contributionNo }: Props) => {
     const { toast } = useToast();
     const { getFileList } = useIsoCmsCommonApi();
     const [isLoading, setIsLoading] = useState(false);
-    
+
     const pathParts = pathname.split('/');
     const meetingNo = pathParts[pathParts.length - 1];
-    
+
     const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
         type: '선택',
         affiliationField: '선택',
         character: '선택',
     });
-    
+
     const [formData, setFormData] = useState({
         contributionArticleName: '',
         contributionArticleContent: '',
@@ -53,64 +53,61 @@ const ContributionArticleDetail = ({ isCreate, contributionNo }: Props) => {
     const [registrants, setRegistrants] = useState<ContributionRegistrant[]>([]);
     const [fileList, setFileList] = useState<FileInfo[]>([]);
 
-    // 파일 목록 조회
-    const fetchFileList = async () => {
-        if (isCreate || !contributionNo) return;
-        
-        try {
-            const result = await getFileList({
-                groupId: '1', // TODO: 실제 그룹 ID로 교체 필요
-                fileId: String(contributionNo),
-            });
-            if (result.files) {
-                setFileList(result.files);
-            }
-        } catch (error) {
-            console.error('파일 목록 조회 실패:', error);
-        }
-    };
-
     // 수정 모드일 때 기고서 정보 조회
     useEffect(() => {
         if (!isCreate && contributionNo) {
+            const fetchContributionDetails = async () => {
+                setIsLoading(true);
+                try {
+                    const response = await getContributionDetails(contributionNo);
+                    if (response.status === 200 && response.result) {
+                        const data = response.result;
+                        setFormData({
+                            contributionArticleName: data.ctbNameKor || '',
+                            contributionArticleContent: '',
+                            contributionArticleCount: String(data.ctbOrder || ''),
+                        });
+                        setDropdownItems({
+                            type: data.ctbType || '선택',
+                            affiliationField: data.ctbField || '선택',
+                            character: data.ctbNature || '선택',
+                        });
+                        if (data.registrants) {
+                            setRegistrants(data.registrants);
+                        }
+                    }
+                } catch (error) {
+                    console.error('기고서 정보 조회 실패:', error);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            // 파일 목록 조회
+            const fetchFileList = async () => {
+                try {
+                    const result = await getFileList({
+                        groupId: '1', // TODO: 실제 그룹 ID로 교체 필요
+                        fileId: String(contributionNo),
+                    });
+                    if (result.files) {
+                        setFileList(result.files);
+                    }
+                } catch (error) {
+                    console.error('파일 목록 조회 실패:', error);
+                }
+            };
+
             fetchContributionDetails();
             fetchFileList();
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [contributionNo, isCreate]);
-
-    const fetchContributionDetails = async () => {
-        if (!contributionNo) return;
-        
-        setIsLoading(true);
-        try {
-            const response = await getContributionDetails(contributionNo);
-            if (response.status === 200 && response.result) {
-                const data = response.result;
-                setFormData({
-                    contributionArticleName: data.ctbNameKor || '',
-                    contributionArticleContent: '',
-                    contributionArticleCount: String(data.ctbOrder || ''),
-                });
-                setDropdownItems({
-                    type: data.ctbType || '선택',
-                    affiliationField: data.ctbField || '선택',
-                    character: data.ctbNature || '선택',
-                });
-                if (data.registrants) {
-                    setRegistrants(data.registrants);
-                }
-            }
-        } catch (error) {
-            console.error('기고서 정보 조회 실패:', error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
 
     const handleCreate = async () => {
         const confirmed = window.confirm('등록하시겠습니까?');
         if (!confirmed) return;
-        
+
         setIsLoading(true);
         try {
             const contributionData: ContributionLetter = {
@@ -129,13 +126,13 @@ const ContributionArticleDetail = ({ isCreate, contributionNo }: Props) => {
             };
 
             const response = await insertContribution(contributionData);
-            
+
             // resultMsg에 "실패" 또는 "failed" 키워드가 있으면 실패로 간주
-            const isSuccess = response.status === 200 && 
-                              response.result?.resultMsg && 
-                              !response.result.resultMsg.includes('실패') && 
-                              !response.result.resultMsg.toLowerCase().includes('fail');
-            
+            const isSuccess = response.status === 200 &&
+                response.result?.resultMsg &&
+                !response.result.resultMsg.includes('실패') &&
+                !response.result.resultMsg.toLowerCase().includes('fail');
+
             if (isSuccess) {
                 toast({
                     title: '성공',
@@ -164,7 +161,7 @@ const ContributionArticleDetail = ({ isCreate, contributionNo }: Props) => {
     const handleUpdate = async () => {
         const confirmed = window.confirm('수정하시겠습니까?');
         if (!confirmed) return;
-        
+
         setIsLoading(true);
         try {
             const contributionData: ContributionLetter = {
@@ -183,13 +180,13 @@ const ContributionArticleDetail = ({ isCreate, contributionNo }: Props) => {
             };
 
             const response = await updateContribution(contributionData);
-            
+
             // resultMsg에 "실패" 또는 "failed" 키워드가 있으면 실패로 간주
-            const isSuccess = response.status === 200 && 
-                              response.result?.resultMsg && 
-                              !response.result.resultMsg.includes('실패') && 
-                              !response.result.resultMsg.toLowerCase().includes('fail');
-            
+            const isSuccess = response.status === 200 &&
+                response.result?.resultMsg &&
+                !response.result.resultMsg.includes('실패') &&
+                !response.result.resultMsg.toLowerCase().includes('fail');
+
             if (isSuccess) {
                 toast({
                     title: '성공',
@@ -221,29 +218,29 @@ const ContributionArticleDetail = ({ isCreate, contributionNo }: Props) => {
             <div className="mt-4 flex flex-wrap border-t border-[#052561] text-[15px]">
                 <FormField label="회의명">[자동완성]</FormField>
                 <FormField label="기고서명">
-                    <Input 
-                        name="contributionArticleName" 
-                        placeholder="" 
-                        className="w-[520px]" 
+                    <Input
+                        name="contributionArticleName"
+                        placeholder=""
+                        className="w-[520px]"
                         value={formData.contributionArticleName}
                         onChange={(e) => setFormData({ ...formData, contributionArticleName: e.target.value })}
                     />
                 </FormField>
                 <FormField label="제출일">[자동완성]</FormField>
                 <FormField label="주요내용">
-                    <Input 
-                        name="contributionArticleContent" 
-                        placeholder="" 
-                        className="w-[520px]" 
+                    <Input
+                        name="contributionArticleContent"
+                        placeholder=""
+                        className="w-[520px]"
                         value={formData.contributionArticleContent}
                         onChange={(e) => setFormData({ ...formData, contributionArticleContent: e.target.value })}
                     />
                 </FormField>
                 <FormField label="기고서 N문서">
-                    <Input 
-                        name="contributionArticleCount" 
-                        placeholder="" 
-                        className="w-[520px]" 
+                    <Input
+                        name="contributionArticleCount"
+                        placeholder=""
+                        className="w-[520px]"
                         value={formData.contributionArticleCount}
                         onChange={(e) => setFormData({ ...formData, contributionArticleCount: e.target.value })}
                     />
@@ -277,9 +274,9 @@ const ContributionArticleDetail = ({ isCreate, contributionNo }: Props) => {
                 </FormField>
             </div>
 
-            <SubTableSection 
-                type="contributionFile" 
-                title="기고서 파일" 
+            <SubTableSection
+                type="contributionFile"
+                title="기고서 파일"
                 groupId="1"
                 fileId={contributionNo ? String(contributionNo) : undefined}
                 onFileUpload={(fileId, fileName) => {
@@ -288,8 +285,8 @@ const ContributionArticleDetail = ({ isCreate, contributionNo }: Props) => {
                 }}
             />
             <SubTableSection type="contributionRegistrant" title="기고서 등록자" />
-            <BottomSection 
-                isCreate={isCreate} 
+            <BottomSection
+                isCreate={isCreate}
                 contributionNo={contributionNo}
                 onCreate={handleCreate}
                 onUpdate={handleUpdate}

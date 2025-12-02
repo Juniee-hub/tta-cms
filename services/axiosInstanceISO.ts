@@ -3,7 +3,8 @@ import axios from 'axios';
 import { parseCookies, setCookie } from 'nookies';
 
 // ISO API 전용 Axios instance (8050 포트)
-const baseUrl = process.env.NEXT_PUBLIC_ISO_API_URL || 'http://211.253.241.175:8050';
+// 환경 변수가 8030으로 설정되어 있어도 8050을 강제로 사용
+const baseUrl = 'http://211.253.241.175:8050';
 // baseURL에 /api/v1/ISO/cms가 포함되어 있지 않으면 추가
 const isoBaseUrl = baseUrl.includes('/api/v1/ISO/cms')
     ? baseUrl

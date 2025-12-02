@@ -256,28 +256,40 @@ const DomesticConferenceDetailInfo = ({ isCreate, no }: Props) => {
             return;
         }
 
+        // Swagger InsertDomesticMeetingReqDTO 기준으로 필수 필드 확인
+        const confPeriodStartFormatted = formatDateForApi(confPeriodStart);
+        const confPeriodEndFormatted = formatDateForApi(confPeriodEnd);
+
+        if (!confPeriodStartFormatted || !confPeriodEndFormatted) {
+            alert('회의 일시를 모두 선택해주세요.');
+            return;
+        }
+
+        // Swagger DTO 기준 필수 필드: useAt, tbExpCmtRef, confName, confType, confPeriodStart, confPeriodEnd
         const params: UpdateDomesticMeetingParams = {
+            useAt: stateCode, // 필수
+            tbExpCmtRef: selectedCommitteeId!, // 필수 (이미 검증됨)
+            confName: sanitizedConfName, // 필수 (이미 검증됨)
+            confType: confTypeCode!, // 필수 (이미 검증됨)
+            confPeriodStart: confPeriodStartFormatted, // 필수
+            confPeriodEnd: confPeriodEndFormatted, // 필수
+            // 선택적 필드
             cmtType: committeeCode,
             cmtName:
                 dropdownItems.specialized_committee_type !== DEFAULT_SELECT
                     ? dropdownItems.specialized_committee_type
                     : undefined,
-            tbExpCmtRef: selectedCommitteeId,
-            confName: sanitizedConfName,
-            confType: confTypeCode,
             confPlace: sanitizedConfPlace || undefined,
-            confPeriodStart: formatDateForApi(confPeriodStart),
-            confPeriodEnd: formatDateForApi(confPeriodEnd),
             ptcpCount: formValues.ptcpCount ? Number(formValues.ptcpCount) : undefined,
             ptcpPeriodStart: formatDateForApi(ptcpTermDate),
             ptcpPeriodEnd: formatDateForApi(ctbTermDate),
-            useAt: stateCode,
         };
 
         if (!isCreate && typeof numericNo === 'number') {
             params.no = numericNo;
         }
 
+        // undefined와 빈 문자열 제거 (하지만 필수 필드는 유지)
         const sanitizedParams = Object.entries(params).reduce<UpdateDomesticMeetingParams>((acc, [key, value]) => {
             if (value !== undefined && value !== '') {
                 acc[key as keyof UpdateDomesticMeetingParams] = value;

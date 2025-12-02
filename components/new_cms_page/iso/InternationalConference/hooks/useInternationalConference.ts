@@ -1,5 +1,5 @@
-import { useMutation, useQuery, UseQueryOptions } from '@tanstack/react-query';
-import { internationalConferenceApi, InternationalMeetingListParams, DownloadExcelParams, InternationalMeetingListResponse } from '../api/internationalConference';
+import { useMutation, useQuery, useQueryClient, UseQueryOptions } from '@tanstack/react-query';
+import { internationalConferenceApi, InternationalMeetingListParams, DownloadExcelParams, InternationalMeetingListResponse, InsertInternationalMeetingParams } from '../api/internationalConference';
 
 // 국제회의 목록 조회 Hook
 export const useInternationalMeetingList = (
@@ -147,6 +147,42 @@ export const useInternationalMeetingDetail = (no: string | number, enabled: bool
         enabled: enabled && !!no,
         staleTime: 1000 * 60 * 5, // 5분
         retry: 1,
+    });
+};
+
+// 국제회의 등록/수정 Hook
+export const useInsertInternationalMeeting = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (params: InsertInternationalMeetingParams) => internationalConferenceApi.insertInternationalMeeting(params),
+        onSuccess: (data, variables) => {
+            console.log('📝 [useInsertInternationalMeeting] API 응답:', data);
+            const isCreate = !variables.no;
+
+            // resultMsg 확인하여 실제 성공 여부 판단
+            const resultMsg = data?.result?.resultMsg || '';
+            const isSuccess = data.status === 200 &&
+                resultMsg &&
+                !resultMsg.includes('오류') &&
+                !resultMsg.includes('실패') &&
+                !resultMsg.toLowerCase().includes('error') &&
+                !resultMsg.toLowerCase().includes('fail');
+
+            if (isSuccess) {
+                console.log('✅ [useInsertInternationalMeeting] 성공');
+                // 목록 캐시 무효화
+                queryClient.invalidateQueries({ queryKey: ['internationalMeetingList'] });
+                if (!isCreate && variables.no) {
+                    queryClient.invalidateQueries({ queryKey: ['internationalMeetingDetail', variables.no] });
+                }
+            } else {
+                console.error('❌ [useInsertInternationalMeeting] API 오류 응답:', resultMsg);
+            }
+        },
+        onError: (error: any) => {
+            console.error('❌ [useInsertInternationalMeeting] 네트워크 오류:', error);
+        },
     });
 };
 

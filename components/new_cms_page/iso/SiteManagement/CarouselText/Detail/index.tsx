@@ -45,13 +45,42 @@ const CarouselTextDetail = () => {
     const { mutate: updateContent, isPending: isUpdating } = useUpdateContent();
     const { mutate: deleteContent, isPending: isDeleting } = useDeleteContent();
 
+    // contentName에서 JSON 문자열 제거하는 헬퍼 함수
+    const cleanContentName = (contentName: string | undefined): string => {
+        if (!contentName) return '';
+
+        try {
+            // JSON 문자열로 파싱 시도
+            const parsed = JSON.parse(contentName);
+            // 파싱 성공 시 문자열이면 반환, 아니면 원본 반환
+            return typeof parsed === 'string' ? parsed : contentName;
+        } catch {
+            // JSON 파싱 실패 시 원본 문자열에서 따옴표와 대괄호 제거
+            let cleaned = contentName;
+            // 먼저 이스케이프된 따옴표를 일반 따옴표로 변환
+            cleaned = cleaned.replace(/\\"/g, '"');
+            cleaned = cleaned.replace(/\\'/g, "'");
+            // 앞뒤 대괄호 제거
+            cleaned = cleaned.replace(/^\[|\]$/g, '');
+            // 앞뒤 따옴표 제거 (시작과 끝에서만)
+            cleaned = cleaned.replace(/^["']+/, ''); // 시작 부분의 따옴표들 제거
+            cleaned = cleaned.replace(/["']+$/, ''); // 끝 부분의 따옴표들 제거
+            return cleaned.trim();
+        }
+    };
+
     // 상세 데이터 로드 시 폼에 채우기
     useEffect(() => {
         if (contentData && !isCreate) {
+            // bannerContentList를 contentOrder 기준으로 정렬
+            const sortedBannerContentList = [...(contentData.bannerContentList || [])].sort(
+                (a, b) => (a.contentOrder || 0) - (b.contentOrder || 0)
+            );
+
             setFormData({
-                titleTop: contentData.bannerContentList?.[0]?.contentName || '',
-                titleMiddle: contentData.bannerContentList?.[1]?.contentName || '',
-                titleBottom: contentData.bannerContentList?.[2]?.contentName || '',
+                titleTop: cleanContentName(sortedBannerContentList[0]?.contentName) || '',
+                titleMiddle: cleanContentName(sortedBannerContentList[1]?.contentName) || '',
+                titleBottom: cleanContentName(sortedBannerContentList[2]?.contentName) || '',
                 url: contentData.url || '',
                 order: contentData.displayOrder?.toString() || '',
             });

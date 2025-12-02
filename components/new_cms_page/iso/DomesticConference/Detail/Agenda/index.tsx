@@ -1,101 +1,110 @@
-import { useEffect, useState } from 'react';
+'use client';
+
+import { useEffect, useState, useCallback } from 'react';
 import SubTableSection from '../SubTableSection';
 import BottomSection from './BottomSection';
-import { useMeetingAgenda, useInsertMeetingAgenda, useUpdateMeetingAgenda, useDeleteMeetingAgenda } from '../../hooks/useDomesticConference';
+import { domesticConferenceApi } from '../../api/domesticConference';
 import LoadingDialog from '@/components/common/form/Loading';
-import { useQueryClient } from '@tanstack/react-query';
+import { useIsoCmsCommonApi } from '@/components/new_cms_page/iso/common/api';
 
 interface Props {
     no?: string;
 }
 
 const DomesticConferenceDetailAgenda = ({ no }: Props) => {
-    console.log('🔍 [Agenda] no 값:', no, typeof no);
+    const { getFileList } = useIsoCmsCommonApi();
 
-    const queryClient = useQueryClient();
-    const { data: agendaData, isLoading, error, refetch } = useMeetingAgenda(no);
-    const { mutate: insertAgenda } = useInsertMeetingAgenda();
-    const { mutate: updateAgenda } = useUpdateMeetingAgenda();
-    const { mutate: deleteAgenda } = useDeleteMeetingAgenda();
-
+    const [agendaFile, setAgendaFile] = useState<any | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
     const [uploadedGroupId, setUploadedGroupId] = useState<string | null>(null);
 
+    // 회의안건 조회
+    const fetchAgendaFile = useCallback(async () => {
+        if (!no || no === 'create') {
+            console.log('🔍 [Agenda] 회의안건 조회 건너뜀 - no:', no);
+            return;
+        }
+
+        console.log('📋 [Agenda] 회의안건 조회 시작 - no:', no);
+        setIsLoading(true);
+        try {
+            const response = await domesticConferenceApi.getMeetingAgenda(Number(no));
+            console.log('✅ [Agenda] 회의안건 조회 성공:', response);
+            if (response) {
+                setAgendaFile(response);
+                if (response.groupId) {
+                    setUploadedGroupId(String(response.groupId));
+                }
+            }
+        } catch (error) {
+            console.error('❌ [Agenda] 회의안건 조회 실패:', error);
+        } finally {
+            setIsLoading(false);
+        }
+    }, [no]);
+
     useEffect(() => {
-        if (agendaData?.groupId) {
-            setUploadedGroupId(String(agendaData.groupId));
-        }
-    }, [agendaData?.groupId]);
+        fetchAgendaFile();
+    }, [fetchAgendaFile]);
 
-    console.log('📊 [Agenda] agendaData:', agendaData);
-    console.log('⏳ [Agenda] isLoading:', isLoading);
-    console.log('❌ [Agenda] error:', error);
-
-    const handleFileUpload = (fileInfo: { fileId: string; groupId?: string }) => {
-        setUploadedGroupId(fileInfo.groupId ?? fileInfo.fileId ?? null);
-        // 파일 업로드 후 회의 안건 데이터 다시 조회
-        if (no) {
-            queryClient.invalidateQueries({ queryKey: ['domesticConference', 'agenda', no] });
-            refetch();
+    useEffect(() => {
+        if (agendaFile?.groupId) {
+            setUploadedGroupId(String(agendaFile.groupId));
         }
-    };
+    }, [agendaFile?.groupId]);
+
+    const handleFileUpload = useCallback(async (fileInfo: { fileId: string; groupId?: string; fileName?: string }) => {
+        console.log('📤 [Agenda] 파일 업로드 완료:', fileInfo);
+
+        // groupId를 우선 사용, 없으면 fileId 사용
+        const targetGroupId = fileInfo.groupId || fileInfo.fileId;
+        if (targetGroupId) {
+            setUploadedGroupId(targetGroupId);
+        }
+
+        // 파일 업로드 후 회의 안건 데이터 다시 조회 (create 모드가 아닐 때만)
+        if (no && no !== 'create') {
+            console.log('📋 [Agenda] 파일 업로드 후 회의안건 조회 시작 - no:', no);
+            await fetchAgendaFile();
+        }
+    }, [no, fetchAgendaFile]);
 
     const handleSave = () => {
-        console.log('💾 [Agenda] 저장 버튼 클릭');
-        console.log('  - no:', no);
-        console.log('  - uploadedGroupId:', uploadedGroupId);
-        console.log('  - agendaData:', agendaData);
-
-        if (!no) {
-            alert('회의 번호가 없습니다.');
-            return;
-        }
-
-        const targetGroupId = uploadedGroupId || (agendaData?.groupId ? String(agendaData.groupId) : null);
-
-        if (!targetGroupId) {
-            alert('첨부파일을 등록해주세요.');
-            return;
-        }
-
-        if (agendaData?.fileId) {
-            console.log('📝 [Agenda] 수정 API 호출');
-            updateAgenda({
-                no: Number(no),
-                fileId: targetGroupId,
-            });
-        } else {
-            console.log('➕ [Agenda] 삽입 API 호출');
-            insertAgenda({
-                no: Number(no),
-                fileId: targetGroupId,
-            });
-        }
+        fetchAgendaFile();
     };
 
     const handleDelete = () => {
-        if (!no) {
-            alert('회의 번호가 없습니다.');
-            return;
-        }
-
-        if (window.confirm('회의 안건을 삭제하시겠습니까?')) {
-            deleteAgenda({ no: Number(no) });
-            setUploadedGroupId(null);
-        }
+        setAgendaFile(null);
+        setUploadedGroupId(null);
+        fetchAgendaFile();
     };
 
-    if (isLoading) return <LoadingDialog isLoading={true} />;
+    if (isLoading) {
+        return <LoadingDialog isLoading={true} />;
+    }
+
+    // 파일 객체를 배열로 변환
+    const agendaList = agendaFile ? [agendaFile] : [];
+    const groupId = uploadedGroupId || (agendaFile?.groupId ? String(agendaFile.groupId) : '1');
 
     return (
         <>
             <SubTableSection
                 type="agenda"
                 title="회의 안건 첨부파일"
-                data={agendaData ? [agendaData] : []}
+                data={agendaList}
+                totalCount={agendaList.length}
+                groupId={groupId}
+                fileId={no}
                 onFileUpload={handleFileUpload}
+            />
+            <BottomSection
+                no={no}
+                uploadedGroupId={uploadedGroupId || (agendaFile?.groupId ? String(agendaFile.groupId) : null)}
+                agendaFileId={agendaFile?.fileId}
+                onSave={handleSave}
                 onDelete={handleDelete}
             />
-            <BottomSection onSave={handleSave} />
         </>
     );
 };

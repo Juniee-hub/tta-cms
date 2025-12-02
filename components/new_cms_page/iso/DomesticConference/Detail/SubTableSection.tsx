@@ -147,20 +147,27 @@ const SubTableSection = ({ type, title, data, onFileUpload, onDelete }: Props) =
 
     useEffect(() => {
         if (isFileType) {
+            // outcome 타입은 부모 컴포넌트의 data prop을 사용하므로 항상 data prop으로 업데이트
+            if (type === 'outcome') {
+                const normalized = normalizeFileRows(data);
+                setFileRows(normalized);
+                setCurrentGroupId(normalized[0]?.groupId);
+            }
             // agenda 타입의 경우, 파일 업로드 후 즉시 화면에 표시되도록 하기 위해
             // data prop이 비어있고 fileRows에 파일이 있으면 초기화하지 않음
-            if (type === 'agenda' && (!data || (Array.isArray(data) && data.length === 0)) && fileRows.length > 0) {
+            else if (type === 'agenda' && (!data || (Array.isArray(data) && data.length === 0)) && fileRows.length > 0) {
                 return; // 업로드된 파일이 있으면 data prop 초기화 무시
+            } else {
+                const normalized = normalizeFileRows(data);
+                setFileRows(normalized);
+                setCurrentGroupId(normalized[0]?.groupId);
             }
-            const normalized = normalizeFileRows(data);
-            setFileRows(normalized);
-            setCurrentGroupId(normalized[0]?.groupId);
         } else {
             const normalized = normalizeRegistrantRows(data);
             setRegistrantRows(normalized.length > 0 ? normalized : []);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [data, isFileType]);
+    }, [data, isFileType, type]);
 
     const handleOpenFileDialog = () => {
         console.log('📂 [handleOpenFileDialog] 호출됨', {

@@ -83,12 +83,13 @@ export const useGetOverviewList = (params: OverviewListParams) => {
                 sort: params.sort,
             };
 
+            // 백엔드 API 파라미터: content (내용 검색), cmtName (전문위원회)
             if (params.searchKeyword && params.searchKeyword.trim()) {
-                cleanParams.searchKeyword = params.searchKeyword.trim();
+                cleanParams.content = params.searchKeyword.trim();
             }
 
             if (params.specializedCommittee && params.specializedCommittee.trim()) {
-                cleanParams.specializedCommittee = params.specializedCommittee.trim();
+                cleanParams.cmtName = params.specializedCommittee.trim();
             }
 
             if (process.env.NODE_ENV === 'development') {

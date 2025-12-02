@@ -41,7 +41,8 @@ interface Props {
 }
 
 const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId, onFileUpload }: Props) => {
-    const { getFileList, uploadFile } = useIsoCmsCommonApi();
+    const isoCmsApi = useIsoCmsCommonApi();
+    const { getFileList, uploadFile } = isoCmsApi;
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [uploadedFiles, setUploadedFiles] = useState<FileInfo[]>([]);
@@ -160,35 +161,9 @@ const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId,
                     description: `${file.name}이(가) 업로드되었습니다.`,
                 });
 
-                // 콜백 호출
+                // 파일 업로드 완료 콜백 호출 (저장 시 리스트 재조회하므로 여기서는 리스트 새로고침하지 않음)
                 if (onFileUpload && result.fileId && result.fileName) {
-                    onFileUpload(result.fileId, result.fileName);
-                }
-
-                // 파일 목록 새로고침 (fileId가 'create'이거나 숫자가 아닌 경우 조회하지 않음)
-                // 업로드된 파일의 groupId를 사용하여 파일 목록 조회
-                if (result.groupId) {
-                    try {
-                        const updatedResult = await getFileList({
-                            groupId: String(result.groupId),
-                            fileId: String(result.fileId)
-                        });
-                        if (updatedResult.files) {
-                            setUploadedFiles(updatedResult.files);
-                        }
-                    } catch (error) {
-                        console.error('파일 목록 새로고침 실패:', error);
-                    }
-                } else if (fileId && fileId !== 'create' && !isNaN(Number(fileId))) {
-                    // 기존 fileId가 유효한 숫자인 경우에만 조회
-                    try {
-                        const updatedResult = await getFileList({ groupId, fileId });
-                        if (updatedResult.files) {
-                            setUploadedFiles(updatedResult.files);
-                        }
-                    } catch (error) {
-                        console.error('파일 목록 새로고침 실패:', error);
-                    }
+                    await onFileUpload(String(result.fileId), result.fileName);
                 }
             }
         } catch (error) {
@@ -254,30 +229,28 @@ const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId,
                                 ? `총 ${totalCount}개의 회의 결과가 있습니다.`
                                 : '첨부파일은 최대 5개, 100MB이하만 등록 가능합니다.'}
                         </li>
-                        {type !== 'outcome' && (
-                            <div className="flex items-center gap-[10px]">
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    multiple
-                                    onChange={handleFileUpload}
-                                    style={{ display: 'none' }}
-                                    accept="*/*"
-                                />
-                                <Button width="w-[140px]" fontWeight="bold">
-                                    ZIP파일 다운로드
-                                </Button>
-                                <Button
-                                    width="w-[113px]"
-                                    fontWeight="bold"
-                                    variant="navy"
-                                    onClick={actions.uploadFile}
-                                    disabled={isUploading}
-                                >
-                                    {isUploading ? '업로드 중...' : '첨부파일 등록'}
-                                </Button>
-                            </div>
-                        )}
+                        <div className="flex items-center gap-[10px]">
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                multiple
+                                onChange={handleFileUpload}
+                                style={{ display: 'none' }}
+                                accept="*/*"
+                            />
+                            <Button width="w-[140px]" fontWeight="bold">
+                                ZIP파일 다운로드
+                            </Button>
+                            <Button
+                                width="w-[113px]"
+                                fontWeight="bold"
+                                variant="navy"
+                                onClick={actions.uploadFile}
+                                disabled={isUploading}
+                            >
+                                {isUploading ? '업로드 중...' : '첨부파일 등록'}
+                            </Button>
+                        </div>
                     </div>
                 </section>
             );
@@ -312,7 +285,7 @@ const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId,
                         </tr>
                     </thead>
                     <tbody>
-                        {(type === 'outcome' || type === 'agenda') && data ? (
+                        {type === 'outcome' && data ? (
                             data.length === 0 ? (
                                 <tr>
                                     <td colSpan={columns[type].length} className="h-40 text-center text-gray-500">
@@ -333,7 +306,7 @@ const SubTableSection = ({ type, title, data, totalCount, groupId = '1', fileId,
                                     return <SubTableRowCell key={index} row={row} onClick={() => { }} onDelete={() => { }} />;
                                 })
                             )
-                        ) : type === 'contributionFile' && uploadedFiles.length > 0 ? (
+                        ) : (type === 'agenda' || type === 'contributionFile') && uploadedFiles.length > 0 ? (
                             uploadedFiles.map((file, index) => {
                                 const row = {
                                     name: file.fileName || '-',

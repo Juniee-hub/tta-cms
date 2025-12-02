@@ -102,21 +102,21 @@ export interface DomesticMeetingDetailResponse {
     result: DomesticMeetingDetail | null;
 }
 
-// 국내회의 수정 파라미터
+// 국내회의 등록/수정 파라미터 (Swagger InsertDomesticMeetingReqDTO 기준)
 export interface UpdateDomesticMeetingParams {
-    no?: number;
-    useAt?: string;
-    tbExpCmtRef?: number;
-    cmtType?: string;
-    cmtName?: string;
-    confName?: string;
-    confType?: string;
-    confPeriodStart?: string;
-    confPeriodEnd?: string;
-    confPlace?: string;
-    ptcpCount?: number;
-    ptcpPeriodStart?: string;
-    ptcpPeriodEnd?: string;
+    no?: number; // 수정 시에만 필요
+    useAt: string; // 사용여부 (Y/N) - 필수
+    tbExpCmtRef: number; // 전문위원회 참조 - 필수
+    cmtType?: string; // 위원회 구분
+    cmtName?: string; // 전문위원회명
+    confName: string; // 회의명 - 필수
+    confType: string; // 회의형태 - 필수
+    confPeriodStart: string; // 회의 시작일시 (yyyy-MM-dd HH:mm) - 필수
+    confPeriodEnd: string; // 회의 종료일시 (yyyy-MM-dd HH:mm) - 필수
+    confPlace?: string; // 회의장소
+    ptcpCount?: number; // 총 참여인원
+    ptcpPeriodStart?: string; // 참여기간 시작 (yyyy-MM-dd HH:mm)
+    ptcpPeriodEnd?: string; // 참여기간 종료 (yyyy-MM-dd HH:mm)
 }
 
 // 회의 안건 조회 응답

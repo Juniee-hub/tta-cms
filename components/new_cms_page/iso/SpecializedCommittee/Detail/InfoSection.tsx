@@ -75,7 +75,9 @@ const InfoSection = ({ infoDatas, setInfoDatas, label, type = 'default' }: Props
             case 'convenerName':
                 return <Input name="convenerName" placeholder="성명 입력란입니다." onChange={(e) => handleChange('convenerName', e.target.value, target)} />;
             case 'registerDate':
-                return <div className="place-content-center text-center text-[15px] font-normal text-[#131416]">-</div>;
+                // 등록일이 없으면 오늘 날짜로 표시
+                const registerDate = infoDatas[i].registerDate || new Date().toISOString().split('T')[0].replace(/-/g, '.');
+                return <div className="place-content-center text-center text-[15px] font-normal text-[#131416]">{registerDate}</div>;
             case 'active':
                 return (
                     <div className="flex items-center gap-[10px]">
@@ -108,7 +110,12 @@ const InfoSection = ({ infoDatas, setInfoDatas, label, type = 'default' }: Props
 
     const actions = {
         add: () => {
-            type === 'default' ? setInfoDatas((prev) => [...prev, { ...setDatas.default, id: nextId }]) : setInfoDatas((prev) => [...prev, { ...setDatas.viceSecretary, id: nextId }]);
+            // 오늘 날짜를 등록일로 설정
+            const today = new Date().toISOString().split('T')[0].replace(/-/g, '.');
+            const newData = type === 'default'
+                ? { ...setDatas.default, id: nextId, registerDate: today }
+                : { ...setDatas.viceSecretary, id: nextId, registerDate: today };
+            setInfoDatas((prev) => [...prev, newData]);
             setNextId(nextId + 1);
         },
         delete: (target: number) => {

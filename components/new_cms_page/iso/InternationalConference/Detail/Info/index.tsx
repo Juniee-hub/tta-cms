@@ -7,10 +7,10 @@ import Input from '@/components/ui/new-cms/Input';
 import { INTERNATIONAL_CONFERENCE } from '@/lib/data/iso/dropdown';
 import BottomSection from './BottomSection';
 import FormInputCalendar from '@/components/new_cms/common/form/FormInputCalendar';
-import { insertInternationalMeeting, InternationalMeeting } from '@/services/iso';
 import { useToast } from '@/hooks/use-toast';
 import { useIsoCmsCommonApi } from '@/components/new_cms_page/iso/common/api';
-import { useInternationalMeetingDetail } from '../../hooks/useInternationalConference';
+import { useInternationalMeetingDetail, useInsertInternationalMeeting } from '../../hooks/useInternationalConference';
+import { InsertInternationalMeetingParams } from '../../api/internationalConference';
 import LoadingDialog from '@/components/common/form/Loading';
 
 interface Props {
@@ -75,13 +75,12 @@ const InternationalConferenceDetailInfo = ({ isCreate, no }: Props) => {
     const { toast } = useToast();
     const { getCommitteeList } = useIsoCmsCommonApi();
     const { data: detailData, isLoading } = useInternationalMeetingDetail(no || '', !isCreate && !!no);
+    const { mutate: insertMeeting, isPending: isSubmitting } = useInsertInternationalMeeting();
 
     // URL에서 meetingNo 가져오기 (수정 모드일 때)
     const pathParts = pathname?.split('/') || [];
     const meetingNo = pathParts[pathParts.length - 1];
     const meetingId = meetingNo && meetingNo !== 'create' ? Number(meetingNo) : undefined;
-
-    const [isSubmitting, setIsSubmitting] = useState(false);
     const [dropdownItems, setDropdownItems] = useState<DropdownItemType>({
         committee_type: DEFAULT_SELECT,
         specialized_committee_type: DEFAULT_SELECT,
@@ -252,23 +251,9 @@ const InternationalConferenceDetailInfo = ({ isCreate, no }: Props) => {
             .filter((value) => value !== DEFAULT_SELECT && value.trim() !== '')
             .join(' ');
 
-        // 회의 장소: 국가만 선택된 경우 국가, 도시까지 선택된 경우 국가와 도시를 합침
-        const confPlace = dropdownItems.country !== DEFAULT_SELECT
-            ? (dropdownItems.city !== DEFAULT_SELECT
-                ? `${dropdownItems.country} ${dropdownItems.city}`
-                : dropdownItems.country)
-            : undefined;
-
-        // 도시명: 도시가 선택된 경우만
-        const cityName = dropdownItems.city !== DEFAULT_SELECT ? dropdownItems.city : undefined;
-
-        // WG 그룹: 선택된 경우만
-        const wgName = dropdownItems.wg !== DEFAULT_SELECT ? dropdownItems.wg : undefined;
-
-        // 총 참여인원: 숫자로 변환
-        const ptcpCount = totalParticipants.trim() ? Number(totalParticipants.trim()) : undefined;
-
-        const payload: InternationalMeeting = {
+        // Swagger DTO 기준으로 파라미터 구성
+        // InsertInternationalMeetingReqDTO 기준: useAt, tbExpCmtRef, confName, confPeriodStart, confPeriodEnd, confType, confAreaRef, ptcpPeriodStart, ptcpPeriodEnd
+        const payload: InsertInternationalMeetingParams = {
             ...(meetingId && { no: meetingId }), // 수정 모드일 때만 no 포함
             useAt: stateCode,
             tbExpCmtRef: selectedCommitteeId,
@@ -276,31 +261,46 @@ const InternationalConferenceDetailInfo = ({ isCreate, no }: Props) => {
             confPeriodStart: confPeriodStartFormatted,
             confPeriodEnd: confPeriodEndFormatted,
             confType: confTypeCode,
-            confAreaRef: confArea || undefined,
-            confPlace: confPlace,
-            cityName: cityName,
-            wgName: wgName,
-            ptcpCount: ptcpCount,
-            // ptcpPeriodStart와 ptcpPeriodEnd는 값이 있을 때만 포함 (현재는 UI에 입력 필드가 없으므로 제외)
+            confAreaRef: confArea || '',
+            // ptcpPeriodStart와 ptcpPeriodEnd는 Swagger DTO에 필수로 되어있지만, UI에 입력 필드가 없으므로 기본값 설정
+            ptcpPeriodStart: confPeriodStartFormatted, // 참여기간 시작은 회의 시작일시와 동일하게
+            ptcpPeriodEnd: confPeriodEndFormatted, // 참여기간 종료는 회의 종료일시와 동일하게
         };
 
-        setIsSubmitting(true);
-        try {
-            const response = await insertInternationalMeeting(payload);
-            toast({
-                title: '성공',
-                description: response.result?.resultMsg ?? '회의 정보가 등록되었습니다.',
-            });
-        } catch (error) {
-            console.error('회의 정보 등록 실패:', error);
-            toast({
-                title: '오류',
-                description: '회의 정보 등록 중 오류가 발생했습니다.',
-                variant: 'destructive',
-            });
-        } finally {
-            setIsSubmitting(false);
-        }
+        insertMeeting(payload, {
+            onSuccess: (data) => {
+                const resultMsg = data?.result?.resultMsg || '';
+                const isCreate = !meetingId;
+                const isSuccess = data.status === 200 &&
+                    resultMsg &&
+                    !resultMsg.includes('오류') &&
+                    !resultMsg.includes('실패') &&
+                    !resultMsg.toLowerCase().includes('error') &&
+                    !resultMsg.toLowerCase().includes('fail');
+
+                if (isSuccess) {
+                    toast({
+                        title: '성공',
+                        description: resultMsg || (isCreate ? '회의 정보가 등록되었습니다.' : '회의 정보가 수정되었습니다.'),
+                    });
+                } else {
+                    toast({
+                        title: '오류',
+                        description: resultMsg || (isCreate ? '회의 정보 등록에 실패했습니다.' : '회의 정보 수정에 실패했습니다.'),
+                        variant: 'destructive',
+                    });
+                }
+            },
+            onError: (error: any) => {
+                console.error('회의 정보 등록 실패:', error);
+                const errorMsg = error?.response?.data?.result?.resultMsg || error?.message || '회의 정보 등록 중 오류가 발생했습니다.';
+                toast({
+                    title: '오류',
+                    description: errorMsg,
+                    variant: 'destructive',
+                });
+            },
+        });
     };
 
     if (isLoading) return <LoadingDialog isLoading={true} />;

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
@@ -17,7 +17,7 @@ const InternationalConferenceDetailContributionArticle = () => {
     const pathParts = pathname.split('/');
     const meetingNo = pathParts[pathParts.length - 1];
     const { getFileList } = useIsoCmsCommonApi();
-    
+
     const [searchState, setSearchState] = useState<SearchType>({
         searchValue: '',
     });
@@ -38,48 +38,65 @@ const InternationalConferenceDetailContributionArticle = () => {
         setCurrentPage(pageNumber);
     };
 
-    // 기고서 목록 조회
-    const fetchContributionList = async () => {
-        if (!meetingNo || meetingNo === 'create') return;
-        
-        setIsLoading(true);
-        try {
-            const response = await getMeetingContributionList(Number(meetingNo), 'A', 'A');
-            if (response.status === 200 && response.result) {
-                setContributionList(response.result.contributionList || []);
-            }
-        } catch (error) {
-            console.error('기고서 목록 조회 실패:', error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    // 파일 목록 조회
-    const fetchFileList = async () => {
-        if (!meetingNo || meetingNo === 'create') return;
-        
-        try {
-            const result = await getFileList({
-                groupId: '1', // TODO: 실제 그룹 ID로 교체 필요
-                fileId: meetingNo,
-            });
-            if (result.files) {
-                setFileList(result.files);
-            }
-        } catch (error) {
-            console.error('파일 목록 조회 실패:', error);
-        }
-    };
 
     useEffect(() => {
+        if (!meetingNo || meetingNo === 'create') return;
+
+        // 기고서 목록 조회
+        const fetchContributionList = async () => {
+            console.log('📋 [ContributionArticle] 기고서 목록 조회 시작 - meetingNo:', meetingNo);
+            setIsLoading(true);
+            try {
+                const response = await getMeetingContributionList(Number(meetingNo), 'A', 'A');
+                console.log('✅ [ContributionArticle] 기고서 목록 조회 성공:', response);
+                if (response.status === 200 && response.result) {
+                    setContributionList(response.result.contributionList || []);
+                }
+            } catch (error) {
+                console.error('❌ [ContributionArticle] 기고서 목록 조회 실패:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        // 파일 목록 조회
+        const fetchFileList = async () => {
+            try {
+                const result = await getFileList({
+                    groupId: '1', // TODO: 실제 그룹 ID로 교체 필요
+                    fileId: meetingNo,
+                });
+                if (result.files) {
+                    setFileList(result.files);
+                }
+            } catch (error) {
+                console.error('파일 목록 조회 실패:', error);
+            }
+        };
+
         fetchContributionList();
         fetchFileList();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [meetingNo]);
 
-    const onSubmit = () => {
+    const onSubmit = useCallback(() => {
+        if (!meetingNo || meetingNo === 'create') return;
+
+        setIsLoading(true);
+        const fetchContributionList = async () => {
+            try {
+                const response = await getMeetingContributionList(Number(meetingNo), 'A', 'A');
+                if (response.status === 200 && response.result) {
+                    setContributionList(response.result.contributionList || []);
+                }
+            } catch (error) {
+                console.error('❌ [ContributionArticle] 기고서 목록 조회 실패:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
         fetchContributionList();
-    };
+    }, [meetingNo]);
 
     if (isLoading) {
         return <LoadingDialog isLoading={true} />;
@@ -93,12 +110,12 @@ const InternationalConferenceDetailContributionArticle = () => {
         <>
             <SearchSection searchState={searchState} onSearchChange={handleSearchChange} onSubmit={onSubmit} />
             <TableSection totalCount={contributionList.length} data={contributionList} />
-            <BottomSection 
-                currentPage={currentPage} 
-                onPageChange={onPageChange} 
-                renderCount={10} 
-                totalCount={contributionList.length} 
-                setIsCreate={setIsCreate} 
+            <BottomSection
+                currentPage={currentPage}
+                onPageChange={onPageChange}
+                renderCount={10}
+                totalCount={contributionList.length}
+                setIsCreate={setIsCreate}
             />
         </>
     );

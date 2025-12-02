@@ -425,7 +425,7 @@ export interface InsertExpertCommitteeParams {
   cmtNameKor: string; // SC 국문
   cmtNameEng: string; // SC 영문
   councilRef: string; // 기술심의회 카테고리 고유번호
-  viewMenu: string; // 하위 메뉴 VIEW 배열 형식([]로 구분)
+  chariManUnitList: string; // 간사정보, 의장정보 (JSON 문자열)
 }
 
 export interface InsertExpertCommitteeResponse {
@@ -448,11 +448,23 @@ export const insertExpertCommittee = async (params: InsertExpertCommitteeParams)
   try {
     const endpoint = `${COMMITTEE_MANAGEMENT_URL}/basicInformation/InsertExpertCommittee`;
 
+    console.log('🌐 [insertExpertCommittee] API 호출 시작');
+    console.log('  - 엔드포인트:', endpoint);
+    console.log('  - 파라미터:', params);
+    console.log('  - 전체 URL:', `${COMMITTEE_MANAGEMENT_URL}/basicInformation/InsertExpertCommittee`);
+
+    // POST 요청의 body에 데이터를 포함하여 전송
     const response = await axios.post<InsertExpertCommitteeResponse>(
       endpoint,
-      null,
-      { params }
+      params,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }
     );
+
+    console.log('🌐 [insertExpertCommittee] API 응답:', response.data);
 
     if (response.data.status === 200 && !hasFailureMessage(response.data.result?.resultMsg)) {
       return response.data.result;

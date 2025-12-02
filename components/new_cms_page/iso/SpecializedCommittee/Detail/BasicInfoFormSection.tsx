@@ -20,6 +20,7 @@ export type InfoDataType = {
     active: string;
     termStartDate?: string;
     termEndDate?: string;
+    registerDate?: string; // 등록일
 };
 
 interface Props {
@@ -38,6 +39,9 @@ const BasicInfoFormSection = ({ children, isCreate, committeeId }: Props) => {
         techCouncil: '선택',
         active: '선택',
     });
+    // 오늘 날짜를 등록일로 설정
+    const getTodayDate = () => new Date().toISOString().split('T')[0].replace(/-/g, '.');
+
     const [viceSecretaryInfoDatas, setViceSecretaryInfoDatas] = useState<InfoDataType[]>([
         {
             id: 1,
@@ -45,6 +49,7 @@ const BasicInfoFormSection = ({ children, isCreate, committeeId }: Props) => {
             affiliation: '선택',
             convenerName: '',
             active: '선택',
+            registerDate: getTodayDate(),
         },
     ]);
     const [defaultInfoDatas, setDefaultInfoDatas] = useState<InfoDataType[]>([
@@ -56,11 +61,14 @@ const BasicInfoFormSection = ({ children, isCreate, committeeId }: Props) => {
             active: '선택',
             termStartDate: '',
             termEndDate: '',
+            registerDate: getTodayDate(),
         },
     ]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+
+        console.log('🔍 [BasicInfoFormSection] handleSubmit 호출됨', { isCreate });
 
         try {
             const formData = new FormData(e.currentTarget);
@@ -78,19 +86,53 @@ const BasicInfoFormSection = ({ children, isCreate, committeeId }: Props) => {
                 'IEC': 'C',
             };
 
+            // 기술심의회 문자열을 고유번호로 변환 (임시: 실제 API에서 고유번호를 가져와야 함)
+            // TODO: 기술심의회 드롭다운에서 고유번호를 직접 가져오도록 수정 필요
+            const councilRefMap: Record<string, string> = {
+                'JTC1': '001', // 임시 값, 실제 고유번호로 변경 필요
+                'ISO': '002',  // 임시 값, 실제 고유번호로 변경 필요
+                'IEC': '003',  // 임시 값, 실제 고유번호로 변경 필요
+            };
+            const councilRef = dropdownItems.techCouncil !== '선택'
+                ? (councilRefMap[dropdownItems.techCouncil] || dropdownItems.techCouncil)
+                : '';
+
+            // 간사정보와 의장정보를 JSON 문자열로 변환
+            const chariManUnitList = JSON.stringify({
+                viceSecretary: viceSecretaryInfoDatas.filter(item =>
+                    item.country !== '선택' &&
+                    item.affiliation !== '선택' &&
+                    item.convenerName !== '' &&
+                    item.active !== '선택'
+                ),
+                chairman: defaultInfoDatas.filter(item =>
+                    item.country !== '선택' &&
+                    item.affiliation !== '선택' &&
+                    item.convenerName !== '' &&
+                    item.active !== '선택'
+                ),
+            });
+
             const apiParams = {
                 status: stateReverseMap[dropdownItems.state] || 'A',
                 cmtType: typeReverseMap[dropdownItems.type] || 'A',
                 cmtName: formData.get('scNo') as string,
                 cmtNameKor: formData.get('scKor') as string,
                 cmtNameEng: formData.get('scEng') as string,
-                councilRef: dropdownItems.techCouncil,
-                viewMenu: '[]', // TODO: viewMenu 처리 필요
+                councilRef: councilRef,
+                chariManUnitList: chariManUnitList,
             };
 
+            console.log('📝 [BasicInfoFormSection] API 파라미터:', apiParams);
+            console.log('📝 [BasicInfoFormSection] 드롭다운 상태:', dropdownItems);
+            console.log('📝 [BasicInfoFormSection] 간사정보:', viceSecretaryInfoDatas);
+            console.log('📝 [BasicInfoFormSection] 의장정보:', defaultInfoDatas);
+
             if (isCreate) {
+                console.log('✅ [BasicInfoFormSection] 전문위원회 등록 API 호출 시작');
                 // 전문위원회 등록
                 await insertExpertCommittee(apiParams);
+                console.log('✅ [BasicInfoFormSection] 전문위원회 등록 API 호출 완료');
 
                 toast({
                     title: '성공',
