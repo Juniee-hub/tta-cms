@@ -10,10 +10,10 @@ const BoardNoticeDetail = () => {
     const params = useParams();
     const pathname = usePathname();
     const boardId = params?.id as string;
-    
+
     // /create 경로인지 확인하여 생성 모드 판별
     const isCreateMode = pathname?.includes('/create') || false;
-    
+
     // 게시글 상세 정보 조회 (생성 모드가 아닐 때만)
     const { data, isLoading, error } = useGetBoardDetail(
         { boardId },
@@ -28,6 +28,7 @@ const BoardNoticeDetail = () => {
             <section>
                 <Title>공지사항 관리</Title>
                 <FormSection isCreateMode={true} />
+                <BottomSection isCreateMode={true} />
             </section>
         );
     }
@@ -47,7 +48,7 @@ const BoardNoticeDetail = () => {
             ) : (
                 <>
                     <FormSection boardDetail={boardDetail} isCreateMode={false} />
-                    <BottomSection boardId={boardId} />
+                    <BottomSection isCreateMode={false} />
                 </>
             )}
         </section>

@@ -446,10 +446,8 @@ export const createBoardPost = async (params: CreateBoardPostParams): Promise<Cr
             if (file === undefined || file === null) return;
             formData.append('files', file as any);
         });
-    } else {
-        // 서버가 빈 files 필드를 요구할 경우 대비
-        formData.append('files', new Blob(), '');
     }
+    // 파일이 없으면 files 필드를 추가하지 않음
 
     const response = await axiosInstance.post<CreateBoardPostResponse>(endpoint, formData, {
         headers: {
@@ -532,70 +530,32 @@ export const updateAnswer = async (params: UpdateAnswerParams): Promise<UpdateAn
         params,
     });
 
-    // files가 있으면 multipart/form-data로 전송
-    if (params.files && params.files.length > 0) {
-        const formData = new FormData();
-        formData.append('boardId', params.boardId.toString());
-        formData.append('answerId', params.answerId.toString());
-        formData.append('answer', params.answer);
+    // 항상 multipart/form-data로 PUT 전송
+    const formData = new FormData();
+    formData.append('boardId', params.boardId.toString());
+    formData.append('answerId', params.answerId.toString());
+    formData.append('answer', params.answer);
 
-        if (params.deleteFileIds && params.deleteFileIds.length > 0) {
-            params.deleteFileIds.forEach((id) => {
-                formData.append('deleteFileIds', id.toString());
-            });
-        }
-
-        if (params.title) formData.append('title', params.title);
-        if (params.content) formData.append('content', params.content);
-        if (params.faqClass !== undefined) formData.append('faqClass', params.faqClass.toString());
-        if (params.pinnedFlag) formData.append('pinnedFlag', params.pinnedFlag);
-        if (params.secretFlag) formData.append('secretFlag', params.secretFlag);
-        if (params.potShowFlag) formData.append('potShowFlag', params.potShowFlag);
-        if (params.publishedDate) formData.append('publishedDate', params.publishedDate);
-
-        appendFilesToFormData(formData, params.files);
-
-        const response = await axiosInstance.post<UpdateAnswerResponse>(endpoint, formData, {
-            headers: {
-                accept: 'application/json;charset=UTF-8',
-                'Content-Type': 'multipart/form-data',
-            },
+    if (params.deleteFileIds && params.deleteFileIds.length > 0) {
+        params.deleteFileIds.forEach((id) => {
+            formData.append('deleteFileIds', id.toString());
         });
-
-        console.log('✅ [updateAnswer] 응답 받음:', response.data);
-        return response.data;
     }
 
-    // files가 없으면 기존 방식대로 query params로 전송
-    const payload: Record<string, unknown> = {
-        boardId: params.boardId,
-        answerId: params.answerId,
-        answer: params.answer,
-        deleteFileIds: params.deleteFileIds,
-        title: params.title,
-        content: params.content,
-        faqClass: params.faqClass,
-        pinnedFlag: params.pinnedFlag,
-        secretFlag: params.secretFlag,
-        potShowFlag: params.potShowFlag,
-        publishedDate: params.publishedDate,
-    };
+    if (params.title) formData.append('title', params.title);
+    if (params.content) formData.append('content', params.content);
+    if (params.faqClass !== undefined) formData.append('faqClass', params.faqClass.toString());
+    if (params.pinnedFlag) formData.append('pinnedFlag', params.pinnedFlag);
+    if (params.secretFlag) formData.append('secretFlag', params.secretFlag);
+    if (params.potShowFlag) formData.append('potShowFlag', params.potShowFlag);
+    if (params.publishedDate) formData.append('publishedDate', params.publishedDate);
 
-    Object.keys(payload).forEach((key) => {
-        const value = (payload as Record<string, unknown>)[key];
-        if (
-            value === undefined ||
-            value === null ||
-            (Array.isArray(value) && value.length === 0)
-        ) {
-            delete (payload as Record<string, unknown>)[key];
-        }
-    });
+    appendFilesToFormData(formData, params.files);
 
-    const response = await axiosInstance.put<UpdateAnswerResponse>(endpoint, payload, {
-        params: payload,
+    const response = await axiosInstance.put<UpdateAnswerResponse>(endpoint, formData, {
         headers: {
             accept: 'application/json;charset=UTF-8',
+            'Content-Type': 'multipart/form-data',
         },
     });
 
@@ -626,9 +586,8 @@ const buildUpdateBoardFormData = (params: UpdateCmsBoardParams) => {
             if (file === undefined || file === null) return;
             formData.append('files', file as any);
         });
-    } else {
-        formData.append('files', new Blob(), '');
     }
+    // 파일이 없으면 files 필드를 추가하지 않음
 
     return formData;
 };
@@ -642,8 +601,9 @@ export const updateCmsBoard = async (params: UpdateCmsBoardParams): Promise<Upda
     });
 
     try {
+        // 항상 multipart/form-data로 PUT 전송
         const formData = buildUpdateBoardFormData(params);
-        const response = await axiosInstance.post<UpdateCmsBoardResponse>(endpoint, formData, {
+        const response = await axiosInstance.put<UpdateCmsBoardResponse>(endpoint, formData, {
             headers: {
                 'accept': 'application/json;charset=UTF-8',
                 'Content-Type': 'multipart/form-data',

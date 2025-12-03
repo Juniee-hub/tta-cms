@@ -4,47 +4,51 @@ import { useRouter } from 'next/navigation';
 import { ISE } from '@/constants/routes';
 
 interface Props {
-    state: string;
+    isCreateMode?: boolean;
 }
 
-const BottomSection = ({ state }: Props) => {
-    const isCreate = state === 'create';
+const BottomSection = ({ isCreateMode = false }: Props) => {
     const router = useRouter();
 
-    const onRedirect = () => {
-        router.push(ISE.BOARD.NOTICE);
-    };
-
-    const onConfirm = (message: string, callback: () => void, e?: React.MouseEvent) => {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-            return callback();
+    const handleSubmit = () => {
+        const form = document.getElementById('board-notice-form') as HTMLFormElement;
+        if (form) {
+            form.requestSubmit();
         }
-
-        e?.preventDefault();
-        return;
     };
 
     const actions = {
         onCreate: (e: React.MouseEvent) => {
-            onConfirm('등록 하시겠습니까?', onRedirect, e);
+            e.preventDefault();
+            const confirmed = window.confirm('등록 하시겠습니까?');
+            if (confirmed) {
+                handleSubmit();
+            }
         },
         onUpdate: (e: React.MouseEvent) => {
-            onConfirm('수정 하시겠습니까?', onRedirect, e);
+            e.preventDefault();
+            const confirmed = window.confirm('수정 하시겠습니까?');
+            if (confirmed) {
+                handleSubmit();
+            }
         },
         onDelete: () => {
-            onConfirm('삭제 하시겠습니까?', onRedirect);
+            const confirmed = window.confirm('삭제 하시겠습니까?');
+            if (confirmed) {
+                // TODO: 삭제 API 호출 구현 필요
+                router.push(ISE.BOARD.NOTICE);
+            }
         },
     };
 
     const randerComponents = () => {
-        if (isCreate) {
+        if (isCreateMode) {
             return (
                 <div className="flex w-full justify-end gap-3">
                     <LinkButton width="w-[120px]" fontWeight="bold" href={ISE.BOARD.NOTICE}>
                         취소
                     </LinkButton>
-                    <Button width="w-[120px]" fontWeight="bold" type="submit" variant="navy" onClick={(e: React.MouseEvent) => actions.onCreate(e)}>
+                    <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={(e: React.MouseEvent) => actions.onCreate(e)}>
                         등록
                     </Button>
                 </div>
@@ -60,7 +64,7 @@ const BottomSection = ({ state }: Props) => {
                     <Button width="w-[120px]" fontWeight="bold" variant="red" onClick={actions.onDelete}>
                         삭제
                     </Button>
-                    <Button width="w-[120px]" fontWeight="bold" type="submit" variant="navy" onClick={(e: React.MouseEvent) => actions.onUpdate(e)}>
+                    <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={(e: React.MouseEvent) => actions.onUpdate(e)}>
                         수정
                     </Button>
                 </div>

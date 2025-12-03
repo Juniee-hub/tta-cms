@@ -24,7 +24,7 @@ const FormSection = ({ boardDetail, isCreateMode = false, formId = 'publications
     const router = useRouter();
     const updateMutation = useUpdateCmsBoard();
     const createMutation = useCreateBoardPost();
-    
+
     const [radioItem, setRadioItem] = useState({
         isVisible: '',
     });
@@ -32,6 +32,7 @@ const FormSection = ({ boardDetail, isCreateMode = false, formId = 'publications
         title: '',
         content: '',
     });
+    const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
     // boardDetail이 로드되면 폼 초기화
     useEffect(() => {
@@ -48,7 +49,7 @@ const FormSection = ({ boardDetail, isCreateMode = false, formId = 'publications
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        
+
         try {
             if (isCreateMode) {
                 await createMutation.mutateAsync({
@@ -58,20 +59,23 @@ const FormSection = ({ boardDetail, isCreateMode = false, formId = 'publications
                     siteCodeId: Number(SITE_CODES.EXPERT),
                     boardType: Number(BOARD_TYPES.PUBLICATIONS),
                     screenType: 'CMS',
+                    files: selectedFiles.length > 0 ? selectedFiles : undefined,
                 });
-                
+
                 alert('등록되었습니다.');
                 router.push(ISE.BOARD.PUBLICATIONS);
             } else {
                 if (!boardDetail) return;
-                
+
                 await updateMutation.mutateAsync({
                     boardId: boardDetail.boardId,
                     title: formData.title,
                     content: formData.content,
                     potShowFlag: radioItem.isVisible === '노출' ? 'Y' : 'N',
+                    screenType: 'CMS',
+                    files: selectedFiles.length > 0 ? selectedFiles : undefined,
                 });
-                
+
                 alert('수정되었습니다.');
                 router.push(ISE.BOARD.PUBLICATIONS);
             }
@@ -86,10 +90,10 @@ const FormSection = ({ boardDetail, isCreateMode = false, formId = 'publications
         <form id={formId} className="mt-5 flex flex-col gap-5 text-[15px]" onSubmit={handleSubmit}>
             <section className="flex w-full flex-wrap border-t border-[#052561]">
                 <FormField label="제목" isRequired>
-                    <Input 
-                        name="title" 
-                        placeholder="제목 입력란입니다." 
-                        className="w-[520px]" 
+                    <Input
+                        name="title"
+                        placeholder="제목 입력란입니다."
+                        className="w-[520px]"
                         value={formData.title}
                         onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     />
@@ -98,15 +102,21 @@ const FormSection = ({ boardDetail, isCreateMode = false, formId = 'publications
                     <RadioBox name="isVisible" datas={IS_VISIBLE} checkedValue={radioItem.isVisible} onChange={(e) => setRadioItem({ ...radioItem, isVisible: e.target.value })} />
                 </FormField>
                 <FormField label="내용">
-                    <Textarea 
-                        name="content" 
-                        placeholder="내용 입력란입니다." 
+                    <Textarea
+                        name="content"
+                        placeholder="내용 입력란입니다."
                         value={formData.content}
                         onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                     />
                 </FormField>
                 <FormField label="첨부파일">
-                    <FilePicker name="files" multiple description="첨부파일 총 5개 까지 가능합니다. 파일당 10MB 제한" />
+                    <FilePicker
+                        name="files"
+                        multiple
+                        description="첨부파일 총 5개 까지 가능합니다. 파일당 10MB 제한"
+                        selectedFiles={selectedFiles}
+                        onChange={(files) => setSelectedFiles(files)}
+                    />
                 </FormField>
                 {boardDetail?.files && boardDetail.files.length > 0 && (
                     <FormField label="기존 첨부파일">
@@ -114,24 +124,6 @@ const FormSection = ({ boardDetail, isCreateMode = false, formId = 'publications
                     </FormField>
                 )}
             </section>
-            {isCreateMode && (
-                <div className="flex justify-end gap-3">
-                    <button
-                        type="button"
-                        onClick={() => router.back()}
-                        className="rounded bg-gray-500 px-6 py-2 text-white hover:bg-gray-600"
-                    >
-                        취소
-                    </button>
-                    <button
-                        type="submit"
-                        disabled={updateMutation.isPending || createMutation.isPending}
-                        className="rounded bg-[#0B50D0] px-6 py-2 text-white hover:bg-[#093d9f] disabled:bg-gray-400"
-                    >
-                        {(updateMutation.isPending || createMutation.isPending) ? '저장 중...' : '등록'}
-                    </button>
-                </div>
-            )}
         </form>
     );
 };

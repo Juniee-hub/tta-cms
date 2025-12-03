@@ -11,10 +11,10 @@ const BoardPublicationsDetail = () => {
     const pathname = usePathname();
     const boardId = params?.id as string;
     const formId = 'publications-detail-form';
-    
+
     // /create 경로인지 확인하여 생성 모드 판별
     const isCreateMode = pathname?.includes('/create') || false;
-    
+
     // 게시글 상세 정보 조회 (생성 모드가 아닐 때만)
     const { data, isLoading, error } = useGetBoardDetail(
         { boardId },
@@ -29,6 +29,7 @@ const BoardPublicationsDetail = () => {
             <section>
                 <Title>발간물 관리</Title>
                 <FormSection isCreateMode={true} formId={formId} />
+                <BottomSection state="create" formId={formId} />
             </section>
         );
     }
@@ -48,7 +49,7 @@ const BoardPublicationsDetail = () => {
             ) : (
                 <>
                     <FormSection boardDetail={boardDetail} isCreateMode={false} formId={formId} />
-                    <BottomSection formId={formId} />
+                    <BottomSection state="detail" formId={formId} />
                 </>
             )}
         </section>
