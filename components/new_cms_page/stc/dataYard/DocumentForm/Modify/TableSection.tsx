@@ -17,6 +17,7 @@ interface FormType {
     displayYn: 'Y' | 'N'
     topYn: 'Y' | 'N'
     peCode: string
+    regdate: string
 }
 
 interface Props {
@@ -146,7 +147,7 @@ export default function TableSection({ relateFormDetail }: Props) {
         },
         {
             title: { width: 'w-[210px]', title: `등록일`, className: `font-semibold` },
-            content: <DataContent>YYYY-MM-DD</DataContent>,
+            content: <DataContent>{formData?.regdate}</DataContent>,
         },
         {
             // maxLength={100}

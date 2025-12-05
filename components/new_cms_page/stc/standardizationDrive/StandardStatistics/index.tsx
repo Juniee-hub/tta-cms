@@ -4,6 +4,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
 
 export interface SearchType {
     hiddenStatisticDateRangeStart?: Date;
@@ -59,6 +61,21 @@ const StandardStatistics = () => {
         router.replace(`?${query.toString()}`);
     }, [searchState, router]);
 
+
+    const {
+        data: standardStatisticsApiResponse,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['standard', 'standard-statistics', 'selectDownloadType', searchState],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/standard-statistics/selectDownloadType`;
+            const response = await axios.post(apiUrl);
+            return response.data;
+        },
+    });
+
+    console.log(standardStatisticsApiResponse)
     const onSearchChange = (key: keyof SearchType, value: any) => {
         setSearchState((prev) => ({
             ...prev,

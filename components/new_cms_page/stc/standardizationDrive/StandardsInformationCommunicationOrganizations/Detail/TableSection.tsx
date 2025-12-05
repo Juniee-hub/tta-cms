@@ -83,11 +83,11 @@ export default function TableSection({ associationStandardDetail }: Props) {
     })
 
     const standard_history_table_columns = [
-        { key: '표준명', label: '표준명', width: 'w-full', className: `text-center` },
-        { key: '표준번호', label: '표준번호', width: 'w-[200px]', className: `text-center whitespace-pre-wrap` },
-        { key: '제개정일', label: '제개정일', width: 'w-[200px]', className: `text-center` },
-        { key: '구분', label: '구분', width: 'w-[120px]', className: `text-center` },
-        { key: 'isAvailable', label: '유효여부', width: 'w-[120px]', className: `text-center` },
+        { key: 'korStandard', label: '표준명', width: 'w-full', className: `text-center` },
+        { key: 'standardNo', label: '표준번호', width: 'w-[200px]', className: `text-center whitespace-pre-wrap` },
+        { key: 'reviseDate2', label: '제개정일', width: 'w-[200px]', className: `text-center` },
+        { key: 'stdSection', label: '구분', width: 'w-[120px]', className: `text-center` },
+        { key: 'kicsYn', label: '유효여부', width: 'w-[120px]', className: `text-center` },
         { key: 'IPR 확약서', label: 'IPR 확약서', width: 'w-[120px]', className: `text-center` },
         { key: 'file', label: '파일', width: 'w-[80px]', className: `text-center` },
     ];
@@ -113,7 +113,7 @@ export default function TableSection({ associationStandardDetail }: Props) {
         { key: '채택일', label: '채택일', width: `w-[400px]`, variant: 'lightBlue' },
     ];
 
-    const [correctionNum, setCorrectionNum] = useState('TTAR-00.0000-Aaa1');
+    const [correctionNum, setCorrectionNum] = useState(associationStandardDetail?.kicsYn);
     const error_table_row = [
         {
             width: `w-[150px]`,

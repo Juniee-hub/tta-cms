@@ -40,6 +40,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
         //TODO: 재정렬 기존 ‘출력검색‘
     };
 
+
     return (
         <section className="mt-6 flex flex-col gap-[15px] self-stretch">
             <div className="flex items-end justify-between self-stretch text-[15px]">
@@ -100,8 +101,8 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                             <TitleTopTableRowCell
                                 key={data.id + idx}
                                 data={data}
-                                isSelected={selectedRows.includes(String(data.id))}
-                                onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
+                                isSelected={selectedRows.includes(data.id)}
+                                onSelect={(id: string | number) => onClickRowSelectButton(typeof id === 'number' ? id.toString() : id)}
                                 columns={columns}
                                 redirectUrl={`/stc/standardizationDrive/draftingStandards/detail?choanNo=${data.choanNo}`}
                             />

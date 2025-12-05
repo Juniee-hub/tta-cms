@@ -10,7 +10,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
     const columns = [
         { key: 'rn', label: 'No.', width: 'w-[60px]' },
         { key: 'title', label: '제목', width: 'w-[500px]', className: `text-left` },
-        { key: '작성자 ID', label: '작성자 ID', width: 'w-[160px]' },
+        { key: 'peCode', label: '작성자 ID', width: 'w-[160px]' },
         { key: 'name', label: '작성자명', width: 'w-[140px]' },
         { key: 'regdate', label: '등록일', width: 'w-[160px]' },
         { key: 'fileName', label: '첨부파일', width: 'w-[140px]' },

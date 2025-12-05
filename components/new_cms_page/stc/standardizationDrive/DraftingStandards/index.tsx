@@ -44,6 +44,7 @@ const DraftingStandards = () => {
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
 
+
     const { mutateAsync: downloadExcel } = useMutation({
         mutationFn: async () => {
             let search: undefined | string = undefined;
@@ -60,6 +61,27 @@ const DraftingStandards = () => {
             return (await response).data;
         }
     })
+
+    // 초안작성완료
+    const { mutateAsync: completeDraft } = useMutation({
+        mutationFn: async (data: {
+            list: any[]
+        }) => {
+            const response = axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/prepare-draft/choan/update`, data)
+            return (await response).data;
+        }
+    })
+
+    // 운영위심의
+    const { mutateAsync: considerDraft } = useMutation({
+        mutationFn: async (data: {
+            list: any[]
+        }) => {
+            const response = axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/prepare-draft/choan/update`, data)
+            return (await response).data;
+        }
+    })
+
 
     const onDownloadExcel = () => {
         downloadExcel();
@@ -111,11 +133,47 @@ const DraftingStandards = () => {
         },
         select: (data) => data.body.list.map((item) => ({
             ...item,
-            id: item.pk
+            id: item.rn.toString(),
         })),
     });
 
-    const ids = (standardPrepareDraftApiResponse ?? []).map((item) => item.pk);
+
+    const onConsiderDraft = async () => {
+        const mockData = standardPrepareDraftApiResponse ?? [];
+        const list = mockData.filter((item) => selectedRows.includes(item.id)).map((item) => ({
+            "taskNo": item.taskNo,
+            "choanNo": item.choanNo,
+            "choanDealingCode": "94" //고정값으로 해주세요..
+        }));
+
+        try {
+            await considerDraft({ list });
+            refetch();
+            alert('운영위심의 처리되었습니다.');
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+
+    const onCompleteDraft = async () => {
+        const mockData = standardPrepareDraftApiResponse ?? [];
+        const list = mockData.filter((item) => selectedRows.includes(item.id)).map((item) => ({
+            "taskNo": item.taskNo,
+            "choanNo": item.choanNo,
+            "choanDealingCode": "23" //고정값으로 해주세요..
+        }));
+
+        try {
+            await completeDraft({ list });
+            refetch();
+            alert('초안작성완료 처리되었습니다.');
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    const ids = (standardPrepareDraftApiResponse ?? []).map((item) => item.id);
 
     if (isLoading) return <LoadingDialog isLoading={true} />;
 
@@ -128,7 +186,7 @@ const DraftingStandards = () => {
                 ids={ids}
                 selectedRows={selectedRows}
                 onClickRowSelectButton={onClickRowSelectButton}
-                onClickSelectAllButton={onClickSelectAllButton}
+                onClickSelectAllButton={() => onClickSelectAllButton(ids)}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
                 onDownloadExcel={onDownloadExcel}
                 totalCount={tableData.totalCount}
@@ -140,6 +198,8 @@ const DraftingStandards = () => {
                 totalCount={Math.ceil(tableData.totalCount / pageSize)}
                 selectedRows={selectedRows}
                 ids={ids}
+                completeDraft={onCompleteDraft}
+                considerDraft={onConsiderDraft}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
             />

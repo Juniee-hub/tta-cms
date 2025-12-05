@@ -13,14 +13,17 @@ interface Props {
     ids: string[];
     onClickSelectAllButton: (ids: string[]) => void;
     onClickUnSelectAllButton: () => void;
+    considerDraft: () => void;
+    completeDraft: () => void;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, onClickSelectAllButton, onClickUnSelectAllButton, renderCount }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, onClickSelectAllButton, onClickUnSelectAllButton, considerDraft, completeDraft, renderCount }: Props) => {
     const [isAdoptModalOpen, setIsAdoptModalOpen] = useState(false);
     const [isNotAdoptModalOpen, setIsNotAdoptModalOpen] = useState(false);
     const onClickConsiderButton = () => {
         if (selectedRows.length > 0) {
             //TODO: 운영위 심의 이벤트 추가
+            considerDraft();
         } else {
             window.alert('항목을 선택해 주세요.');
         }
@@ -28,10 +31,12 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, id
     const onClickDoneButton = () => {
         if (selectedRows.length > 0) {
             //TODO: - 선택된 데이터에 대한 상태값 초안작성완료 지정 기능
+            completeDraft();
         } else {
             window.alert('항목을 선택해 주세요.');
         }
     };
+
 
     return (
         <>

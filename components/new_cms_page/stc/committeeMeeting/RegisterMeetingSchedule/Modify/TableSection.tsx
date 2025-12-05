@@ -22,8 +22,18 @@ export default function TableSection({ meetingDetail }: Props) {
     const searchParams = useSearchParams();
     const meetingNo = searchParams.get('meetingNo')
 
-    const onChangeDropdownLabel = (label: string, currentValue: string) => {
-        return `${currentValue !== label ? currentValue : label}`;
+    const onChangeDropdownLabel = (label: string, currentValue: string, type?: 'kind' | 'section') => {
+        if (!type) {
+            return `${currentValue !== label ? currentValue : label}`;
+        }
+
+        switch (type) {
+            case 'kind':
+                return CATE_DROPDOWN_ITEMS.find((item) => item.value === currentValue)?.label ?? '';
+            case 'section':
+                return TYPE_DROPDOWN_ITEMS.find((item) => item.value === currentValue)?.label ?? '';
+        }
+
     };
 
     const [formData, setFormData] = useState({
@@ -75,9 +85,35 @@ export default function TableSection({ meetingDetail }: Props) {
         `드론시스템 프로젝트그룹(PG428)`,
     ];
 
-    const CATE_DROPDOWN_ITEMS = ['정기회의', '임시회의', 'Workshop', '임시+Workshop', '정기+Workshop'];
+    // meetingKind
+    const CATE_DROPDOWN_ITEMS = [{
+        label: '정기회의',
+        value: '1',
+    }, {
+        label: '임시회의',
+        value: '2',
+    }, {
+        label: 'Workshop',
+        value: '3',
+    }, {
+        label: '임시+Workshop',
+        value: '4',
+    }, {
+        label: '정기+Workshop',
+        value: '5',
+    }];
 
-    const TYPE_DROPDOWN_ITEMS = ['대면회의', '서면회의', '원격영상회의'];
+    const TYPE_DROPDOWN_ITEMS = [{
+        label: '대면회의',
+        value: '1',
+    }, {
+        label: '서면회의',
+        value: '2',
+    }, {
+        label: '원격영상회의',
+        value: '3',
+    }];
+
 
     const table_data = [
         {
@@ -96,10 +132,10 @@ export default function TableSection({ meetingDetail }: Props) {
             title: { width: `w-[210px]`, title: `회의구분` },
             content: (
                 <Dropdown
-                    label={onChangeDropdownLabel('선택', formData.회의구분)}
-                    items={CATE_DROPDOWN_ITEMS}
-                    currentValue={formData.회의구분}
-                    onChangeValue={(value) => onChangeFormData('회의구분', value)}
+                    label={onChangeDropdownLabel('선택', formData.회의구분, 'kind')}
+                    items={CATE_DROPDOWN_ITEMS.map((item) => item.label)}
+                    currentValue={CATE_DROPDOWN_ITEMS.find((item) => item.value === formData.회의구분)?.label ?? ''}
+                    onChangeValue={(value) => onChangeFormData('회의구분', CATE_DROPDOWN_ITEMS.find((item) => item.label === value)?.value ?? '')}
                     className="max-w-[492px]"
                 />
             ),
@@ -108,10 +144,10 @@ export default function TableSection({ meetingDetail }: Props) {
             title: { width: `w-[210px]`, title: `회의형태` },
             content: (
                 <Dropdown
-                    label={onChangeDropdownLabel('선택', formData.회의형태)}
-                    items={TYPE_DROPDOWN_ITEMS}
-                    currentValue={formData.회의형태}
-                    onChangeValue={(value) => onChangeFormData('회의형태', value)}
+                    label={onChangeDropdownLabel('선택', formData.회의형태, 'section')}
+                    items={TYPE_DROPDOWN_ITEMS.map((item) => item.label)}
+                    currentValue={TYPE_DROPDOWN_ITEMS.find((item) => item.value === formData.회의형태)?.label ?? ''}
+                    onChangeValue={(value) => onChangeFormData('회의형태', TYPE_DROPDOWN_ITEMS.find((item) => item.label === value)?.value ?? '')}
                     className="max-w-[492px]"
                 />
             ),
@@ -189,9 +225,9 @@ export default function TableSection({ meetingDetail }: Props) {
                     ...meetingDetail,
                     "meetingSdate": formData.회의시작시간,
                     "meetingEdate": formData.회의종료일자,
-                    "meetingKind": formData.회의구분,
+                    "meetingKind": Number(formData.회의구분),
                     "meetingChasu": formData.회의차수,
-                    "meetingSection": formData.회의형태,
+                    "meetingSection": Number(formData.회의형태),
                     "meetingContents": formData.회의내용,
                     // "modDate": "2023-11-15",
                     // "modName": "홍길동",

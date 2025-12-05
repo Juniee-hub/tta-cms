@@ -12,6 +12,7 @@ import BottomSection from './BottomSection';
 import { useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import { useSearchParams } from 'next/navigation';
+import LoadingDialog from '@/components/common/form/Loading';
 
 const TITLE = `표준화 추진`;
 
@@ -22,8 +23,9 @@ export default function DealingTaskAdoptionDetail() {
 
     const {
         data: adoptTaskDetail,
+        isLoading,
     } = useQuery({
-        queryKey: ['standard-adopt-task-detail', pk, proposeNo],
+        queryKey: ['standard', 'adopt-task', 'detail', pk, proposeNo],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/adopt-task/dtl`;
             const response = await axios.post(apiUrl, {
@@ -37,6 +39,8 @@ export default function DealingTaskAdoptionDetail() {
         },
         enabled: Boolean(pk && proposeNo)
     });
+
+    if (isLoading) return <LoadingDialog isLoading={true} />;
 
     return (
         <PageContentInnerContainer>

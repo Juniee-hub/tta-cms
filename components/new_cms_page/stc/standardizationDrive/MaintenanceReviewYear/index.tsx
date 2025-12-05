@@ -46,7 +46,7 @@ const MaintenanceReviewYear = () => {
         isLoading,
         refetch,
     } = useQuery({
-        queryKey: ['standard-maintenance-stat-search', currentPage, searchState.year],
+        queryKey: ['standard', 'maintenance-stat', 'search', currentPage, searchState.year],
         queryFn: async () => {
             let target_year: undefined | string = undefined;
             if (searchState.year !== '선택') {
@@ -80,7 +80,7 @@ const MaintenanceReviewYear = () => {
         <>
             <Title>{TITLE}</Title>
             <SearchSection searchState={searchState} onSearchChange={onSearchChange} />
-            <TableSection />
+            <TableSection mockData={standardMaintenanceStatSearchApiResponse ?? []} totalCount={tableData.totalCount} />
         </>
     );
 };

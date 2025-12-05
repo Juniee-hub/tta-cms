@@ -29,35 +29,35 @@ export default function ContactOfficerSection({
     const TABLE_DATA = [
         {
             title: { width: 'w-[210px]', title: `성명` },
-            content: <DataContent>{data}</DataContent>,
+            content: <DataContent>{adoptTaskDetail.proposeMan}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `소속명` },
-            content: <DataContent>PG201 (표출)</DataContent>,
+            content: <DataContent>{adoptTaskDetail.comName}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `부서` },
-            content: <DataContent>부서명 (표출) </DataContent>,
+            content: <DataContent>{adoptTaskDetail.proposeDept}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `직위` },
-            content: <DataContent>직위명 (표출)</DataContent>,
+            content: <DataContent>{adoptTaskDetail.proposePosition}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `연락처` },
-            content: <DataContent>010-0000-0000</DataContent>,
+            content: <DataContent>{adoptTaskDetail.proposeTel}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `이메일` },
-            content: <DataContent>email@email.com</DataContent>,
+            content: <DataContent>{adoptTaskDetail.proposeEmail}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `주소` },
-            content: <DataContent>경기도 성남시 분당구 분당로 47 한국정보통신기술협회</DataContent>,
+            content: <DataContent>{adoptTaskDetail.proposeAddress}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `비고` },
-            content: <DataContent>비고 내용</DataContent>,
+            content: <DataContent>-</DataContent>,
         },
         {
             title: {
@@ -108,14 +108,14 @@ export default function ContactOfficerSection({
         },
         {
             title: { width: 'w-[210px]', title: `제안번호` },
-            content: <DataContent>0000-A0000</DataContent>,
+            content: <DataContent>{adoptTaskDetail.proposeNo}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `제안표준명` },
             content: (
                 <DataContent>
-                    국문: USD 포맷 기반의 야외 문화유산{'\n'}
-                    영문: Metadata for recording
+                    국문: {adoptTaskDetail.proposeKorName}{'\n'}
+                    영문: {adoptTaskDetail.proposeEngName}
                 </DataContent>
             ),
         },

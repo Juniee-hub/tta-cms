@@ -71,10 +71,6 @@ const ManageTaskStatus = () => {
         router.push(`/stc/standardizationDrive/manageTaskStatus?page=${pageNumber}`);
     };
 
-    function onMoveDetail() {
-        router.push('/stc/standardizationDrive/manageTaskStatus/detail');
-    }
-
     const {
         data: standardTaskProgressdApiResponse,
         isLoading,

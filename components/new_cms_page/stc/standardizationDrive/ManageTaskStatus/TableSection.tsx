@@ -14,12 +14,12 @@ interface Props {
 const TableSection = ({ mockData, onDownloadExcel, totalCount }: Props) => {
     const columns = [
         { key: 'id', label: 'No.', width: 'w-[100px]', className: `text-center` },
-        { key: '', label: '제안번호', width: 'w-[160px]', className: `text-center` },
+        { key: 'proposeNo', label: '제안번호', width: 'w-[160px]', className: `text-center` },
         { key: 'taskNo', label: '과제번호', width: 'w-[160px]', className: `text-center` },
         { key: 'stdSectionName', label: '표준종류', width: 'w-[120px]', className: `text-center` },
         { key: 'kindStdNm', label: '과제구분', width: 'w-[120px]', className: `text-center` },
-        { key: '', label: '국문과제명', width: 'w-full', className: `text-center` },
-        { key: '', label: '국문초안명', width: 'w-full', className: `text-center` },
+        { key: 'taskName', label: '국문과제명', width: 'w-full', className: `text-center` },
+        { key: 'choanName', label: '국문초안명', width: 'w-full', className: `text-center` },
         { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
         { key: 'proposeMan', label: '연락책임자', width: 'w-[120px]', className: `text-center` },
         { key: 'dealingName', label: '처리단계', width: 'w-[120px]', className: `text-center` },

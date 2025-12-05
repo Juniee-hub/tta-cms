@@ -6,10 +6,16 @@ import Title from '@/components/ui/new-cms/Title';
 import SearchSection from './SearchSection';
 import TableSection from './TableSection';
 import BottomSection from './BottomSection';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
 
 export interface SearchType {
     cate: string;
     searchValue: string;
+}
+
+interface TableDataType {
+    totalCount: number
 }
 
 const TITLE = `Q&A`;
@@ -19,6 +25,12 @@ const Qna = () => {
         cate: `선택`,
         searchValue: ``,
     });
+
+    const [tableData, setTableData] = useState<TableDataType>({
+        totalCount: 10,
+    })
+
+    const pageSize = 10;
 
     const onSearchChange = (key: keyof SearchType, value: string) => {
         setSearchState((prev) => ({
@@ -30,6 +42,35 @@ const Qna = () => {
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
     const router = useRouter();
+
+
+
+    const {
+        data: qnaList,
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['popularPage', 'datacenter', 'qna', 'list', currentPage],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/popularPage/datacenter/qna/list`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+            });
+
+
+            setTableData({
+                totalCount: response.data.body.totalCnt
+            })
+            return response.data;
+        },
+        select: (data) => data.body.list.map((item) => ({
+            ...item,
+            id: item.rn.toString(),
+        })),
+    });
+
+    console.log(qnaList)
 
     const onSubmit = () => {
         // TODO: 추후 검색 기능 추가 시 사용
@@ -50,6 +91,9 @@ const Qna = () => {
     function onClickModifyReplyButton() {
         router.push('/stc/dataYard/qna/modifyReply');
     }
+
+
+
 
     const mockData = [
         {

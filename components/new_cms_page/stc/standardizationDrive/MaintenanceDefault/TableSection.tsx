@@ -21,8 +21,8 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
         { key: 'section', label: '제개정구분', width: 'w-[150px]', className: `text-center` },
         { key: 'korStandard', label: '표준명', width: 'w-[660px]', className: `text-center` },
         { key: 'publishDate', label: '제/개정일', width: 'w-[150px]', className: `text-center` },
-        { key: '', label: '제정PG', width: 'w-[140px]', className: `text-center` },
-        { key: '', label: '현담당PG', width: 'w-[140px]', className: `text-center` },
+        { key: 'commitCodeSub', label: '제정PG', width: 'w-[140px]', className: `text-center` },
+        { key: 'ccommitCodeSub', label: '현담당PG', width: 'w-[140px]', className: `text-center` },
     ];
 
     const onClickSaveExcelButton = () => {

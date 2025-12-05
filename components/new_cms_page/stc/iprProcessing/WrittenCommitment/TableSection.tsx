@@ -14,9 +14,9 @@ const TableSection = ({ mockData, totalCount }: Props) => {
     const columns = [
         { key: 'rn', label: 'No.', width: 'w-[100px]', className: `text-center` },
         { key: 'stdNo', label: '관련 번호', width: 'w-full', className: `text-center` },
-        { key: 'stdName', label: '관련 표준명', width: 'w-full', className: `text-center` },
+        { key: 'stdNos', label: '관련 표준명', width: 'w-full', className: `text-center` },
         { key: 'capName', label: '지식재산권자', width: 'w-full', className: `text-center` },
-        { key: '', label: '건 수', width: 'w-[100px]', className: `text-center` },
+        { key: 'totalCnt', label: '건 수', width: 'w-[100px]', className: `text-center` },
         { key: 'submitDate', label: '제출일', width: 'w-full', className: `text-center` },
     ];
 

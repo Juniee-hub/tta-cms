@@ -42,26 +42,29 @@ export default function BottomSection() {
 
     // 이력관리
     // TOOD: API 연동 필요
-    // const {
-    //     data: proposalDetailHistory,
-    // } = useQuery({
-    //     queryKey: ['standard-submit-proposal-detail-history', pk, proposeNo],
-    //     queryFn: async () => {
-    //         const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/dtl/history`;
-    //         const response = await axios.post(apiUrl, {
-    //             pk,
-    //             proposeNo,
-    //             // 상세조회
-    //             printSel: 'propose'
-    //         });
+    const {
+        data: proposalDetailHistory,
+    } = useQuery({
+        queryKey: ['standard', 'submit-proposal', 'dtl', 'history', pk, proposeNo],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/dtl/history`;
+            const response = await axios.post(apiUrl, {
+                pk,
+                proposeNo,
+                // 상세조회
+                printSel: 'propose'
+            });
 
-    //         return response.data.body;
-    //     },
-    //     select: (data) => data.historyList.map((item) => ({
-    //         ...item,
-    //         id: item.primarykeyField
-    //     })),
-    // });
+            return response.data.body;
+        },
+        select: (data) => data.historyList.map((item) => ({
+            ...item,
+            state: item.dealingName,
+            date: item.chuchuDate,
+            content: item.content,
+            id: item.primarykeyField
+        })),
+    });
 
     // 일괄출력 데이터 초기화
     useEffect(() => {
@@ -147,7 +150,7 @@ export default function BottomSection() {
             />
 
             {isAddRequestModalOpen && <AddRequestModal onClose={setIsAddRequestModalOpen} />}
-            {isHistoryModalOpen && <HistoryModal onClose={setIsHistoryModalOpen} />}
+            {isHistoryModalOpen && <HistoryModal onClose={setIsHistoryModalOpen} list={proposalDetailHistory} />}
             {isPrintModalOpen && printData && <PrintModal printData={printData} onClose={setIsPrintModalOpen} />}
         </>
     );

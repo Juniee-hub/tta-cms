@@ -1,11 +1,16 @@
 import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
 import { MultiTableThCell, MultiTableTdCell } from '@/components/new_cms/stc/table';
 
 import { cn } from '@/lib/utils';
 
-const TableSection = () => {
+interface Props {
+    mockData: { [key: string]: any }[];
+    totalCount: number;
+}
+
+const TableSection = ({ mockData, totalCount }: Props) => {
     const id = useId();
 
     const styles = {
@@ -14,6 +19,15 @@ const TableSection = () => {
         borderBottom: ` border-b border-solid border-[#e6e8ea]`,
         minHeight: `min-h-[48px]`,
     };
+
+    // 숫자 값이 0이거나 없으면 '-'로 표시하는 헬퍼 함수
+    const formatNumber = (value: number | undefined | null): string => {
+        if (value === undefined || value === null || value === 0) {
+            return '-';
+        }
+        return String(value);
+    };
+
     const onClickSaveExcelButton = () => {
         //TODO: 클릭 시  엑셀저장
     };
@@ -92,470 +106,135 @@ const TableSection = () => {
         },
     ];
 
-    const rows = [
-        [
-            {
-                variant: `default`,
-                width: `w-[350px]`,
-                label: `지능정보기반 기술위원회`,
-            },
-            {
-                variant: `default`,
-                width: `w-[230px]`,
-                label: `TC010`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-        ],
-        [
-            {
-                variant: `default`,
-                width: `w-[350px]`,
-                label: `이동통신 기술위원회`,
-            },
-            {
-                variant: `default`,
-                width: `w-[230px]`,
-                label: `TC011`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-        ],
-        [
-            {
-                variant: `default`,
-                width: `w-[350px]`,
-                label: `통신망 기술위원회`,
-            },
-            {
-                variant: `default`,
-                width: `w-[230px]`,
-                label: `TC2`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-        ],
-        [
-            {
-                variant: `default`,
-                width: `w-[350px]`,
-                label: `ICT 융합 기술위원회`,
-            },
-            {
-                variant: `default`,
-                width: `w-[230px]`,
-                label: `TC4`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-        ],
-        [
-            {
-                variant: `default`,
-                width: `w-[350px]`,
-                label: `소프트웨어/콘텐츠 기술위원회`,
-            },
-            {
-                variant: `default`,
-                width: `w-[230px]`,
-                label: `TC6`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-        ],
-        [
-            {
-                variant: `default`,
-                width: `w-[350px]`,
-                label: `방송 기술위원회`,
-            },
-            {
-                variant: `default`,
-                width: `w-[230px]`,
-                label: `TC8`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-        ],
-        [
-            {
-                variant: `default`,
-                width: `w-[350px]`,
-                label: `전파/무선통신 기술위원회`,
-            },
-            {
-                variant: `default`,
-                width: `w-[230px]`,
-                label: `TC9`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[150px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-            {
-                variant: `default`,
-                width: `w-[100px]`,
-                label: `0`,
-            },
-        ],
-    ];
-
-    const sums = [
+    // mockData를 테이블 행 데이터로 변환
+    const rows = useMemo(() => mockData.map((item) => [
         {
-            variant: `deepBlue`,
+            variant: `default`,
             width: `w-[580px]`,
-            label: `총계`,
-            textClassName: `font-bold`,
+            label: item.KOR_NAME || '-',
         },
         {
-            variant: `blue`,
+            variant: `default`,
             width: `w-[150px]`,
-            label: `0`,
-            textClassName: `font-bold`,
+            label: formatNumber(item.STANDARD_NUM),
         },
         {
-            variant: `blue`,
+            variant: `default`,
             width: `w-[150px]`,
-            label: `0`,
-            textClassName: `font-bold`,
+            label: formatNumber(item.COM_NUM),
         },
         {
-            variant: `blue`,
-            width: `w-[100px]`,
-            label: `0`,
-            textClassName: `font-bold`,
+            variant: `default`,
+            width: `w-[calc(300px/3)]`,
+            label: formatNumber(item.NORMAL_MAINTAIN),
         },
         {
-            variant: `blue`,
-            width: `w-[100px]`,
-            label: `0`,
-            textClassName: `font-bold`,
+            variant: `default`,
+            width: `w-[calc(300px/3)]`,
+            label: formatNumber(item.NORMAL_REVISION),
         },
         {
-            variant: `blue`,
-            width: `w-[100px]`,
-            label: `0`,
-            textClassName: `font-bold`,
+            variant: `default`,
+            width: `w-[calc(300px/3)]`,
+            label: formatNumber(item.NORMAL_REVOKE),
         },
         {
-            variant: `blue`,
-            width: `w-[100px]`,
-            label: `0`,
-            textClassName: `font-bold`,
+            variant: `default`,
+            width: `w-[calc(400px/4)]`,
+            label: formatNumber(item.TEMP_CHOOSE),
         },
         {
-            variant: `blue`,
-            width: `w-[100px]`,
-            label: `0`,
-            textClassName: `font-bold`,
+            variant: `default`,
+            width: `w-[calc(400px/4)]`,
+            label: formatNumber(item.TEMP_MAINTAIN),
         },
         {
-            variant: `blue`,
-            width: `w-[100px]`,
-            label: `0`,
-            textClassName: `font-bold`,
+            variant: `default`,
+            width: `w-[calc(400px/4)]`,
+            label: formatNumber(item.TEMP_REVISION),
         },
         {
-            variant: `blue`,
-            width: `w-[100px]`,
-            label: `0`,
-            textClassName: `font-bold`,
+            variant: `default`,
+            width: `w-[calc(400px/4)]`,
+            label: formatNumber(item.TEMP_REVOKE),
         },
-    ];
+    ]), [mockData]);
+
+    // 총계 계산
+    const sums = useMemo(() => {
+        const totalStandardNum = mockData.reduce((sum, item) => sum + (item.STANDARD_NUM || 0), 0);
+        const totalComNum = mockData.reduce((sum, item) => sum + (item.COM_NUM || 0), 0);
+        const totalNormalMaintain = mockData.reduce((sum, item) => sum + (item.NORMAL_MAINTAIN || 0), 0);
+        const totalNormalRevision = mockData.reduce((sum, item) => sum + (item.NORMAL_REVISION || 0), 0);
+        const totalNormalRevoke = mockData.reduce((sum, item) => sum + (item.NORMAL_REVOKE || 0), 0);
+        const totalTempChoose = mockData.reduce((sum, item) => sum + (item.TEMP_CHOOSE || 0), 0);
+        const totalTempMaintain = mockData.reduce((sum, item) => sum + (item.TEMP_MAINTAIN || 0), 0);
+        const totalTempRevision = mockData.reduce((sum, item) => sum + (item.TEMP_REVISION || 0), 0);
+        const totalTempRevoke = mockData.reduce((sum, item) => sum + (item.TEMP_REVOKE || 0), 0);
+
+        return [
+            {
+                variant: `deepBlue`,
+                width: `w-[580px]`,
+                label: `총계`,
+                textClassName: `font-bold`,
+            },
+            {
+                variant: `blue`,
+                width: `w-[150px]`,
+                label: formatNumber(totalStandardNum),
+                textClassName: `font-bold`,
+            },
+            {
+                variant: `blue`,
+                width: `w-[150px]`,
+                label: formatNumber(totalComNum),
+                textClassName: `font-bold`,
+            },
+            {
+                variant: `blue`,
+                width: `w-[calc(300px/3)]`,
+                label: formatNumber(totalNormalMaintain),
+                textClassName: `font-bold`,
+            },
+            {
+                variant: `blue`,
+                width: `w-[calc(300px/3)]`,
+                label: formatNumber(totalNormalRevision),
+                textClassName: `font-bold`,
+            },
+            {
+                variant: `blue`,
+                width: `w-[calc(300px/3)]`,
+                label: formatNumber(totalNormalRevoke),
+                textClassName: `font-bold`,
+            },
+            {
+                variant: `blue`,
+                width: `w-[calc(400px/4)]`,
+                label: formatNumber(totalTempChoose),
+                textClassName: `font-bold`,
+            },
+            {
+                variant: `blue`,
+                width: `w-[calc(400px/4)]`,
+                label: formatNumber(totalTempMaintain),
+                textClassName: `font-bold`,
+            },
+            {
+                variant: `blue`,
+                width: `w-[calc(400px/4)]`,
+                label: formatNumber(totalTempRevision),
+                textClassName: `font-bold`,
+            },
+            {
+                variant: `blue`,
+                width: `w-[calc(400px/4)]`,
+                label: formatNumber(totalTempRevoke),
+                textClassName: `font-bold`,
+            },
+        ];
+    }, [mockData]);
     return (
         <>
             <section className="mt-6 flex flex-col gap-[15px] self-stretch">

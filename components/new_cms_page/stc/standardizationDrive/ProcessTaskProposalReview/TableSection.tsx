@@ -26,7 +26,8 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
         { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
         { key: 'entryName', label: '제안자명', width: 'w-full', className: `text-center` },
         { key: 'dealingName', label: '처리단계', width: 'w-full', className: `text-center` },
-        { key: 'pk', label: '검토', width: 'w-full', className: `text-center ` },
+        // TODO: "검토결과접"일 때 버튼 활성화
+        { key: 'dealingName', label: '검토', width: 'w-full', className: `text-center `, },
     ];
 
     const onClickSaveExcelButton = () => {

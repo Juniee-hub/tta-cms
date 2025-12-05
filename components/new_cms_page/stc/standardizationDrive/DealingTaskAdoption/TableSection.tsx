@@ -20,14 +20,14 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
     }
 
     const columns = [
-        { key: 'checkbox', label: '', width: 'w-[60px]', className: `text-center`, onClick: onMoveDetail },
-        { key: 'rn', label: 'No.', width: 'w-[100px]', className: `text-center`, onClick: onMoveDetail },
-        { key: 'proposeNo', label: '제안번호', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
-        { key: 'kindStdNm', label: '과제구분', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
-        { key: 'proposeName', label: '제안표준명', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
-        { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
-        { key: 'entryName', label: '제안자명', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
-        { key: 'dealingName', label: '처리단계', width: 'w-full', className: `text-center`, onClick: onMoveDetail },
+        { key: 'checkbox', label: '', width: 'w-[60px]', className: `text-center`, },
+        { key: 'rn', label: 'No.', width: 'w-[100px]', className: `text-center`, },
+        { key: 'proposeNo', label: '제안번호', width: 'w-full', className: `text-center`, },
+        { key: 'kindStdNm', label: '과제구분', width: 'w-full', className: `text-center`, },
+        { key: 'proposeName', label: '제안표준명', width: 'w-full', className: `text-center`, },
+        { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center`, },
+        { key: 'entryName', label: '제안자명', width: 'w-full', className: `text-center`, },
+        { key: 'dealingName', label: '처리단계', width: 'w-full', className: `text-center`, },
     ];
 
     const onClickSaveExcelButton = () => {
