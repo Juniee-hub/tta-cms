@@ -9,6 +9,7 @@ import BottomSection from './BottomSection';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import LoadingDialog from '@/components/common/form/Loading';
+import { usePrepareDraftChoanUpdateMutate } from '../useStandardQueries';
 
 export interface SearchType {
     cate: string;
@@ -62,25 +63,7 @@ const DraftingStandards = () => {
         }
     })
 
-    // 초안작성완료
-    const { mutateAsync: completeDraft } = useMutation({
-        mutationFn: async (data: {
-            list: any[]
-        }) => {
-            const response = axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/prepare-draft/choan/update`, data)
-            return (await response).data;
-        }
-    })
-
-    // 운영위심의
-    const { mutateAsync: considerDraft } = useMutation({
-        mutationFn: async (data: {
-            list: any[]
-        }) => {
-            const response = axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/prepare-draft/choan/update`, data)
-            return (await response).data;
-        }
-    })
+    const { mutateAsync: updateChoanStatus } = usePrepareDraftChoanUpdateMutate();
 
 
     const onDownloadExcel = () => {
@@ -110,7 +93,7 @@ const DraftingStandards = () => {
         isLoading,
         refetch,
     } = useQuery({
-        queryKey: ['standard-prepare-draft-list', currentPage],
+        queryKey: ['standard', 'prepare-draft', 'list', currentPage],
         queryFn: async () => {
             let search: undefined | string = undefined;
             if (searchState.cate !== '전체' && searchState.cate !== '선택') {
@@ -138,6 +121,7 @@ const DraftingStandards = () => {
     });
 
 
+    // 운영위심의
     const onConsiderDraft = async () => {
         const mockData = standardPrepareDraftApiResponse ?? [];
         const list = mockData.filter((item) => selectedRows.includes(item.id)).map((item) => ({
@@ -147,7 +131,7 @@ const DraftingStandards = () => {
         }));
 
         try {
-            await considerDraft({ list });
+            await updateChoanStatus({ list });
             refetch();
             alert('운영위심의 처리되었습니다.');
         } catch (error) {
@@ -156,6 +140,7 @@ const DraftingStandards = () => {
     }
 
 
+    // 초안작성완료
     const onCompleteDraft = async () => {
         const mockData = standardPrepareDraftApiResponse ?? [];
         const list = mockData.filter((item) => selectedRows.includes(item.id)).map((item) => ({
@@ -165,7 +150,7 @@ const DraftingStandards = () => {
         }));
 
         try {
-            await completeDraft({ list });
+            await updateChoanStatus({ list });
             refetch();
             alert('초안작성완료 처리되었습니다.');
         } catch (error) {

@@ -17,7 +17,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
     const columns = [
         { key: 'checkbox', label: '', width: 'w-[50px]', className: `text-center` },
         { key: 'rn', label: 'No.', width: 'w-[120px]', className: `text-center` },
-        { key: 'ideaNo', label: '의견수렴제목', width: 'w-[200px]', className: `text-center` },
+        { key: 'docNo', label: '의견수렴제목', width: 'w-[200px]', className: `text-center` },
         { key: 'ideaSdate', label: '의견수렴기간', width: 'w-[420px]', className: `text-center` },
         { key: 'opinion', label: '의견서', width: 'w-[120px]', className: `text-center` },
         { key: 'standardName', label: '제안표준명', width: 'w-full', className: `text-center` },

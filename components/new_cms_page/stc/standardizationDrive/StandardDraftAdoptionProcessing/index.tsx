@@ -9,6 +9,7 @@ import BottomSection from './BottomSection';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import LoadingDialog from '@/components/common/form/Loading';
 import axios from '@/lib/axios';
+import { ChoanUpdateStatusCode, usePrepareDraftChoanUpdateMutate } from '../useStandardQueries';
 
 export interface SearchType {
     cate: string;
@@ -26,12 +27,6 @@ interface TableDataType {
 // 운영위검토:93, 
 // 운영위심의:94
 
-export type ChoanUpdateStatusCode = 23 | 21 | 28 | 30 | 93 | 94;
-interface ChoanUpdateList {
-    "taskNo": string;
-    "choanNo": string;
-    "choanDealingCode": string;
-}
 
 const TITLE = `표준안채택처리`;
 
@@ -76,14 +71,7 @@ const StandardDraftAdoptionProcessing = () => {
         }
     })
 
-    const { mutate: updateChoanStatus } = useMutation({
-        mutationFn: async (data: {
-            list: ChoanUpdateList[]
-        }) => {
-            const response = axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/prepare-draft/choan/update`, data)
-            return (await response).data;
-        }
-    })
+    const { mutate: updateChoanStatus } = usePrepareDraftChoanUpdateMutate();
 
     const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);

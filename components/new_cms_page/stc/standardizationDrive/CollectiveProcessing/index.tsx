@@ -9,6 +9,7 @@ import BottomSection from './BottomSection';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import LoadingDialog from '@/components/common/form/Loading';
+import { ChoanUpdateStatusCode, usePrepareDraftChoanUpdateMutate } from '../useStandardQueries';
 
 export interface SearchType {
     cate: string;
@@ -61,6 +62,8 @@ const CollectiveProcessing = () => {
         }
     })
 
+    const { mutate: updateChoanStatus } = usePrepareDraftChoanUpdateMutate();
+
 
     const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
@@ -79,16 +82,13 @@ const CollectiveProcessing = () => {
     const onPageChange = (pageNumber: number) => {
         router.push(`/stc/standardizationDrive/collectiveProcessing?page=${pageNumber}`);
     };
-    function onMoveDetail() {
-        router.push('/stc/standardizationDrive/collectiveProcessing/detail');
-    }
 
     const {
         data: standardCollectFeedbackApiResponse,
         isLoading,
         refetch,
     } = useQuery({
-        queryKey: ['standard-collect-feedback-list', currentPage],
+        queryKey: ['standard', 'collect-feedback', 'list', currentPage],
         queryFn: async () => {
             let search: undefined | string = undefined;
             if (searchState.cate !== '전체' && searchState.cate !== '선택') {
@@ -111,9 +111,24 @@ const CollectiveProcessing = () => {
         },
         select: (data) => data.body.list.map((item) => ({
             ...item,
-            id: item.pk
+            id: item.rn
         })),
     });
+
+    const handleUpdateChoanStatus = (code: ChoanUpdateStatusCode) => {
+        const list = standardCollectFeedbackApiResponse.filter((item) => selectedRows.includes(item.id));
+        updateChoanStatus({
+            list: list.map((item) => ({
+                taskNo: item.taskNo,
+                choanNo: item.choanNo,
+                choanDealingCode: code
+            }))
+        }, {
+            onSuccess: () => {
+                refetch();
+            }
+        })
+    }
 
 
     const ids = (standardCollectFeedbackApiResponse ?? []).map((item) => item.pk);
@@ -144,6 +159,7 @@ const CollectiveProcessing = () => {
                 ids={ids}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
+                handleUpdateChoanStatus={handleUpdateChoanStatus}
             />
         </>
     );

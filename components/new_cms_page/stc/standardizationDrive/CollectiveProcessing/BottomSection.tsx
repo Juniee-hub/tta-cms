@@ -3,6 +3,7 @@ import Pagination from '@/components/new_cms/common/Pagination';
 
 import { useRouter } from 'next/navigation';
 import { BottomContainer } from '@/components/new_cms/stc/container';
+import { ChoanUpdateStatusCode } from '../useStandardQueries';
 
 interface Props {
     totalCount: number;
@@ -13,13 +14,15 @@ interface Props {
     ids: string[];
     onClickSelectAllButton: (ids: string[]) => void;
     onClickUnSelectAllButton: () => void;
+    handleUpdateChoanStatus: (code: ChoanUpdateStatusCode) => void;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, onClickSelectAllButton, onClickUnSelectAllButton, renderCount }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, onClickSelectAllButton, onClickUnSelectAllButton, renderCount, handleUpdateChoanStatus }: Props) => {
     const router = useRouter();
     const onClickDraftWritingButton = () => {
         if (selectedRows.length > 0) {
             //TODO: 선택된 데이터에 대한 상태값 초안작성중 지정 기능(모든 이력 남김)
+            handleUpdateChoanStatus(21);
         } else {
             window.alert('항목을 선택해 주세요.');
         }
