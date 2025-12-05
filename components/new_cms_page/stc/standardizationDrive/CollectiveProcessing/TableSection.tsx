@@ -23,7 +23,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
         { key: 'standardName', label: '제안표준명', width: 'w-full', className: `text-center` },
         { key: 'org', label: '관련 표준화위원회', width: 'w-[140px]', className: `text-center` },
         { key: 'entryName', label: '연락책임자', width: 'w-[140px]', className: `text-center` },
-        { key: 'status', label: '처리단계', width: 'w-[200px]', className: `text-center` },
+        { key: 'state', label: '처리단계', width: 'w-[200px]', className: `text-center` },
     ];
     const onClickSaveExcelButton = () => {
         //TODO: 클릭 시 체크박스 선택된 리스트 엑셀저장

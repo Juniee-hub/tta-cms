@@ -111,7 +111,7 @@ const CollectiveProcessing = () => {
         },
         select: (data) => data.body.list.map((item) => ({
             ...item,
-            id: item.rn
+            id: item.rn.toString()
         })),
     });
 

@@ -47,113 +47,22 @@ export default function CollectiveProcessingDetail() {
         setIsModalOpen(true);
     };
 
-    const mockData = [
-        {
-            num: '00000000',
-            opinionButton: { text: '0건', onClick: onOpenModal },
-            standardName: `제안표준명 00`,
-            org: `관련위원회`,
-            contacter: `홍길동`,
-            status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
-        },
-        {
-            num: '00000000',
-            opinionButton: { text: '0건', onClick: onOpenModal },
 
-            standardName: `제안표준명 00`,
-            org: `관련위원회`,
-            contacter: `홍길동`,
-            status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
-        },
-        {
-            num: '00000000',
-            opinionButton: { text: '0건', onClick: onOpenModal },
-            standardName: `제안표준명 00`,
-            org: `관련위원회`,
-            contacter: `홍길동`,
-            status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
-        },
-        {
-            num: '00000000',
-            opinionButton: { text: '0건', onClick: onOpenModal },
 
-            standardName: `제안표준명 00`,
-            org: `관련위원회`,
-            contacter: `홍길동`,
-            status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
-        },
-        {
-            num: '00000000',
-            opinionButton: { text: '0건', onClick: onOpenModal },
-
-            standardName: `제안표준명 00`,
-            org: `관련위원회`,
-            contacter: `홍길동`,
-            status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
-        },
-        {
-            num: '00000000',
-            opinionButton: { text: '0건', onClick: onOpenModal },
-
-            standardName: `제안표준명 00`,
-            org: `관련위원회`,
-            contacter: `홍길동`,
-            status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
-        },
-        {
-            num: '00000000',
-            opinionButton: { text: '0건', onClick: onOpenModal },
-
-            standardName: `제안표준명 00`,
-            org: `관련위원회`,
-            contacter: `홍길동`,
-            status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
-        },
-        {
-            num: '00000000',
-            opinionButton: { text: '0건', onClick: onOpenModal },
-
-            standardName: `제안표준명 00`,
-            org: `관련위원회`,
-            contacter: `홍길동`,
-            status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
-        },
-        {
-            num: '00000000',
-            opinionButton: { text: '0건', onClick: onOpenModal },
-
-            standardName: `제안표준명 00`,
-            org: `관련위원회`,
-            contacter: `홍길동`,
-            status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
-        },
-        {
-            num: '00000000',
-            opinionButton: { text: '0건', onClick: onOpenModal },
-
-            standardName: `제안표준명 00`,
-            org: `관련위원회`,
-            contacter: `홍길동`,
-            status: `의견수렴완료`,
-            register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
-        },
-    ];
-
-    const mockDataWithId = mockData.map((item, idx) => ({
+    const mockDataWithId = (collectFeedbackDetail?.choanList ?? []).map((item, idx) => ({
         ...item,
-        id: '0' + idx,
+        id: item.rn,
+        num: item.taskNo,
+        opinionButton: { text: `${item.ideaCnt}건`, onClick: onOpenModal },
+        standardName: item.taskName,
+        org: item.dealingName,
+        contacter: item.userName,
+        status: item.dealingName,
+        register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
+
     }));
 
-    const ids = mockDataWithId.map((item) => item.id);
+    const ids = (mockDataWithId ?? []).map((item) => item.id);
 
     return (
         <>
