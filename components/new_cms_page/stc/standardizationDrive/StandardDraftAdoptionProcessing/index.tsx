@@ -111,6 +111,7 @@ const StandardDraftAdoptionProcessing = () => {
         },
         select: (data) => data.body.list.map((item) => ({
             ...item,
+            ideaPeriod: item.ideaSdate + ' ~ ' + item.ideaEdate,
             id: item.pk
         })),
     });
