@@ -19,6 +19,20 @@ interface TableDataType {
     totalCount: number
 }
 
+// 초안작성완료:23, 
+// 초안작성중:21, 
+// 의견수렴결과검토:28, 
+// 표준안심의:30, 
+// 운영위검토:93, 
+// 운영위심의:94
+
+export type ChoanUpdateStatusCode = 23 | 21 | 28 | 30 | 93 | 94;
+interface ChoanUpdateList {
+    "taskNo": string;
+    "choanNo": string;
+    "choanDealingCode": string;
+}
+
 const TITLE = `표준안채택처리`;
 
 const StandardDraftAdoptionProcessing = () => {
@@ -39,6 +53,7 @@ const StandardDraftAdoptionProcessing = () => {
             [key]: value,
         }));
     };
+
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const searchParams = useSearchParams();
     const currentPage = Number(searchParams?.get('page')) || 1;
@@ -61,12 +76,23 @@ const StandardDraftAdoptionProcessing = () => {
         }
     })
 
+    const { mutate: updateChoanStatus } = useMutation({
+        mutationFn: async (data: {
+            list: ChoanUpdateList[]
+        }) => {
+            const response = axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/prepare-draft/choan/update`, data)
+            return (await response).data;
+        }
+    })
+
     const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
     };
+
     const onClickUnSelectAllButton = () => {
         setSelectedRows([]);
     };
+
     const onClickRowSelectButton = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
@@ -80,8 +106,15 @@ const StandardDraftAdoptionProcessing = () => {
         router.push(`/stc/standardizationDrive/standardDraftAdoptionProcessing?page=${pageNumber}`);
     };
 
-    function onMoveDetail() {
-        router.push('/stc/standardizationDrive/standardDraftAdoptionProcessing/detail');
+    const choanUpdate = async (code: ChoanUpdateStatusCode) => {
+        const list = standardAdoptDraftApiResponse.filter((item) => selectedRows.includes(item.pk));
+        updateChoanStatus({
+            list: list.map((item) => ({
+                taskNo: item.taskNo,
+                choanNo: item.choanNo,
+                choanDealingCode: code
+            }))
+        })
     }
 
     const {
@@ -141,6 +174,7 @@ const StandardDraftAdoptionProcessing = () => {
                 totalCount={Math.ceil(tableData.totalCount / pageSize)}
                 selectedRows={selectedRows}
                 ids={ids}
+                onClickChoanUpdate={choanUpdate}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
             />

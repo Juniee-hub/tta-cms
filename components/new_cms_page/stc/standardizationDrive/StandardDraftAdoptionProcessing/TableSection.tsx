@@ -23,7 +23,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
         { key: 'proposeName', label: '표준명', width: 'w-full', className: `text-center` },
         { key: 'commitCodeSub', label: '관련 표준화위원회', width: 'w-full', className: `text-center` },
         { key: 'dealingName', label: '처리단계', width: 'w-[140px]', className: `text-center` },
-        { key: 'ideaSdate', label: '의견수렴기간', width: 'w-[360px]', className: `text-center` },
+        { key: 'ideaPeriod', label: '의견수렴기간', width: 'w-[360px]', className: `text-center` },
         { key: 'ideaCnt', label: '의견서', width: 'w-[100px]', className: `text-center` },
         { key: 'proposeMan', label: '연락책임자', width: 'w-[120px]', className: `text-center` },
     ];

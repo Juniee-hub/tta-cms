@@ -1,6 +1,7 @@
 import Button from '@/components/ui/new-cms/Button';
 import Pagination from '@/components/new_cms/common/Pagination';
 import { BottomContainer } from '@/components/new_cms/stc/container';
+import { ChoanUpdateStatusCode } from '.';
 
 interface Props {
     totalCount: number;
@@ -11,12 +12,14 @@ interface Props {
     ids: string[];
     onClickSelectAllButton: (ids: string[]) => void;
     onClickUnSelectAllButton: () => void;
+    onClickChoanUpdate: (code: ChoanUpdateStatusCode) => void;
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, onClickSelectAllButton, onClickUnSelectAllButton, renderCount }: Props) => {
-    function onClickWritingDraftButton() {
+const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, onClickSelectAllButton, onClickUnSelectAllButton, renderCount, onClickChoanUpdate }: Props) => {
+    async function onClickWritingDraftButton() {
         if (selectedRows.length > 0) {
             //TODO: 선택된 데이터들의 상태값 초안작성중 상태로 변경 기능
+            onClickChoanUpdate(21);
         } else {
             window.alert('항목을 선택해 주세요.');
         }
@@ -25,6 +28,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, id
     function onClickReviewOpinionButton() {
         if (selectedRows.length > 0) {
             //TODO: 선택된 데이터 상태값 의견수렴결과검토로 변경 기능
+            onClickChoanUpdate(28);
         } else {
             window.alert('항목을 선택해 주세요.');
         }
@@ -32,6 +36,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, id
     function onClickReviewGroupButton() {
         if (selectedRows.length > 0) {
             //TODO: - 선택된 데이터들의 상태값 단체표준안심의 상태로 변경 기능 - 기술규격과 기술보고서만 상태 변경 가능. 표준은 운영위검토만 가능
+            onClickChoanUpdate(30);
         } else {
             window.alert('항목을 선택해 주세요.');
         }
@@ -39,6 +44,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, id
     function onClickSteeringCommitteeReviewButton() {
         if (selectedRows.length > 0) {
             //TODO: - 선택된 데이터들의 상태값 운영위검토 상태로 변경 기능 - 과제 구분 표준만 가능
+            onClickChoanUpdate(93);
         } else {
             window.alert('항목을 선택해 주세요.');
         }
