@@ -71,7 +71,7 @@ const StandardDraftCompletionProcessing = () => {
         isLoading,
         refetch,
     } = useQuery({
-        queryKey: ['standard-complete-draft-list', currentPage],
+        queryKey: ['standard', 'complete-draft', 'list', currentPage],
         queryFn: async () => {
             let search: undefined | string = undefined;
             if (searchState.cate !== '전체' && searchState.cate !== '선택') {
@@ -113,7 +113,6 @@ const StandardDraftCompletionProcessing = () => {
                 onClickRowSelectButton={onClickRowSelectButton}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
-
                 totalCount={tableData.totalCount}
             />
             <BottomSection
