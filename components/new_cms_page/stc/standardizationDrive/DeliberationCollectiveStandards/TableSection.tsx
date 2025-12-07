@@ -48,7 +48,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                             onClickSaveExcelButton();
                         }}
                     >
-                        <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                        <Image src="/cms/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} unoptimized />
                         엑셀 저장
                     </Button>
                     <Button
@@ -59,7 +59,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                             onClickResortButton();
                         }}
                     >
-                        <Image src="/assets/icon/stc/RESET.svg" alt="RESET" width={18} height={18} style={{ height: 'auto' }} />
+                        <Image src="/cms/assets/icon/stc/RESET.svg" alt="RESET" width={18} height={18} style={{ height: 'auto' }} unoptimized />
                         재정렬
                     </Button>
                 </div>

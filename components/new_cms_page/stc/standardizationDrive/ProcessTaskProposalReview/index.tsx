@@ -76,7 +76,7 @@ const ProcessTaskProposalReview = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/processTaskProposalReview?page=${pageNumber}`);
+        router.push(`/apps/STC/standardizationDrive/processTaskProposalReview?page=${pageNumber}`);
     };
 
 

@@ -4,7 +4,11 @@ import { useRouter } from 'next/navigation';
 import Button from '@/components/ui/new-cms/Button';
 import { BottomContainer } from '@/components/new_cms/stc/container';
 
-export default function BottomSection() {
+interface Props {
+    iprPromiseDetail?: any;
+}
+
+export default function BottomSection({ iprPromiseDetail }: Props) {
     const router = useRouter();
 
     const styles = { ctn: `flex justify-between items-center`, innerCtn: `flex items-center gap-3` };

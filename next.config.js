@@ -5,6 +5,9 @@ const iseApiUrl = process.env.NEXT_PUBLIC_ISE_API_URL ? new URL(process.env.NEXT
 const isoCmsApiUrl = process.env.NEXT_PUBLIC_ISO_CMS_API_URL
     ? new URL(process.env.NEXT_PUBLIC_ISO_CMS_API_URL)
     : new URL('http://211.253.241.175:8050');
+const stcApiUrl = process.env.NEXT_PUBLIC_STC_API_URL
+    ? new URL(process.env.NEXT_PUBLIC_STC_API_URL)
+    : null;
 
 // ISO API URL 처리: 환경 변수가 이미 /api/v1/ISO/cms를 포함하는지 확인
 const isoApiUrl = process.env.NEXT_PUBLIC_ISO_API_URL || 'http://211.253.241.175:8050';
@@ -106,6 +109,15 @@ const nextConfig = {
                     destination: `${isoApiBaseUrl}/:path*`,
                     basePath: false,
                 },
+                ...(stcApiUrl
+                    ? [
+                        {
+                            source: '/api/v1/stc/cms/:path*',
+                            destination: `${stcApiUrl.origin}/api/v1/stc/cms/:path*`,
+                            basePath: false,
+                        },
+                    ]
+                    : []),
             ],
         };
     },

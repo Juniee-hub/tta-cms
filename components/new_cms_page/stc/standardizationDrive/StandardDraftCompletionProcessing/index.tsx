@@ -61,7 +61,7 @@ const StandardDraftCompletionProcessing = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/standardDraftCompletionProcessing?page=${pageNumber}`);
+        router.push(`/apps/STC/standardizationDrive/standardDraftCompletionProcessing?page=${pageNumber}`);
     };
 
 

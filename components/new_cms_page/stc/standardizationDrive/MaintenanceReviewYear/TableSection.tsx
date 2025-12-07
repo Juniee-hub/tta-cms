@@ -240,7 +240,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
             <section className="mt-6 flex flex-col gap-[15px] self-stretch">
                 <div className="flex items-center justify-end gap-[10px]">
                     <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={onClickSaveExcelButton}>
-                        <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                        <Image src="/cms/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} unoptimized />
                         엑셀 저장
                     </Button>
                 </div>

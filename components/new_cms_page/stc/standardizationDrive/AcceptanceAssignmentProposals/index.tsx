@@ -125,7 +125,7 @@ const AcceptanceAssignmentProposals = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/acceptanceAssignmentProposals?page=${pageNumber}`);
+        router.push(`/apps/STC/standardizationDrive/acceptanceAssignmentProposals?page=${pageNumber}`);
     };
 
     const ids = (standardSubmitProposalApiResponse ?? []).map((item) => item.pk);

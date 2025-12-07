@@ -5,6 +5,21 @@ import { useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import { Modal } from '@/components/new_cms/stc/modal';
 
+interface MemberData {
+    rn?: number;
+    totalCnt?: number;
+    peCode: string;
+    perKorName: string;
+    comKorName: string;
+    dept: string;
+    position: string;
+    tel: string | null;
+    address: string;
+    email: string;
+    note: string | null;
+    pk?: string;
+}
+
 interface Data {
     id: string;
     org: string;
@@ -12,10 +27,11 @@ interface Data {
         text: string;
         onClick: () => void;
     };
+    memberData?: MemberData;
 }
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
-    setData: React.Dispatch<SetStateAction<string>>;
+    setData: React.Dispatch<SetStateAction<MemberData | null>>;
     datas?: Data[];
 }
 
@@ -47,12 +63,26 @@ export default function SearchMemberModal({ onClose, setData, datas = [] }: Prop
             clickable: {
                 text: item.perKorName,
                 onClick: () => {
-                    setData(item.perKorName);
+                    const memberData: MemberData = {
+                        rn: item.rn,
+                        totalCnt: item.totalCnt,
+                        peCode: item.peCode,
+                        perKorName: item.perKorName,
+                        comKorName: item.comKorName,
+                        dept: item.dept,
+                        position: item.position,
+                        tel: item.tel,
+                        address: item.address,
+                        email: item.email,
+                        note: item.note,
+                    };
+                    setData(memberData);
                     onClose(false);
                 },
             },
             org: item.comKorName,
-            id: item.pk
+            id: item.pk || item.peCode,
+            memberData: item
         })),
     });
 

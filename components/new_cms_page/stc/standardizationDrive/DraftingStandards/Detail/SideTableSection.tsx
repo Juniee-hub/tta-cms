@@ -3,7 +3,11 @@ import { TitleLeftTable, DataContent } from '@/components/new_cms/stc/table';
 import Input from '@/components/ui/new-cms/Input';
 import { SingleFileInput } from '@/components/new_cms/stc/input';
 
-export default function SideTableSection() {
+interface Props {
+    prepareDraftDetail?: any;
+}
+
+export default function SideTableSection({ prepareDraftDetail }: Props) {
     const styles = { ctn: `w-[508px] h-auto self-start  flex flex-col gap-2.5 bg-white p-5 rounded-[10px] shadow-lg` };
 
     const ScrollSection = () => {
@@ -21,15 +25,15 @@ export default function SideTableSection() {
         const TABLE_DATA = [
             {
                 title: { width: 'w-[158px]', title: `처리단계` },
-                content: <DataContent>초안접수중</DataContent>,
+                content: <DataContent>{prepareDraftDetail?.dealingName || '초안접수중'}</DataContent>,
             },
             {
                 title: { width: 'w-[158px]', title: `입력일` },
-                content: <DataContent>2024-07-02</DataContent>,
+                content: <DataContent>{prepareDraftDetail?.entryDate ? prepareDraftDetail.entryDate.split(' ')[0] : '2024-07-02'}</DataContent>,
             },
             {
                 title: { width: 'w-[158px]', title: `추진처리일` },
-                content: <DataContent>2024-06-28</DataContent>,
+                content: <DataContent>{prepareDraftDetail?.choanDealingDate ? prepareDraftDetail.choanDealingDate.split(' ')[0] : '2024-06-28'}</DataContent>,
             },
             {
                 title: { width: 'w-[158px]', title: `관련회의명` },

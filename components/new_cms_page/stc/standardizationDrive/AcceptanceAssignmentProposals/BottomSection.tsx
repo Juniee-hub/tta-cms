@@ -27,8 +27,8 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, id
         }
     };
     const onClickRegisterButton = () => {
-        router.push('/stc/standardizationDrive/acceptanceAssignmentProposals/detail');
-        //TODO: 선택된 데이터 과제제안검토처리를 위한 ‘접수’ 상태값으로 변경
+        router.push('/apps/STC/standardizationDrive/acceptanceAssignmentProposals/detail');
+        //TODO: 선택된 데이터 과제제안검토처리를 위한 '접수' 상태값으로 변경
     };
 
     return (

@@ -46,8 +46,8 @@ function makePathKey(path: number[]) {
 }
 
 function getIconPath(isOpen: boolean, variant: string = 'outer') {
-    if (variant === 'inner') return '/assets/icon/stc/FOLDERINNER.svg';
-    return isOpen ? '/assets/icon/stc/FOLDEROUTEROPEN.svg' : '/assets/icon/stc/FOLDEROUTERCLOSED.svg';
+    if (variant === 'inner') return '/cms/assets/icon/stc/FOLDERINNER.svg';
+    return isOpen ? '/cms/assets/icon/stc/FOLDEROUTEROPEN.svg' : '/cms/assets/icon/stc/FOLDEROUTERCLOSED.svg';
 }
 
 function AccordionRow({ node, path, openKeys, onToggle }: { node: AccordionNodeType; path: number[]; openKeys: Set<string>; onToggle: (path: number[], hasChildren: boolean) => void }) {

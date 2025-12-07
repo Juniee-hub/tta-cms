@@ -134,7 +134,7 @@ const StandardsInformationCommunicationOrganizations = () => {
     }
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/standardsInformationCommunicationOrganizations?page=${pageNumber}`);
+        router.push(`/apps/STC/standardizationDrive/standardsInformationCommunicationOrganizations?page=${pageNumber}`);
     };
 
     const {

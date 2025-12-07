@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { forwardRef } from 'react';
 
 interface Props {
     name: string;
@@ -13,9 +14,21 @@ interface Props {
     readOnly?: boolean;
 }
 
-const Input = ({ name, placeholder, value, defaultValue, className, disabled, onChange, onClick, onKeyDown, readOnly = false }: Props) => {
+const Input = forwardRef<HTMLInputElement, Props>(({
+    name,
+    placeholder,
+    value,
+    defaultValue,
+    className,
+    disabled,
+    onChange,
+    onClick,
+    onKeyDown,
+    readOnly = false
+}, ref) => {
     return (
         <input
+            ref={ref}
             type="text"
             name={name}
             placeholder={placeholder}
@@ -24,8 +37,8 @@ const Input = ({ name, placeholder, value, defaultValue, className, disabled, on
                 disabled && 'bg-[#F4F5F6] text-[#6D7882]',
                 className
             )}
-            value={value}
-            defaultValue={defaultValue}
+            {...(value !== undefined ? { value: value ?? '' } : {})}
+            {...(value === undefined && defaultValue !== undefined ? { defaultValue } : {})}
             disabled={disabled}
             onChange={onChange}
             autoComplete={onClick ? 'off' : 'on'}
@@ -34,6 +47,8 @@ const Input = ({ name, placeholder, value, defaultValue, className, disabled, on
             readOnly={readOnly}
         />
     );
-};
+});
+
+Input.displayName = 'Input';
 
 export default Input;

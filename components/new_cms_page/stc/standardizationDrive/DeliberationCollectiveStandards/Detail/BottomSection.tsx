@@ -10,7 +10,7 @@ export default function BottomSection() {
     const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
 
     const onClickListButton = () => {
-        router.push('/stc/standardizationDrive/deliberationCollectiveStandards');
+        router.push('/apps/STC/standardizationDrive/deliberationCollectiveStandards');
     };
     const onOpenHistoryModal = () => {
         setIsHistoryModalOpen(true);

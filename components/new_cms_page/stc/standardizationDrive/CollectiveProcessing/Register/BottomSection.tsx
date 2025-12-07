@@ -10,7 +10,7 @@ export default function BottomSection() {
     const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
     const styles = { ctn: `flex justify-between items-center`, innerCtn: `flex items-center gap-3` };
     const onClickListButton = () => {
-        router.push('/stc/standardizationDrive/collectiveProcessing');
+        router.push('/apps/STC/standardizationDrive/collectiveProcessing');
     };
     const onClickSaveButton = () => {
         if (window.confirm('저장 하시겠습니까?')) {

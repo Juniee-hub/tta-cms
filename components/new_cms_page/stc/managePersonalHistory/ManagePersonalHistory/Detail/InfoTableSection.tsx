@@ -7,6 +7,7 @@ import Input from '@/components/ui/new-cms/Input';
 import Checkbox from '@/components/new_cms/common/form/Checkbox';
 import Label from '@/components/new_cms/common/form/Label';
 import ManagePersonalHistoryModal from '@/components/new_cms/stc/modal/ManagePersonalHistoryModal';
+import { useDaumPostcodePopup } from 'react-daum-postcode';
 
 interface Props {
     personalHistoryDetail: any
@@ -29,9 +30,21 @@ export default function InfoTableSection({ personalHistoryDetail }: Props) {
     const user = `사용자ID : ${personalHistoryDetail?.userId ?? '-'}, PW : ${personalHistoryDetail?.userPw ?? '-'}`;
     const totalNum = 8;
 
-    function onClickSearchAddressButton() {
-        //TODO: 주소 검색 이벤트 추가
-    }
+    // 우편번호 검색
+    const postCodeOpen = useDaumPostcodePopup();
+    const handlePostCodeComplete = (data: any) => {
+        let fullAddress = data.address;
+        let extraAddress = '';
+
+        if (data.addressType === 'R') {
+            if (data.bname !== '') extraAddress += data.bname;
+            if (data.buildingName !== '') extraAddress += extraAddress !== '' ? `, ${data.buildingName}` : data.buildingName;
+            fullAddress += extraAddress !== '' ? ` (${extraAddress})` : '';
+        }
+        setAdressCode(data.zonecode);
+        setAdress(fullAddress);
+    };
+    const onClickSearchAddressButton = () => postCodeOpen({ onComplete: handlePostCodeComplete });
     const onOpenModal = () => {
         setIsModalOpen(true);
     };
@@ -104,7 +117,7 @@ export default function InfoTableSection({ personalHistoryDetail }: Props) {
                 <>
                     <RowContainer className="flex items-center gap-[12px]">
                         <Label text="우편번호" width="w-[47px] whitespace-nowrap" />
-                        <Input name="우편번호" value={adressCode} onChange={(e) => setAdressCode(e.currentTarget.value)} className="w-[363px]" />
+                        <Input name="우편번호" value={adressCode} onChange={(e) => setAdressCode(e.currentTarget.value)} className="w-[363px]" readOnly />
                         <Button width="w-[86px]" fontWeight="bold" variant="navy" onClick={onClickSearchAddressButton}>
                             검색
                         </Button>

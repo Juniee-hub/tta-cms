@@ -11,7 +11,11 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import { TitleLeftTable, DataContent, RowContainer, ContentContainer, BlueLabelContent, TitleLeftTableTitleCell } from '@/components/new_cms/stc/table';
 
-export default function MainTableSection() {
+interface Props {
+    iprPromiseDetail?: any;
+}
+
+export default function MainTableSection({ iprPromiseDetail }: Props) {
     const params = useSearchParams();
     const TableTop = () => {
         const standardTypeParam = params.get('sort');

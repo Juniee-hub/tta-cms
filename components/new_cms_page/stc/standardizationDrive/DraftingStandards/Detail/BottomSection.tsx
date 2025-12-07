@@ -16,31 +16,78 @@ export default function BottomSection() {
     const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
 
     // 이력관리
-    // TODO: API 연동 필요
     const {
         data: proposalDetailHistory,
+        isLoading: isHistoryLoading,
+        error: historyError,
     } = useQuery({
         queryKey: ['standard-prepare-draft-history', choanNo],
         queryFn: async () => {
-            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/prepare-draft/history`;
-            const response = await axios.post(apiUrl, {
-                choanNo
-            });
+            try {
+                const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/prepare-draft/history`;
+                const response = await axios.post(apiUrl, {
+                    choanNo
+                });
 
-            return response.data.body;
+                // 응답 코드 확인
+                if (response.data.code === 400 || response.data.header?.code === 400) {
+                    console.warn('이력 데이터가 없습니다:', response.data);
+                    return null;
+                }
+
+                // 성공 응답인 경우 body 반환
+                if (response.data.header?.code === 200 || response.data.code === 200) {
+                    return response.data.body;
+                }
+
+                return response.data.body || response.data;
+            } catch (error: any) {
+                // 400 에러인 경우 빈 배열 반환 (이력이 없는 경우로 처리)
+                if (error.response?.status === 400) {
+                    console.warn('이력 데이터가 없습니다:', error.response?.data);
+                    return null;
+                }
+                throw error;
+            }
         },
-        select: (data) => data.historyList.map((item) => ({
-            ...item,
-            state: item.dealingName,
-            date: item.chuchuDate,
-            content: item.content,
-            id: item.primarykeyField
-        })),
-        enabled: !!choanNo
+        select: (data) => {
+            // 데이터가 없는 경우 빈 배열 반환
+            if (!data) {
+                return [];
+            }
+
+            // API 응답이 배열인 경우
+            if (Array.isArray(data)) {
+                return data.map((item, idx) => ({
+                    state: item.meetName || item.dealingName || item.state || '',
+                    date: item.changeDate ? item.changeDate.split(' ')[0] : (item.chuchuDate ? item.chuchuDate.split(' ')[0] : ''),
+                    content: item.changeCause || item.content || '',
+                    id: item.choanNo || item.id || idx.toString()
+                }));
+            }
+            // API 응답이 historyList를 포함하는 경우
+            if (data.historyList && Array.isArray(data.historyList)) {
+                return data.historyList.map((item, idx) => ({
+                    state: item.meetName || item.dealingName || item.state || '',
+                    date: item.changeDate ? item.changeDate.split(' ')[0] : (item.chuchuDate ? item.chuchuDate.split(' ')[0] : ''),
+                    content: item.changeCause || item.content || '',
+                    id: item.choanNo || item.primarykeyField || item.id || idx.toString()
+                }));
+            }
+            // 단일 객체인 경우 배열로 변환
+            return [{
+                state: data.meetName || data.dealingName || data.state || '',
+                date: data.changeDate ? data.changeDate.split(' ')[0] : (data.chuchuDate ? data.chuchuDate.split(' ')[0] : ''),
+                content: data.changeCause || data.content || '',
+                id: data.choanNo || data.primarykeyField || data.id || '0'
+            }];
+        },
+        enabled: !!choanNo,
+        retry: false, // 400 에러는 재시도하지 않음
     });
 
     const onClickListButton = () => {
-        router.push('/stc/standardizationDrive/draftingStandards');
+        router.push('/apps/STC/standardizationDrive/draftingStandards');
     };
     const onOpenHistoryModal = () => {
         setIsHistoryModalOpen(true);
@@ -49,10 +96,14 @@ export default function BottomSection() {
         //TODO: 클릭 시 해당 데이터의 상태값 초안작성완료 변경 기능
     };
 
-    const onClickSaveButton = () => {
-        if (window.confirm('저장 하시겠습니까?')) {
-            //TODO: 입력된 데이터 저장 (상태값 변경 X)
+    const onClickSaveButton = async () => {
+        if (!window.confirm('저장 하시겠습니까?')) {
+            return;
         }
+
+        // MainTableSection에서 폼 데이터를 가져오기 위해 이벤트 발생
+        const saveEvent = new CustomEvent('prepareDraftSave');
+        window.dispatchEvent(saveEvent);
     };
     return (
         <>
@@ -84,7 +135,7 @@ export default function BottomSection() {
                 }}
             />
 
-            {isHistoryModalOpen && <HistoryModal onClose={setIsHistoryModalOpen} />}
+            {isHistoryModalOpen && <HistoryModal onClose={setIsHistoryModalOpen} list={proposalDetailHistory || []} />}
         </>
     );
 }

@@ -13,7 +13,7 @@ export default function BottomSection() {
     const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
 
     const onClickListButton = () => {
-        router.push('/stc/standardizationDrive/manageTaskStatus');
+        router.push('/apps/STC/standardizationDrive/manageTaskStatus');
     };
 
     const onClickReportModalButton = () => {

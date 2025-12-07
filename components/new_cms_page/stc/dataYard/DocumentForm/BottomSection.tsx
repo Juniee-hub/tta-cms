@@ -13,7 +13,7 @@ interface Props {
 const BottomSection = ({ totalCount, currentPage, onPageChange, renderCount }: Props) => {
     const router = useRouter();
     const onClickRegisterButton = () => {
-        router.push('/stc/dataYard/documentForm/register');
+        router.push('/apps/STC/dataYard/documentForm/register');
     };
 
     return (

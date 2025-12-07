@@ -24,7 +24,7 @@ const FileForm = () => {
         <div className={cn(styles.ctn)}>
             <p className={cn(styles.title)}>{CONTENT_TITLE} </p>
             <Button width="w-[136px]" fontWeight="bold" variant="default" onClick={onClickDownloadFormButton}>
-                <Image src="/assets/icon/stc/DOWNLOADBLUE.svg" alt="DOWNLOADBLUE" width={24} height={24} />
+                <Image src="/cms/assets/icon/stc/DOWNLOADBLUE.svg" alt="DOWNLOADBLUE" width={24} height={24} unoptimized />
                 양식다운로드
             </Button>
         </div>

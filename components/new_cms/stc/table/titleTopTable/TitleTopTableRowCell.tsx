@@ -113,13 +113,13 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                     );
                 }
                 case `reason`: {
-                    return <Input name={key + id} value={data[key]} onChange={(e) => {}} />;
+                    return <Input name={key + id} value={data[key]} onChange={(e) => { }} />;
                 }
                 case `changeDate`: {
                     return (
                         <div className="flex items-center justify-center gap-1.5">
                             <p className="text-center text-[15px] font-normal text-[#1e2124]">{data[key]?.date as string}</p>
-                            <Input name={[key] + id} value={data[key]?.inputValue} className="w-[140px]" onChange={(e) => {}} />
+                            <Input name={[key] + id} value={data[key]?.inputValue} className="w-[140px]" onChange={(e) => { }} />
                         </div>
                     );
                 }
@@ -287,9 +287,13 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                         text: `font-bold text-[15px] leading-[10%] text-center text-[#1e2124] transition-all duration-2`,
                     };
 
+                    const registerHref = data[key].pathname
+                        ? { pathname: data[key].pathname, query: data[key].query || {} }
+                        : { pathname: data[key].url };
+
                     return (
                         <div className={cn(styles.ctn)}>
-                            <Link href={{ pathname: data[key].url }} className={cn(styles.innerCtn, `cursor-pointer`)}>
+                            <Link href={registerHref} className={cn(styles.innerCtn, `cursor-pointer`)}>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="18" viewBox="0 0 19 18" fill="none">
                                     <path d="M14.5 8.25H10V3.75H8.5V8.25H4V9.75H8.5V14.25H10V9.75H14.5V8.25Z" className="fill-[#256EF4] " />
                                 </svg>
@@ -465,7 +469,7 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                 case 'previewSrc': {
                     return (
                         <div className="flex justify-center gap-3">
-                            <Image src={data[key] || '/assets/newIcon/preview.svg'} alt="preview" width={28} height={24} className="cursor-pointer place-self-center" />
+                            <Image src={data[key] || '/cms/assets/newIcon/preview.svg'} alt="preview" width={28} height={24} className="cursor-pointer place-self-center" />
                         </div>
                     );
                 }
@@ -475,17 +479,25 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                     } else {
                         return (
                             <div className="flex justify-center gap-2">
-                                <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
+                                <Image src="/cms/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
                                 {data[key] && <p className="text-[15px] font-normal text-[#052561] underline">{data[key]}</p>}
                             </div>
                         );
                     }
 
                 case 'fileDownload':
+                    if (!data[key]) {
+                        return <></>;
+                    }
+                    const fileName = data[key]?.file?.name || data[key]?.fileName || '';
                     return (
                         <div
-                            onClick={() => {
-                                if (data[key]?.file) {
+                            className="flex justify-center gap-2 cursor-pointer"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (data[key]?.onClick) {
+                                    data[key].onClick();
+                                } else if (data[key]?.file) {
                                     const file = data[key].file;
                                     const link = document.createElement('a');
                                     link.href = file.url;
@@ -496,7 +508,8 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                                 }
                             }}
                         >
-                            <Image src="/assets/newIcon/file.svg" alt="file" width={20} height={20} className="block cursor-pointer place-self-center" />
+                            <Image src="/cms/assets/newIcon/file.svg" alt="file" width={20} height={20} className="cursor-pointer place-self-center" />
+                            {fileName && <p className="text-[15px] font-normal text-[#052561] underline">{fileName}</p>}
                         </div>
                     );
                 case 'color':
@@ -504,7 +517,7 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                 case 'dragId':
                     return (
                         <div className="flex cursor-move items-center justify-center gap-2" {...attributes} {...listeners}>
-                            <Image src="/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
+                            <Image src="/cms/assets/newIcon/drag.svg" alt="drag" width={20} height={20} className="place-self-center" />
                         </div>
                     );
                 case 'resultView':
@@ -599,8 +612,7 @@ const TitleTopTableRowCell = ({ data, isSelected = false, onSelect, columns, cla
                         }
                     }}
                     className={cn(
-                        `${column.width} ${isCenter(column.width)} ${
-                            isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : ''
+                        `${column.width} ${isCenter(column.width)} ${isUnClickable ? 'cursor-default' : column.key === 'dragId' ? 'cursor-move' : ''
                         } h-auto items-center whitespace-pre break-words border-r border-[#E6E8EA]  text-[15px] last:border-r-0 ${column.className}`,
                         className,
                         (column?.onClick !== undefined || onClick !== undefined) && 'cursor-pointer',

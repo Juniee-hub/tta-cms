@@ -18,20 +18,21 @@ export default function NoticeRecognitionDetail() {
     const searchParams = useSearchParams();
     const promiseNo = searchParams.get('promiseNo')
 
-    // 상세세 api 호출
+    // 상세 API 호출
     const {
         data: iprNotifyDetail,
         isLoading
     } = useQuery({
         queryKey: ['standard', 'ipr', 'notify', 'detail', promiseNo],
         queryFn: async () => {
-            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/ipr/promise/detail`;
+            const apiUrl = `/api/v1/stc/cms/standard/ipr/notify/detail`;
             const response = await axios.post(apiUrl, {
                 promiseNo
             });
 
             return response.data.body;
         },
+        enabled: !!promiseNo,
     });
 
     if (isLoading) return <LoadingDialog isLoading={true} />;

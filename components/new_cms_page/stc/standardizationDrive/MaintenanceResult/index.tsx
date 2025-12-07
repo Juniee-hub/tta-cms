@@ -79,7 +79,7 @@ const MaintenanceResult = () => {
     }
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/maintenanceResult?page=${pageNumber}`);
+        router.push(`/apps/STC/standardizationDrive/maintenanceResult?page=${pageNumber}`);
     };
 
     const {

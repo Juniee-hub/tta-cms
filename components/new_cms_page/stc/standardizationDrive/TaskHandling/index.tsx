@@ -60,7 +60,7 @@ const TaskHandling = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/taskHandling?page=${pageNumber}`);
+        router.push(`/apps/STC/standardizationDrive/taskHandling?page=${pageNumber}`);
     };
 
     const {

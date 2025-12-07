@@ -27,8 +27,7 @@ const Archive = () => {
         searchValue: ``,
     });
 
-    const [searchParamsState, setSearchParamsState] = useState<string>('')
-
+    const [appliedSearchParamsState, setAppliedSearchParamsState] = useState<string>('')
 
     const [tableData, setTableData] = useState<TableDataType>({
         totalCount: 10,
@@ -46,12 +45,17 @@ const Archive = () => {
     const router = useRouter();
 
     const onSubmit = () => {
-        setSearchParamsState(searchState.searchValue)
-        refetch();
+        if (!searchState.searchValue.trim()) {
+            setAppliedSearchParamsState('');
+            router.push(`/apps/STC/archive?page=1`);
+        } else {
+            setAppliedSearchParamsState(searchState.searchValue.trim());
+            router.push(`/apps/STC/archive?page=1`);
+        }
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/archive?page=${pageNumber}`);
+        router.push(`/apps/STC/archive?page=${pageNumber}`);
     };
 
 
@@ -60,16 +64,21 @@ const Archive = () => {
         isLoading,
         refetch,
     } = useQuery({
-        queryKey: ['archive', 'list', currentPage, { searchParamsState }],
+        queryKey: ['archive', 'list', currentPage, appliedSearchParamsState],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/archive/list`;
-            const response = await axios.post(apiUrl, {
+            const requestBody: any = {
                 pageSize,
                 currentPage,
-                // 제목 검색
-                search: 10,
-                data: searchParamsState
-            });
+            };
+
+            // 검색어가 있으면 검색 파라미터 추가 (제목 검색)
+            if (appliedSearchParamsState && appliedSearchParamsState.trim()) {
+                requestBody.search = 10;
+                requestBody.data = appliedSearchParamsState;
+            }
+
+            const response = await axios.post(apiUrl, requestBody);
 
 
             setTableData({

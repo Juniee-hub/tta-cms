@@ -28,7 +28,7 @@ const TableSection = ({ mockData, totalCount, onDownloadExcel }: Props) => {
                 <h3 className="font-medium text-[#6D7882]">
                     총 <span className="font-bold text-[#0B50D0]">{totalCount}</span>개
                 </h3>
-                <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/assets/icon/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={onDownloadExcel}>
+                <Button width="w-[120px]" fontWeight="bold" variant="default" leftIcon={<img src="/cms/assets/icon/stc/EXCEL.svg" alt="excel" className="h-5 w-5" />} onClick={onDownloadExcel}>
                     엑셀 저장
                 </Button>
             </div>
@@ -46,7 +46,7 @@ const TableSection = ({ mockData, totalCount, onDownloadExcel }: Props) => {
                 </thead>
                 <tbody>
                     {mockData.map((data, idx) => {
-                        return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                        return <TitleTopTableRowCell key={data.id ?? `row-${idx}`} data={data} columns={columns} />;
                     })}
                 </tbody>
             </table>

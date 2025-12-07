@@ -188,7 +188,7 @@ export const DragFileInput = forwardRef<HTMLInputElement, DragFileInputType>(
                     <div className={[styles.areaCtn, innerClassName ?? ''].join(' ')}>
                         {selectedFiles.length === 0 ? (
                             <>
-                                <Image src="/assets/icon/stc/UPLOADDRAG.svg" alt="UPLOADDRAG" width={63} height={54} />
+                                <Image src="/cms/assets/icon/stc/UPLOADDRAG.svg" alt="UPLOADDRAG" width={63} height={54} unoptimized />
                                 <p className={cn(styles.text)}>
                                     첨부할 파일을 이곳에 <span className="text-[#0B50D0]">드래그</span>하여 추가할 수 있습니다.
                                 </p>

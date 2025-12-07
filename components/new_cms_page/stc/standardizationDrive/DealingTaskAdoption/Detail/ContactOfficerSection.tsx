@@ -3,9 +3,23 @@ import { useEffect, useState } from 'react';
 import Button from '@/components/ui/new-cms/Button';
 import { SectionTitle } from '@/components/new_cms/stc/text';
 import { TitleLeftTable, DataContent, RowContainer, GrayLabelContent } from '@/components/new_cms/stc/table';
-import { SearchMemberModal } from '@/components/new_cms/stc/modal';
+import SearchMemberModal from './modals/SearchMemberModal';
 
 const TITLE = ` 연락책임자`;
+
+interface MemberData {
+    rn?: number;
+    totalCnt?: number;
+    peCode: string;
+    perKorName: string;
+    comKorName: string;
+    dept: string;
+    position: string;
+    tel: string | null;
+    address: string;
+    email: string;
+    note: string | null;
+}
 
 interface Props {
     adoptTaskDetail: any
@@ -14,7 +28,7 @@ export default function ContactOfficerSection({
     adoptTaskDetail
 }: Props) {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [data, setData] = useState(`성명 (표출)`);
+    const [selectedMember, setSelectedMember] = useState<MemberData | null>(null);
     const onClickResetButton = () => {
         //TODO: 클릭 시 PIN 번호 111111 지정
     };
@@ -23,41 +37,43 @@ export default function ContactOfficerSection({
     };
 
     useEffect(() => {
-        setIsModalOpen(false);
-    }, [data]);
+        if (selectedMember) {
+            setIsModalOpen(false);
+        }
+    }, [selectedMember]);
 
     const TABLE_DATA = [
         {
             title: { width: 'w-[210px]', title: `성명` },
-            content: <DataContent>{adoptTaskDetail.proposeMan}</DataContent>,
+            content: <DataContent>{selectedMember ? selectedMember.perKorName : `${adoptTaskDetail?.proposeMan || ''} (표출)`}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `소속명` },
-            content: <DataContent>{adoptTaskDetail.comName}</DataContent>,
+            content: <DataContent>{selectedMember ? selectedMember.comKorName : `${adoptTaskDetail?.comName || ''} (표출)`}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `부서` },
-            content: <DataContent>{adoptTaskDetail.proposeDept}</DataContent>,
+            content: <DataContent>{selectedMember ? selectedMember.dept : `${adoptTaskDetail?.proposeDept || ''} (표출)`}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `직위` },
-            content: <DataContent>{adoptTaskDetail.proposePosition}</DataContent>,
+            content: <DataContent>{selectedMember ? selectedMember.position : `${adoptTaskDetail?.proposePosition || ''} (표출)`}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `연락처` },
-            content: <DataContent>{adoptTaskDetail.proposeTel}</DataContent>,
+            content: <DataContent>{selectedMember ? (selectedMember.tel || '') : (adoptTaskDetail?.proposeTel || '')}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `이메일` },
-            content: <DataContent>{adoptTaskDetail.proposeEmail}</DataContent>,
+            content: <DataContent>{selectedMember ? (selectedMember.email || '') : (adoptTaskDetail?.proposeEmail || '')}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `주소` },
-            content: <DataContent>{adoptTaskDetail.proposeAddress}</DataContent>,
+            content: <DataContent>{selectedMember ? (selectedMember.address || '') : (adoptTaskDetail?.proposeAddress || '')}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `비고` },
-            content: <DataContent>-</DataContent>,
+            content: <DataContent>{selectedMember ? (selectedMember.note || '') : '-'}</DataContent>,
         },
         {
             title: {
@@ -108,14 +124,14 @@ export default function ContactOfficerSection({
         },
         {
             title: { width: 'w-[210px]', title: `제안번호` },
-            content: <DataContent>{adoptTaskDetail.proposeNo}</DataContent>,
+            content: <DataContent>{adoptTaskDetail?.proposeNo || ''}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `제안표준명` },
             content: (
                 <DataContent>
-                    국문: {adoptTaskDetail.proposeKorName}{'\n'}
-                    영문: {adoptTaskDetail.proposeEngName}
+                    국문: {adoptTaskDetail?.proposeName || ''}{'\n'}
+                    영문: {adoptTaskDetail?.proposeNameEng || ''}
                 </DataContent>
             ),
         },
@@ -133,7 +149,7 @@ export default function ContactOfficerSection({
                 {TITLE}
             </SectionTitle>
             <TitleLeftTable data={TABLE_DATA} />
-            {isModalOpen && <SearchMemberModal onClose={setIsModalOpen} setData={setData} />}
+            {isModalOpen && <SearchMemberModal onClose={setIsModalOpen} setData={setSelectedMember} />}
         </div>
     );
 }

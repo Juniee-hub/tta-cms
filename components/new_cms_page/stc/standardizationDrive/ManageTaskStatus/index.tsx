@@ -68,7 +68,7 @@ const ManageTaskStatus = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/manageTaskStatus?page=${pageNumber}`);
+        router.push(`/apps/STC/standardizationDrive/manageTaskStatus?page=${pageNumber}`);
     };
 
     const {

@@ -28,7 +28,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, id
         }
     };
     const onClickRegisterButton = () => {
-        router.push('/stc/standardizationDrive/collectiveProcessing/register');
+        router.push('/apps/STC/standardizationDrive/collectiveProcessing/register');
     };
 
     return (

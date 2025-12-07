@@ -77,11 +77,11 @@ const StandardAdoptionProcessing = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/standardAdoptionProcessing?page=${pageNumber}`);
+        router.push(`/apps/STC/standardizationDrive/standardAdoptionProcessing?page=${pageNumber}`);
     };
 
     function onMoveDetail() {
-        router.push('/stc/standardizationDrive/standardAdoptionProcessing/adopt');
+        router.push('/apps/STC/standardizationDrive/standardAdoptionProcessing/adopt');
     }
 
     const {

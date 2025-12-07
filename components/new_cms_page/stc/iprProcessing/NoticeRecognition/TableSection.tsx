@@ -52,7 +52,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
                                 onClickSaveExcelButton();
                             }}
                         >
-                            <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                            <Image src="/cms/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} unoptimized />
                             엑셀 저장
                         </Button>
                     </>
@@ -65,7 +65,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
                     );
                 })}
                 rows={mockData.map((data, idx) => {
-                    return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} redirectUrl={`/stc/iprProcessing/noticeRecognition/detail?promiseNo=${data.promiseNo}`} />;
+                    return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} redirectUrl={`/apps/STC/iprProcessing/noticeRecognition/detail?promiseNo=${data.promiseNo}`} />;
                 })}
             />
         </>

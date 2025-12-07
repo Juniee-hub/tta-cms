@@ -38,7 +38,7 @@ const TableSection = ({ mockData, totalCount }: Props) => {
                             회의검색 / 수정
                         </Button>
                         <Button width="w-[170px]" fontWeight="bold" variant="default" onClick={handleRegisterMeeting}>
-                            <Image src="/assets/icon/stc/PLUSBLUE.svg" alt="PLUSBLUE" width={20} height={20} />
+                            <Image src="/cms/assets/icon/stc/PLUSBLUE.svg" alt="PLUSBLUE" width={20} height={20} unoptimized />
                             표준화 회의 일정등록
                         </Button>
                     </>

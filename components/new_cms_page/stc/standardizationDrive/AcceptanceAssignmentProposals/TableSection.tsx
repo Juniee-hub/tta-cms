@@ -21,7 +21,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
     const router = useRouter();
 
     const onMoveDetail = (data) => {
-        const url = `/stc/standardizationDrive/acceptanceAssignmentProposals/detail?pk=${encodeURIComponent(data.pk)}&proposeNo=${encodeURIComponent(
+        const url = `/apps/STC/standardizationDrive/acceptanceAssignmentProposals/detail?pk=${encodeURIComponent(data.pk)}&proposeNo=${encodeURIComponent(
             data.proposeNo,
         )}`;
         router.push(url);
@@ -40,7 +40,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
     ];
 
     const onClickUploadAllButton = () => {
-        router.push('/stc/standardizationDrive/acceptanceAssignmentProposals/uploadAll');
+        router.push('/apps/STC/standardizationDrive/acceptanceAssignmentProposals/uploadAll');
         //TODO: 클릭 시 첨부파일을 활용한 과제 제안 일괄 업로드 팝업 생성
     };
 
@@ -57,7 +57,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                         variant="default"
                         onClick={onClickUploadAllButton}
                     >
-                        <Image src="/assets/icon/stc/PLUSBLUE.svg" alt="PLUSBLUE" width={18} height={18} />
+                        <Image src="/cms/assets/icon/stc/PLUSBLUE.svg" alt="PLUSBLUE" width={18} height={18} unoptimized />
                         과제제안 일괄 업로드
                     </Button>
                     <Button
@@ -66,7 +66,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                         variant="default"
                         onClick={onDownloadExcel}
                     >
-                        <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                        <Image src="/cms/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} unoptimized />
                         엑셀 저장
                     </Button>
                     <Button
@@ -75,7 +75,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                         variant="default"
                         onClick={onReset}
                     >
-                        <Image src="/assets/icon/stc/RESET.svg" alt="RESET" width={18} height={18} style={{ height: 'auto' }} />
+                        <Image src="/cms/assets/icon/stc/RESET.svg" alt="RESET" width={18} height={18} style={{ height: 'auto' }} unoptimized />
                         재정렬
                     </Button>
                 </div>

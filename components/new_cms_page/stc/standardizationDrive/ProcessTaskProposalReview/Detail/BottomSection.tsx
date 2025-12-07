@@ -9,7 +9,7 @@ export default function BottomSection() {
 
     const styles = { ctn: `flex justify-between items-center`, innerCtn: `flex items-center gap-3` };
     const onClickListButton = () => {
-        router.push('/stc/standardizationDrive/processTaskProposalReview');
+        router.push('/apps/STC/standardizationDrive/processTaskProposalReview');
     };
 
     return (

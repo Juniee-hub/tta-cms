@@ -50,7 +50,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                             onClickSaveExcelButton();
                         }}
                     >
-                        <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                        <Image src="/cms/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} unoptimized />
                         엑셀 저장
                     </Button>
                     <Button
@@ -61,7 +61,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                             onClickSaveExcelIncludeTaskButton();
                         }}
                     >
-                        <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                        <Image src="/cms/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} unoptimized />
                         엑셀 저장(과제포함)
                     </Button>
                 </div>
@@ -98,7 +98,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                                 isSelected={selectedRows.includes(String(data.id))}
                                 onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
                                 columns={columns}
-                                redirectUrl={`/stc/standardizationDrive/standardsInformationCommunicationOrganizations/detail?standardNo=${data.standardNo}&managementNo=${data.managementNo}&managementSeq=${data.managementSeq}`}
+                                redirectUrl={`/apps/STC/standardizationDrive/standardsInformationCommunicationOrganizations/detail?standardNo=${data.standardNo}&managementNo=${data.managementNo}&managementSeq=${data.managementSeq}`}
                             />
 
                         );

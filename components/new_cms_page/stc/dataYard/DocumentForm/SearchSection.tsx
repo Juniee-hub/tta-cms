@@ -20,7 +20,7 @@ const SearchSection = ({ searchState, onSearchChange, onSubmit }: Props) => {
         <SearchContainer>
             <SearchInnerContainer>
                 <Dropdown
-                    label={onChangeDropdownLabel('10', searchState.cate)}
+                    label={onChangeDropdownLabel('선택', searchState.cate)}
                     items={DROPDOWN_ITEMS}
                     currentValue={searchState.cate}
                     onChangeValue={(value) => onSearchChange('cate', value)}

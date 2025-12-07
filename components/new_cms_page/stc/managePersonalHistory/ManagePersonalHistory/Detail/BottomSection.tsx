@@ -38,7 +38,7 @@ const BottomSection = () => {
                                 fontWeight="bold"
                                 variant="navy"
                                 onClick={onClickRegisterNewButton}
-                                leftIcon={<Image src="/assets/icon/stc/PLUSWHITE.svg" alt="PLUSWHITE" width={24} height={24} />}
+                                leftIcon={<Image src="/cms/assets/icon/stc/PLUSWHITE.svg" alt="PLUSWHITE" width={24} height={24} unoptimized />}
                             >
                                 신규입력
                             </Button>

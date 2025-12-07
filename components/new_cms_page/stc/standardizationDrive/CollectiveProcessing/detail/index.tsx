@@ -15,6 +15,7 @@ const TITLE = `의견수렴처리`;
 export default function CollectiveProcessingDetail() {
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedChoanNo, setSelectedChoanNo] = useState<string | null>(null);
 
     const searchParams = useSearchParams();
     const ideaNo = searchParams.get('ideaNo');
@@ -43,22 +44,24 @@ export default function CollectiveProcessingDetail() {
     const onClickRowSelectButton = (id: string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]));
     };
-    const onOpenModal = () => {
+    const onOpenModal = (choanNo: string) => {
+        setSelectedChoanNo(choanNo);
         setIsModalOpen(true);
     };
-
-
 
     const mockDataWithId = (collectFeedbackDetail?.choanList ?? []).map((item, idx) => ({
         ...item,
         id: item.rn,
         num: item.taskNo,
-        opinionButton: { text: `${item.ideaCnt}건`, onClick: onOpenModal },
+        opinionButton: { text: `${item.ideaCnt}건`, onClick: () => onOpenModal(item.choanNo) },
         standardName: item.taskName,
         org: item.dealingName,
         contacter: item.userName,
         status: item.dealingName,
-        register: { url: `/stc/standardizationDrive/collectiveProcessing/detail/detailRegister` },
+        register: {
+            pathname: `/apps/STC/standardizationDrive/collectiveProcessing/detail/detailRegister`,
+            query: { ideaNo, choanNo: item.choanNo }
+        },
 
     }));
 
@@ -80,7 +83,7 @@ export default function CollectiveProcessingDetail() {
                 />
                 <BottomSection />
             </PageContentInnerContainer>
-            {isModalOpen && <OpinionListModal onClose={setIsModalOpen} />}
+            {isModalOpen && <OpinionListModal onClose={setIsModalOpen} ideaNo={ideaNo || ''} choanNo={selectedChoanNo || ''} />}
         </>
     );
 }

@@ -56,7 +56,7 @@ const MemberApplicationList = () => {
             pk: string,
             yn: 'Y' | 'N' | 'D'
         }) => {
-            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/committee/committee-approval/save`;
+            const apiUrl = `/api/v1/stc/cms/committee/committee-approval/save`;
             const response = await axios.post(apiUrl, data)
             return response.data;
 

@@ -9,6 +9,20 @@ import { useMutation } from '@tanstack/react-query';
 
 const TITLE = ` 연락책임자`;
 
+interface MemberData {
+    rn?: number;
+    totalCnt?: number;
+    peCode: string;
+    perKorName: string;
+    comKorName: string;
+    dept: string;
+    position: string;
+    tel: string | null;
+    address: string;
+    email: string;
+    note: string | null;
+}
+
 interface Props {
     pk: string;
     proposeNo: string;
@@ -16,7 +30,7 @@ interface Props {
 }
 export default function ContactOfficerSection({ pk, proposeNo, proposalDetail }: Props) {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [data, setData] = useState(`성명 (표출)`);
+    const [selectedMember, setSelectedMember] = useState<MemberData | null>(null);
 
     const { mutateAsync: resetPinMutation } = useMutation({
         mutationFn: async (data: any) => {
@@ -46,43 +60,45 @@ export default function ContactOfficerSection({ pk, proposeNo, proposalDetail }:
 
 
     useEffect(() => {
-        setIsModalOpen(false);
-    }, [data]);
+        if (selectedMember) {
+            setIsModalOpen(false);
+        }
+    }, [selectedMember]);
 
 
 
     const TABLE_DATA = [
         {
             title: { width: 'w-[210px]', title: `성명` },
-            content: <DataContent>{proposalDetail?.proposeMan} (표출)</DataContent>,
+            content: <DataContent>{selectedMember ? selectedMember.perKorName : `${proposalDetail?.proposeMan || ''} (표출)`}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `소속명` },
-            content: <DataContent>{proposalDetail?.commitCodeSub} (표출)</DataContent>,
+            content: <DataContent>{selectedMember ? selectedMember.comKorName : `${proposalDetail?.commitCodeSub || ''} (표출)`}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `부서` },
-            content: <DataContent>{proposalDetail?.proposeDept} (표출) </DataContent>,
+            content: <DataContent>{selectedMember ? selectedMember.dept : `${proposalDetail?.proposeDept || ''} (표출)`}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `직위` },
-            content: <DataContent>{proposalDetail?.proposePosition} (표출)</DataContent>,
+            content: <DataContent>{selectedMember ? selectedMember.position : `${proposalDetail?.proposePosition || ''} (표출)`}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `연락처` },
-            content: <DataContent>{proposalDetail?.proposeTel}</DataContent>,
+            content: <DataContent>{selectedMember ? (selectedMember.tel || '') : (proposalDetail?.proposeTel || '')}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `이메일` },
-            content: <DataContent>{proposalDetail?.proposeEmail}</DataContent>,
+            content: <DataContent>{selectedMember ? (selectedMember.email || '') : (proposalDetail?.proposeEmail || '')}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `주소` },
-            content: <DataContent>{proposalDetail?.proposeAddress}</DataContent>,
+            content: <DataContent>{selectedMember ? (selectedMember.address || '') : (proposalDetail?.proposeAddress || '')}</DataContent>,
         },
         {
             title: { width: 'w-[210px]', title: `비고` },
-            content: <DataContent>..</DataContent>,
+            content: <DataContent>{selectedMember ? (selectedMember.note || '') : '..'}</DataContent>,
         },
         {
             title: {
@@ -159,7 +175,7 @@ export default function ContactOfficerSection({ pk, proposeNo, proposalDetail }:
                 {TITLE}
             </SectionTitle>
             <TitleLeftTable data={TABLE_DATA} />
-            {isModalOpen && <SearchMemberModal onClose={setIsModalOpen} setData={setData} />}
+            {isModalOpen && <SearchMemberModal onClose={setIsModalOpen} setData={setSelectedMember} />}
         </div>
     );
 }

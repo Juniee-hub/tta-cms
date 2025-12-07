@@ -48,11 +48,11 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                     </h3>
                     <div className="flex items-center gap-[10px]">
                         <Button width="w-[188px]" fontWeight="bold" variant="default" onClick={onClickUploadExcelButton}>
-                            <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                            <Image src="/cms/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} unoptimized />
                             검토결과 엑셀 업로드
                         </Button>
                         <Button width="w-[120px]" fontWeight="bold" variant="default" onClick={onClickSaveExcelButton}>
-                            <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                            <Image src="/cms/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} unoptimized />
                             엑셀 저장
                         </Button>
                     </div>

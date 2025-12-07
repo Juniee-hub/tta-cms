@@ -3,7 +3,11 @@ import { SingleFileInput } from '@/components/new_cms/stc/input';
 import { SectionTitle } from '@/components/new_cms/stc/text';
 import Input from '@/components/ui/new-cms/Input';
 
-export default function SideTableSection() {
+interface Props {
+    iprPromiseDetail?: any;
+}
+
+export default function SideTableSection({ iprPromiseDetail }: Props) {
     const TITLE = `과제채택(2024-04-12)`;
     const styles = { ctn: `w-[508px] h-auto self-start  flex flex-col bg-white p-5 rounded-[10px] shadow-lg` };
 

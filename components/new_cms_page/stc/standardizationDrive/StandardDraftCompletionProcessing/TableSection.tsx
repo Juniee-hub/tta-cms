@@ -62,7 +62,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                                 isSelected={selectedRows.includes(String(data.id))}
                                 onSelect={(id: string | number) => onClickRowSelectButton(id.toString())}
                                 columns={columns}
-                                redirectUrl={`/stc/standardizationDrive/standardDraftCompletionProcessing/detail?choanNo=${data.choanNo}`}
+                                redirectUrl={`/apps/STC/standardizationDrive/standardDraftCompletionProcessing/detail?choanNo=${data.choanNo}`}
                             />
                         );
                     })}

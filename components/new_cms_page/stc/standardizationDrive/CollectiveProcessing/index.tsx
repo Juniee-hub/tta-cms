@@ -47,18 +47,70 @@ const CollectiveProcessing = () => {
 
     const { mutateAsync: downloadExcel } = useMutation({
         mutationFn: async () => {
-            let search: undefined | string = undefined;
+            let search: string = "10: 제안번호, 20: 표준종류, 30: 제안표준명, 40: 관련 표준화위원회, 50: 제안자명, 60: 처리단계";
             if (searchState.cate !== '전체' && searchState.cate !== '선택') {
-                search = DROPDOWN_ITEMS.findIndex((item) => item === searchState.cate) * 10 + ''
+                const searchIndex = DROPDOWN_ITEMS.findIndex((item) => item === searchState.cate);
+                if (searchIndex > 0) {
+                    search = (searchIndex * 10).toString();
+                }
             }
 
-            const response = axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/collect-feedback/list/excel`, {
-                pageSize,
-                currentPage,
-                search,
-                data: searchState.searchValue
-            })
-            return (await response).data;
+            const response = await axios.post(
+                `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/collect-feedback/list/excel`,
+                {
+                    pageSize,
+                    currentPage,
+                    search,
+                    data: searchState.searchValue || "",
+                    by: "desc,desc,desc,desc,desc,desc,desc",
+                    order: "m.propose_no,y.std_section,m.propose_name,m.entry_date,m.commit_code_sub,m.entry_name,di.dealing_name"
+                },
+                {
+                    responseType: 'blob',
+                }
+            );
+
+            // Content-Disposition 헤더에서 파일명 추출
+            const contentDisposition = response.headers['content-disposition'];
+            let fileName = `의견수렴처리_${new Date().toISOString().split('T')[0]}.xlsx`;
+
+            if (contentDisposition) {
+                // filename*=UTF-8'' 형식 처리
+                if (contentDisposition.includes("filename*=UTF-8''")) {
+                    fileName = contentDisposition
+                        .split("filename*=UTF-8''")[1]
+                        .replace(/"/g, '');
+                }
+                // filename= 형식 처리
+                else {
+                    const matches = /filename=([^;]+)/.exec(contentDisposition);
+                    if (matches?.[1]) {
+                        fileName = matches[1].replace(/"/g, '');
+                    }
+                }
+                // URL 디코딩
+                fileName = decodeURIComponent(fileName);
+            }
+
+            // Blob 생성 및 다운로드
+            const blob = new Blob([response.data], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+
+            return response.data;
+        },
+        onError: (error) => {
+            console.error('엑셀 다운로드 실패:', error);
+            alert('엑셀 다운로드에 실패했습니다.');
         }
     })
 
@@ -80,7 +132,7 @@ const CollectiveProcessing = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/collectiveProcessing?page=${pageNumber}`);
+        router.push(`/apps/STC/standardizationDrive/collectiveProcessing?page=${pageNumber}`);
     };
 
     const {

@@ -2,18 +2,36 @@ import React, { SetStateAction } from 'react';
 import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '../table';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
 
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
+    ideaNo: string;
+    choanNo: string;
 }
 
-export default function OpinionListModal({ onClose }: Props) {
-    const fakeFile = {
-        name: 'example.pdf',
-        url: 'https://example.com/files/example.pdf',
-        type: 'application/pdf',
-        size: 1024,
-    };
+export default function OpinionListModal({ onClose, ideaNo, choanNo }: Props) {
+    const {
+        data: opinionList,
+        isLoading,
+    } = useQuery({
+        queryKey: ['standard', 'collect-feedback', 'dtl', 'idea-write', 'list', ideaNo, choanNo],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/collect-feedback/dtl/idea-write/list`;
+            const response = await axios.post(apiUrl, {
+                ideaNo,
+                choanNo
+            }, {
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8'
+                }
+            });
+
+            return response.data.body || [];
+        },
+        enabled: !!ideaNo && !!choanNo
+    });
 
     const columns = [
         { key: 'id', label: 'No', width: 'w-[100px]', className: `text-center` },
@@ -23,28 +41,37 @@ export default function OpinionListModal({ onClose }: Props) {
         { key: 'fileDownload', label: '관련파일', width: 'w-[100px]', className: `text-center` },
     ];
 
-    const mockData = [
-        {
-            name: '홍길동',
-            //TODO: 의견 상세페이지 링크 교체
-            linkText: { link: `/의견상세페이지`, data: '의견항목 명' },
-            date: 'YYYY-MM-DD',
-            fileDownload: { file: fakeFile },
-        },
-        {
-            name: '홍길동',
-            linkText: { link: `/의견상세페이지`, data: '의견항목 명' },
-            date: 'YYYY-MM-DD',
-            fileDownload: { file: fakeFile },
-        },
-    ];
-
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
+    // API 응답 데이터를 테이블 형식에 맞게 변환
+    const formattedData = (opinionList || []).map((item: any, idx: number) => ({
+        id: String(idx + 1).padStart(2, '0'),
+        name: item.userName || item.submitter || item.name || '',
+        linkText: { link: `/의견상세페이지`, data: item.subject || item.opinionItem || item.opinionContent || '의견항목 명' },
+        date: item.regDate || item.registerDate || item.date || 'YYYY-MM-DD',
+        fileDownload: item.fileUrl || item.fileName ? {
+            file: {
+                name: item.fileName || 'file.pdf',
+                url: item.fileUrl || ''
+            }
+        } : undefined,
     }));
 
     const Content = () => {
+        if (isLoading) {
+            return (
+                <div className="flex justify-center items-center py-8">
+                    <div>로딩 중...</div>
+                </div>
+            );
+        }
+
+        if (!formattedData || formattedData.length === 0) {
+            return (
+                <div className="flex justify-center items-center py-8">
+                    <div>의견 제출 내역이 없습니다.</div>
+                </div>
+            );
+        }
+
         return (
             <div className="flex flex-col gap-[24px]">
                 <table className="w-full table-fixed">
@@ -58,7 +85,7 @@ export default function OpinionListModal({ onClose }: Props) {
                         </tr>
                     </thead>
                     <tbody>
-                        {mockDataWithId.map((data, idx) => {
+                        {formattedData.map((data, idx) => {
                             return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
                         })}
                     </tbody>

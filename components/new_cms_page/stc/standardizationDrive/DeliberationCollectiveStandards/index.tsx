@@ -78,11 +78,11 @@ const DeliberationCollectiveStandards = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/deliberationCollectiveStandards?page=${pageNumber}`);
+        router.push(`/apps/STC/standardizationDrive/deliberationCollectiveStandards?page=${pageNumber}`);
     };
 
     function onMoveDetail() {
-        router.push('/stc/standardizationDrive/deliberationCollectiveStandards/detail');
+        router.push('/apps/STC/standardizationDrive/deliberationCollectiveStandards/detail');
     }
 
     const {

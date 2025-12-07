@@ -39,7 +39,7 @@ export default function BottomSection() {
     });
 
     const onClickListButton = () => {
-        router.push('/stc/standardizationDrive/standardDraftAdoptionProcessing');
+        router.push('/apps/STC/standardizationDrive/standardDraftAdoptionProcessing');
     };
     const onOpenHistoryModal = () => {
         setIsHistoryModalOpen(true);

@@ -24,6 +24,14 @@ export default function Modify() {
             });
 
             return response.data.body;
+        },
+        select: (data) => {
+            if (!data) return null;
+            return {
+                ...data,
+                peCode: data.peCode || data.writerId || data.writer_id || data.authorId || data.author_id,
+                name: data.name || data.writerName || data.writer_name || data.authorName || data.author_name,
+            };
         }
     })
 

@@ -1,14 +1,12 @@
 'use client';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table/index';
 
-export default function MainTableSection() {
-    const fakeFile = {
-        name: 'example.pdf',
-        url: 'https://example.com/files/example.pdf',
-        type: 'application/pdf',
-        size: 1024,
-    };
+interface Props {
+    choanData?: any;
+    isLoading?: boolean;
+}
 
+export default function MainTableSection({ choanData, isLoading }: Props) {
     const columns = [
         { key: 'num', label: '초안번호', width: 'w-full', className: `text-center` },
         { key: 'contacter', label: '연락책임자', width: 'w-full', className: `text-center` },
@@ -17,18 +15,34 @@ export default function MainTableSection() {
         { key: 'fileDownload', label: '관련파일', width: 'w-full', className: `text-center` },
     ];
 
-    const mockData = [
+    const tableData = choanData ? [
         {
             id: 1,
-            num: '00000000',
-            contacter: `홍길동`,
-            standardName: `제안표준명 00`,
-            org: `관련위원회`,
-            fileDownload: { file: fakeFile },
+            num: choanData.taskNo || choanData.choanNo || '',
+            contacter: choanData.userName || '',
+            standardName: choanData.taskName || '',
+            org: choanData.dealingName || '',
+            fileDownload: choanData.fileUrl || choanData.fileName ? {
+                file: {
+                    name: choanData.fileName || 'file.pdf',
+                    url: choanData.fileUrl || ''
+                }
+            } : undefined,
         },
-    ];
+    ] : [];
 
     const styles = { ctn: `w-[750px] shrink-0`, tableBorder: `border-t-[1px] border-t-[#131416]` };
+
+    if (isLoading) {
+        return (
+            <div className={styles.ctn}>
+                <div className="flex justify-center items-center py-8">
+                    <div>로딩 중...</div>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className={styles.ctn}>
             <div className={styles.tableBorder}>
@@ -45,9 +59,17 @@ export default function MainTableSection() {
                         </tr>
                     </thead>
                     <tbody>
-                        {mockData.map((data, idx) => {
-                            return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
-                        })}
+                        {tableData.length > 0 ? (
+                            tableData.map((data, idx) => {
+                                return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                            })
+                        ) : (
+                            <tr>
+                                <td colSpan={columns.length} className="text-center py-8">
+                                    데이터가 없습니다.
+                                </td>
+                            </tr>
+                        )}
                     </tbody>
                 </table>
             </div>

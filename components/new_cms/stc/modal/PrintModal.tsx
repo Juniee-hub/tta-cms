@@ -243,7 +243,7 @@ export default function PrintModal({ onClose, printData }: Props) {
                     <div className={cn(styles.bottom.logo.ctn)}>
                         <p className={cn(styles.bottom.logo.date)}>{CONTENT.bottom.logo.date}</p>
                         <div className={cn(styles.bottom.logo.innerCtn)}>
-                            <Image src="/assets/images/stc/print-logo.png" alt="print-logo" width={350} height={44} />
+                            <Image src="/cms/assets/images/stc/print-logo.png" alt="print-logo" width={350} height={44} unoptimized />
                             <p className={cn(styles.bottom.logo.to)}>{CONTENT.bottom.logo.to}</p>
                         </div>
                     </div>

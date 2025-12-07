@@ -80,7 +80,7 @@ const NoticeRecognition = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/iprProcessing/noticeRecognition?page=${pageNumber}`);
+        router.push(`/apps/STC/iprProcessing/noticeRecognition?page=${pageNumber}`);
     };
 
     // table api 호출

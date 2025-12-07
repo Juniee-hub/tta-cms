@@ -91,7 +91,7 @@ const StandardDraftAdoptionProcessing = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/standardDraftAdoptionProcessing?page=${pageNumber}`);
+        router.push(`/apps/STC/standardizationDrive/standardDraftAdoptionProcessing?page=${pageNumber}`);
     };
 
     const choanUpdate = async (code: ChoanUpdateStatusCode) => {

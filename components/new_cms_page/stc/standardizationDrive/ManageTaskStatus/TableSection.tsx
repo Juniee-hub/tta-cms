@@ -49,7 +49,7 @@ const TableSection = ({ mockData, onDownloadExcel, totalCount }: Props) => {
                                 onClickSaveExcelButton();
                             }}
                         >
-                            <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                            <Image src="/cms/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} unoptimized />
                             엑셀 저장
                         </Button>
                         <Button
@@ -60,7 +60,7 @@ const TableSection = ({ mockData, onDownloadExcel, totalCount }: Props) => {
                                 onClickResortButton();
                             }}
                         >
-                            <Image src="/assets/icon/stc/RESET.svg" alt="RESET" width={18} height={18} style={{ height: 'auto' }} />
+                            <Image src="/cms/assets/icon/stc/RESET.svg" alt="RESET" width={18} height={18} style={{ height: 'auto' }} unoptimized />
                             재정렬
                         </Button>
                     </div>
@@ -79,7 +79,7 @@ const TableSection = ({ mockData, onDownloadExcel, totalCount }: Props) => {
                     </thead>
                     <tbody>
                         {mockData.map((data, idx) => {
-                            return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} onClick={data?.onClick} redirectUrl={`/stc/standardizationDrive/manageTaskStatus/detail?choanNo=${data.choanNo}&taskNo=${data.taskNo}`} />;
+                            return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} onClick={data?.onClick} redirectUrl={`/apps/STC/standardizationDrive/manageTaskStatus/detail?choanNo=${data.choanNo}&taskNo=${data.taskNo}`} />;
                         })}
                     </tbody>
                 </table>

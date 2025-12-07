@@ -59,7 +59,7 @@ const DealingTaskAdoption = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/standardizationDrive/dealingTaskAdoption?page=${pageNumber}`);
+        router.push(`/apps/STC/standardizationDrive/dealingTaskAdoption?page=${pageNumber}`);
     };
 
     const {

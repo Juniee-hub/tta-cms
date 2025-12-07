@@ -80,7 +80,7 @@ const WrittenCommitment = () => {
     };
 
     const onPageChange = (pageNumber: number) => {
-        router.push(`/stc/iprProcessing/writtenCommitment?page=${pageNumber}`);
+        router.push(`/apps/STC/iprProcessing/writtenCommitment?page=${pageNumber}`);
     };
 
     // table api 호출
@@ -92,7 +92,7 @@ const WrittenCommitment = () => {
         queryKey: ['standard', 'ipr', 'promise', 'list', currentPage, searchParamsState.search, searchParamsState.data],
         queryFn: async () => {
 
-            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/ipr/promise/list`;
+            const apiUrl = `/api/v1/stc/cms/standard/ipr/promise/list`;
             const response = await axios.post(apiUrl, {
                 pageSize,
                 currentPage,

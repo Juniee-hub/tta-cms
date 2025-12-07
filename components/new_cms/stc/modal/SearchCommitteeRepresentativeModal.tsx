@@ -1,8 +1,12 @@
-import React, { SetStateAction } from 'react';
+'use client';
+import React, { SetStateAction, useState } from 'react';
 import Modal from './Modal';
 import Button from '@/components/ui/new-cms/Button';
 import { TitleTopHeadTableCell, TitleTopTableRowCell } from '@/components/new_cms/stc/table';
 import Input from '@/components/ui/new-cms/Input';
+import { useQuery } from '@tanstack/react-query';
+import axios from '@/lib/axios';
+import LoadingDialog from '@/components/common/form/Loading';
 
 interface Props {
     targetKey: string | null;
@@ -10,7 +14,62 @@ interface Props {
     onSelect: (representative: string) => void;
 }
 
+interface MemberData {
+    rn?: number;
+    totalCnt?: number;
+    peCode: string;
+    perKorName: string;
+    comKorName: string;
+    dept: string;
+    position: string;
+    tel: string | null;
+    address: string;
+    email: string;
+    note: string | null;
+    pk?: string;
+}
+
 export default function SearchCommitteeRepresentativeModal({ onClose, onSelect }: Props) {
+    const [currentPage, setCurrentPage] = useState(1);
+    const [searchKeyword, setSearchKeyword] = useState('');
+    const [searchValue, setSearchValue] = useState('');
+
+    const pageSize = 10;
+
+    const {
+        data: members = [],
+        isLoading,
+        refetch,
+    } = useQuery({
+        queryKey: ['committee', 'memberSearch', pageSize, currentPage, searchKeyword],
+        queryFn: async () => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/dtl/desc/print/memberSearch`;
+            const response = await axios.post(apiUrl, {
+                pageSize,
+                currentPage,
+                searchKeyword: searchKeyword || undefined,
+            });
+
+            return response.data.body;
+        },
+        select: (data) => {
+            const list = data?.list || [];
+            return list.map((item: any) => ({
+                ...item,
+                clickableBlue: {
+                    text: item.perKorName || item.name || '',
+                    onClick: () => {
+                        onSelect(item.perKorName || item.name || '');
+                    },
+                },
+                직책: item.position || item.dept || '',
+                'E-mail': item.email || '',
+                연락처: item.tel || '',
+                id: item.pk || item.peCode || item.id,
+            }));
+        },
+    });
+
     const columns = [
         { key: 'clickableBlue', label: '성명', width: 'w-[120px]', className: `text-center` },
         { key: '직책', label: '직책', width: 'w-[160px]', className: `text-center` },
@@ -18,134 +77,33 @@ export default function SearchCommitteeRepresentativeModal({ onClose, onSelect }
         { key: '연락처', label: '연락처', width: 'w-[190px]', className: `text-center` },
     ];
 
-    const mockData = [
-        {
-            clickableBlue: {
-                text: '홍길동',
-                onClick: () => {
-                    onSelect('홍길동');
-                },
-            },
-            직책: `직책명`,
-            'E-mail': `email@email.com`,
-            연락처: `000-0000-0000`,
-        },
-        {
-            clickableBlue: {
-                text: '홍길동',
-                onClick: () => {
-                    onSelect('홍길동');
-                },
-            },
-            직책: `직책명`,
-            'E-mail': `email@email.com`,
-            연락처: `000-0000-0000`,
-        },
-        {
-            clickableBlue: {
-                text: '홍길동',
-                onClick: () => {
-                    onSelect('홍길동');
-                },
-            },
-            직책: `직책명`,
-            'E-mail': `email@email.com`,
-            연락처: `000-0000-0000`,
-        },
-        {
-            clickableBlue: {
-                text: '홍길동',
-                onClick: () => {
-                    onSelect('홍길동');
-                },
-            },
-            직책: `직책명`,
-            'E-mail': `email@email.com`,
-            연락처: `000-0000-0000`,
-        },
-        {
-            clickableBlue: {
-                text: '홍길동',
-                onClick: () => {
-                    onSelect('홍길동');
-                },
-            },
-            직책: `직책명`,
-            'E-mail': `email@email.com`,
-            연락처: `000-0000-0000`,
-        },
-        {
-            clickableBlue: {
-                text: '홍길동',
-                onClick: () => {
-                    onSelect('홍길동');
-                },
-            },
-            직책: `직책명`,
-            'E-mail': `email@email.com`,
-            연락처: `000-0000-0000`,
-        },
-        {
-            clickableBlue: {
-                text: '홍길동',
-                onClick: () => {
-                    onSelect('홍길동');
-                },
-            },
-            직책: `직책명`,
-            'E-mail': `email@email.com`,
-            연락처: `000-0000-0000`,
-        },
-        {
-            clickableBlue: {
-                text: '홍길동',
-                onClick: () => {
-                    onSelect('홍길동');
-                },
-            },
-            직책: `직책명`,
-            'E-mail': `email@email.com`,
-            연락처: `000-0000-0000`,
-        },
-        {
-            clickableBlue: {
-                text: '홍길동',
-                onClick: () => {
-                    onSelect('홍길동');
-                },
-            },
-            직책: `직책명`,
-            'E-mail': `email@email.com`,
-            연락처: `000-0000-0000`,
-        },
-        {
-            clickableBlue: {
-                text: '홍길동',
-                onClick: () => {
-                    onSelect('홍길동');
-                },
-            },
-            직책: `직책명`,
-            'E-mail': `email@email.com`,
-            연락처: `000-0000-0000`,
-        },
-    ];
-
-    const mockDataWithId = mockData.map((item, idx) => ({
-        ...item,
-        id: '0' + idx,
-    }));
-
     const handleSubmit = () => {
-        //TODO: 검색 이벤트 추가
+        setCurrentPage(1);
+        setSearchKeyword(searchValue);
+        refetch();
     };
 
     const Content = () => {
+        if (isLoading) {
+            return <LoadingDialog isLoading={true} />;
+        }
+
         return (
             <div className="flex flex-col gap-[24px]">
                 <div className="flex items-center gap-[12px] self-stretch bg-[#ecf2fe] px-[34px] py-4">
                     <div className="flex h-[44px] w-full items-center gap-2.5">
-                        <Input placeholder="검색어를 입력해주세요." name="검색어" />
+                        <input
+                            type="text"
+                            value={searchValue}
+                            onChange={(e) => setSearchValue(e.target.value)}
+                            placeholder="검색어를 입력해주세요."
+                            className="flex w-[342px] items-start self-stretch rounded-[5px] border border-[#CDD1D9] bg-white p-[10.5px_20px] text-[15px] font-medium text-[#8A949E] focus:outline-none focus:ring-0"
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    handleSubmit();
+                                }
+                            }}
+                        />
                         <Button width="w-[120px]" fontWeight="bold" variant="navy" onClick={handleSubmit}>
                             검색
                         </Button>
@@ -162,9 +120,17 @@ export default function SearchCommitteeRepresentativeModal({ onClose, onSelect }
                         </tr>
                     </thead>
                     <tbody>
-                        {mockDataWithId.map((data, idx) => {
-                            return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
-                        })}
+                        {members.length === 0 ? (
+                            <tr>
+                                <td colSpan={columns.length} className="h-40 text-center text-gray-500">
+                                    검색 결과가 없습니다.
+                                </td>
+                            </tr>
+                        ) : (
+                            members.map((data, idx) => {
+                                return <TitleTopTableRowCell key={data.id + idx} data={data} columns={columns} />;
+                            })
+                        )}
                     </tbody>
                 </table>
             </div>

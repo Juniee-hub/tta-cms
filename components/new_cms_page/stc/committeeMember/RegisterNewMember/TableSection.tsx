@@ -7,16 +7,35 @@ import Button from '@/components/ui/new-cms/Button';
 import { RadioInput, SingleFileInput } from '@/components/new_cms/stc/input';
 import { RowContainer, TitleLeftTable } from '@/components/new_cms/stc/table';
 import { SectionTitle } from '@/components/new_cms/stc/text';
+import { useDaumPostcodePopup } from 'react-daum-postcode';
 
 export default function TableSection() {
     const DROPDOWN_ITEMS = ['소속업체명'];
     const [name, setName] = useState('홍길동');
     const [email, setEmail] = useState('email@email.com');
     const [orgName, setOrgName] = useState(``);
+    const [postalCode, setPostalCode] = useState('');
+    const [address, setAddress] = useState('');
 
     function onChangeDropdownLabel(label: string, value: string): string {
         return value === `` ? label : value;
     }
+
+    // 우편번호 검색
+    const postCodeOpen = useDaumPostcodePopup();
+    const handlePostCodeComplete = (data: any) => {
+        let fullAddress = data.address;
+        let extraAddress = '';
+
+        if (data.addressType === 'R') {
+            if (data.bname !== '') extraAddress += data.bname;
+            if (data.buildingName !== '') extraAddress += extraAddress !== '' ? `, ${data.buildingName}` : data.buildingName;
+            fullAddress += extraAddress !== '' ? ` (${extraAddress})` : '';
+        }
+        setPostalCode(data.zonecode);
+        setAddress(fullAddress);
+    };
+    const onSearchPostalCode = () => postCodeOpen({ onComplete: handlePostCodeComplete });
     const table_data = [
         {
             title: { width: 'w-[210px]', title: `위원종류`, className: `font-semibold`, isRedSub: true },
@@ -97,8 +116,8 @@ export default function TableSection() {
             title: { width: 'w-[210px]', title: `우편번호`, className: `font-semibold`, isRedSub: true },
             content: (
                 <div className="flex items-center gap-2.5">
-                    <Input name="우편번호" className="max-w-[400px]" />
-                    <Button width="w-[148px]" variant="navy" fontWeight="bold">
+                    <Input name="우편번호" className="max-w-[400px]" value={postalCode} onChange={(e) => setPostalCode(e.currentTarget.value)} readOnly />
+                    <Button width="w-[148px]" variant="navy" fontWeight="bold" onClick={onSearchPostalCode}>
                         우편번호검색
                     </Button>
                 </div>
@@ -106,7 +125,7 @@ export default function TableSection() {
         },
         {
             title: { width: 'w-[210px]', title: `주소`, className: `font-semibold`, isRedSub: true },
-            content: <Input name="주소" />,
+            content: <Input name="주소" value={address} onChange={(e) => setAddress(e.currentTarget.value)} />,
         },
         {
             title: { width: 'w-[210px]', title: `위원회 활동 이력`, className: `font-semibold`, isRedSub: true },

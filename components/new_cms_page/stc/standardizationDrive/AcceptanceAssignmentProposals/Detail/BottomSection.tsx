@@ -112,7 +112,7 @@ export default function BottomSection() {
     }
 
     const onClickListButton = () => {
-        router.push('/stc/standardizationDrive/acceptanceAssignmentProposals');
+        router.push('/apps/STC/standardizationDrive/acceptanceAssignmentProposals');
     };
 
     const onClickAddRequestButton = () => {

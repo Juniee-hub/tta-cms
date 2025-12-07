@@ -44,7 +44,7 @@ const TableSection = ({ mockData, ids, selectedRows, onClickRowSelectButton, onC
                             onClickSaveExcelButton();
                         }}
                     >
-                        <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                        <Image src="/cms/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} unoptimized />
                         엑셀 저장
                     </Button>
                 </div>

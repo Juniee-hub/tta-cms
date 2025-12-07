@@ -6,18 +6,18 @@ import { BottomContainer } from '@/components/new_cms/stc/container';
 export default function BottomSection() {
     const router = useRouter();
     function onClickListButton() {
-        router.push('/stc/dataYard/documentForm');
+        router.push('/apps/STC/dataYard/documentForm');
     }
     function onClickModifyButton() {
         if (window.confirm('수정 하시겠습니까?')) {
             //TODO: 수정 이벤트 추가
-            router.push('/stc/dataYard/documentForm');
+            router.push('/apps/STC/dataYard/documentForm');
         }
     }
     function onClickDeleteButton() {
         if (window.confirm('삭제 하시겠습니까?')) {
             //TODO: 삭제 이벤트 추가
-            router.push('/stc/dataYard/documentForm');
+            router.push('/apps/STC/dataYard/documentForm');
         }
     }
     return (

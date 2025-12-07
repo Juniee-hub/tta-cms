@@ -109,7 +109,7 @@ export default function TaskTableSection() {
                     </SectionTitle>
                     <div className="flex items-center gap-[10px]">
                         <Button width="w-[186px]" fontWeight="bold" variant="default" onClick={onClickUploadAllButton}>
-                            <Image src="/assets/icon/stc/PLUSBLUE.svg" alt="PLUSBLUE" width={18} height={18} />
+                            <Image src="/cms/assets/icon/stc/PLUSBLUE.svg" alt="PLUSBLUE" width={18} height={18} unoptimized />
                             표준번호 일괄 업로드
                         </Button>
                         <Button
@@ -120,7 +120,7 @@ export default function TaskTableSection() {
                                 onClickDownloadFormButton();
                             }}
                         >
-                            <Image src="/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} />
+                            <Image src="/cms/assets/icon/stc/EXCEL.svg" alt="EXCEL" width={20} height={20} unoptimized />
                             CSV 양식 다운로드
                         </Button>
                     </div>

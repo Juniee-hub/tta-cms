@@ -1,6 +1,6 @@
 'use client';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Button from '@/components/ui/new-cms/Button';
 import Input from '@/components/ui/new-cms/Input';
@@ -10,8 +10,15 @@ import Dropdown from '@/components/new_cms/common/dropdown/Dropdown';
 import Textarea from '@/components/ui/new-cms/Textarea';
 import { RadioInput } from '@/components/new_cms/stc/input';
 import { TitleLeftTable, RowContainer, DataContent, BlueLabelContent, TitleLeftTableTitleCell, ContentContainer } from '@/components/new_cms/stc/table';
+import { useMutation } from '@tanstack/react-query';
+import axios from '@/lib/axios';
 
-export default function MainTableSection() {
+interface Props {
+    prepareDraftDetail?: any;
+    refetch?: () => void;
+}
+
+export default function MainTableSection({ prepareDraftDetail, refetch }: Props) {
     const params = useSearchParams();
     const TableTop = () => {
         const standardTypeParam = params.get('sort');
@@ -33,18 +40,22 @@ export default function MainTableSection() {
             id: string;
         }
 
-        const [tcCode, setTcCode] = useState(`TC코드`);
-        const [pgCode, setPgCode] = useState(`PG코드`);
-        const [taskKor, setTaskKor] = useState(standardType === '기술규격' ? `` : `지원 제한적 노트 네트워크 기반`);
-        const [taskEng, setTaskEng] = useState(`IPv6 over Constrained Note`);
-        const [draftKor, setDraftKor] = useState(standardType === '기술규격' ? `` : `지원 제한적 노트 네트워크 기반`);
-        const [draftEng, setDraftEng] = useState(`IPv6 over Constrained Note`);
-        const [orgName, setOrgName] = useState(`한국정보통신기술협회`);
-        const [contactName, setContactName] = useState(`홍길동`);
+        const [tcCode, setTcCode] = useState(prepareDraftDetail?.commitCode || `TC코드`);
+        const [pgCode, setPgCode] = useState(prepareDraftDetail?.commitCodeSub || `PG코드`);
+        const [taskKor, setTaskKor] = useState(prepareDraftDetail?.taskName || (standardType === '기술규격' ? `` : `지원 제한적 노트 네트워크 기반`));
+        const [taskEng, setTaskEng] = useState(prepareDraftDetail?.taskNameEng || `IPv6 over Constrained Note`);
+        const [draftKor, setDraftKor] = useState(prepareDraftDetail?.choanName || (standardType === '기술규격' ? `` : `지원 제한적 노트 네트워크 기반`));
+        const [draftEng, setDraftEng] = useState(prepareDraftDetail?.choanNameEng || `IPv6 over Constrained Note`);
+        const [orgName, setOrgName] = useState(prepareDraftDetail?.comName || `한국정보통신기술협회`);
+        const [contactName, setContactName] = useState(prepareDraftDetail?.proposeCapName || prepareDraftDetail?.proposeMan || `홍길동`);
 
         const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now()));
 
-        const [mainEditor, setMainEditor] = useState<MainEditorType>({ name: '홍길동', org: '한국정보통신', email: 'email@email.com' });
+        const [mainEditor, setMainEditor] = useState<MainEditorType>({
+            name: prepareDraftDetail?.maineditorName || '홍길동',
+            org: prepareDraftDetail?.maineditorPosition || '한국정보통신',
+            email: prepareDraftDetail?.maineditorEmail || 'email@email.com'
+        });
         const [editors, setEditors] = useState<EditorType[]>([{ id: newId(), name: '홍길동', org: '한국정보통신', email: 'email@email.com' }]);
 
         const onClickAddEditorButton = () => {
@@ -59,7 +70,7 @@ export default function MainTableSection() {
             setEditors((prev) => prev.map((e) => (e.id === id ? { ...e, [key]: value } : e)));
         };
 
-        const onClickSearchOrgButton = () => {};
+        const onClickSearchOrgButton = () => { };
 
         const APPLICABLE_CLASSIFICATION_RADIO_DATA = [
             { value: '고유표준', label: '고유표준' },
@@ -132,29 +143,29 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `과제번호` },
-                    content: <DataContent>0000-0000</DataContent>,
+                    content: <DataContent>{prepareDraftDetail?.taskNo || '0000-0000'}</DataContent>,
                     contentClassName: `max-w-[167px] min-w-[167px]`,
                 },
                 {
                     title: { width: 'w-[167px]', title: `초안번호` },
-                    content: <DataContent>0000-0000-00</DataContent>,
+                    content: <DataContent>{prepareDraftDetail?.choanNo || '0000-0000-00'}</DataContent>,
                     contentClassName: `max-w-[167px] min-w-[167px]`,
                 },
                 {
                     title: { width: 'w-[167px]', title: `제안번호` },
-                    content: <DataContent>0000-A0000</DataContent>,
+                    content: <DataContent>{prepareDraftDetail?.proposeNo || '0000-A0000'}</DataContent>,
                     contentClassName: `max-w-[167px] min-w-[167px]`,
                 },
             ],
             [
                 {
                     title: { width: 'w-[210px]', title: `등록일자` },
-                    content: <DataContent>YYYY-MM-DD</DataContent>,
+                    content: <DataContent>{prepareDraftDetail?.entryDate ? prepareDraftDetail.entryDate.split(' ')[0] : 'YYYY-MM-DD'}</DataContent>,
                     contentClassName: `w-[502.8px]`,
                 },
                 {
                     title: { width: 'w-[167px]', title: `등록자` },
-                    content: <DataContent>홍길동</DataContent>,
+                    content: <DataContent>{prepareDraftDetail?.entryName || '홍길동'}</DataContent>,
                     rowClassName: `w-auto`,
                     contentClassName: `max-w-[167px] min-w-[167px]`,
                 },
@@ -203,11 +214,11 @@ export default function MainTableSection() {
             [
                 {
                     title: { width: 'w-[210px]', title: `처리단계` },
-                    content: <DataContent>초안작성중</DataContent>,
+                    content: <DataContent>{prepareDraftDetail?.dealingName || '초안작성중'}</DataContent>,
                 },
                 {
                     title: { width: 'w-[210px]', title: `처리일` },
-                    content: <DataContent>YYYY-MM-DD</DataContent>,
+                    content: <DataContent>{prepareDraftDetail?.choanDealingDate ? prepareDraftDetail.choanDealingDate.split(' ')[0] : 'YYYY-MM-DD'}</DataContent>,
                 },
             ],
             [
@@ -458,7 +469,13 @@ export default function MainTableSection() {
             { value: '개정', label: '개정' },
             { value: '폐지', label: '폐지' },
         ];
-        const [status, setStatus] = useState(STATUS_RADIO_DATA[0].value);
+        const getStatusValue = () => {
+            if (prepareDraftDetail?.kindStd === '1') return '제정';
+            if (prepareDraftDetail?.kindStd === '2') return '개정';
+            if (prepareDraftDetail?.kindStd === '3') return '폐지';
+            return STATUS_RADIO_DATA[0].value;
+        };
+        const [status, setStatus] = useState(getStatusValue());
         const onChangeStatus = (value: string) => {
             setStatus(value);
         };
@@ -698,6 +715,74 @@ export default function MainTableSection() {
 
         return <TitleLeftTable data={TABLE_DATA_BOTTOM} variant="gray" className=" border-t-0" />;
     };
+
+    // 저장 API 호출
+    const { mutateAsync: savePrepareDraft } = useMutation({
+        mutationFn: async (saveData: any) => {
+            const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/prepare-draft/save`;
+            const response = await axios.post(apiUrl, saveData);
+            return response.data;
+        },
+        onSuccess: () => {
+            alert('저장되었습니다.');
+            if (refetch) {
+                refetch();
+            }
+        },
+        onError: (error: any) => {
+            console.error('저장 실패:', error);
+            alert('저장에 실패했습니다. 다시 시도해주세요.');
+        }
+    });
+
+    // 저장 이벤트 리스너
+    useEffect(() => {
+        const handleSave = async () => {
+            // 기본 데이터 준비
+            const saveData = {
+                actMode: prepareDraftDetail?.pk ? 'update' : 'insert',
+                choanNo: prepareDraftDetail?.choanNo || '',
+                pk: prepareDraftDetail?.pk || '',
+                taskNo: prepareDraftDetail?.taskNo || '',
+                proposeNo: prepareDraftDetail?.proposeNo || '',
+                commitCode: prepareDraftDetail?.commitCode || '',
+                commitCodeSub: prepareDraftDetail?.commitCodeSub || '',
+                choanName: prepareDraftDetail?.choanName || '',
+                choanNameEng: prepareDraftDetail?.choanNameEng || '',
+                taskName: prepareDraftDetail?.taskName || '',
+                taskNameEng: prepareDraftDetail?.taskNameEng || '',
+                kindStd: prepareDraftDetail?.kindStd || '',
+                choanDealingCode: prepareDraftDetail?.choanDealingCode || '',
+                choanDealingDate: prepareDraftDetail?.choanDealingDate || '',
+                maineditorName: prepareDraftDetail?.maineditorName || '',
+                maineditorPosition: prepareDraftDetail?.maineditorPosition || '',
+                maineditorEmail: prepareDraftDetail?.maineditorEmail || '',
+                subeditorName: prepareDraftDetail?.subeditorName || '',
+                subeditorPosition: prepareDraftDetail?.subeditorPosition || '',
+                subeditorEmail: prepareDraftDetail?.subeditorEmail || '',
+                proposeCapName: prepareDraftDetail?.proposeCapName || prepareDraftDetail?.proposeMan || '',
+                comName: prepareDraftDetail?.comName || '',
+                entryDate: prepareDraftDetail?.entryDate || '',
+                entryName: prepareDraftDetail?.entryName || '',
+                modDate: new Date().toISOString().split('T')[0] + ' 00:00:00',
+                modName: '', // TODO: 현재 사용자 정보
+                history: 'N',
+                // 기타 필드들은 기본값 또는 prepareDraftDetail에서 가져옴
+                ...prepareDraftDetail
+            };
+
+            try {
+                await savePrepareDraft(saveData);
+            } catch (error) {
+                console.error('저장 중 오류:', error);
+            }
+        };
+
+        window.addEventListener('prepareDraftSave', handleSave);
+        return () => {
+            window.removeEventListener('prepareDraftSave', handleSave);
+        };
+    }, [prepareDraftDetail, savePrepareDraft, refetch]);
 
     const styles = { ctn: `w-[1048px]`, tableBorder: `border-t-[1px] border-t-[#131416]` };
     return (

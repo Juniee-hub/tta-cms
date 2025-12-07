@@ -31,7 +31,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, id
     }
     function onClickAdoptedButton() {
         if (selectedRows.length > 0) {
-            router.push('/stc/standardizationDrive/standardAdoptionProcessing/adopt');
+            router.push('/apps/STC/standardizationDrive/standardAdoptionProcessing/adopt');
             //TODO: - 선택된 데이터들의 상태값 표준채택 상태로 변경 및 표준채택 지정을 위한 페이지 이동
         } else {
             window.alert('항목을 선택해주세요');

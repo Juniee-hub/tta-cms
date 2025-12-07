@@ -26,7 +26,7 @@ export default function InfoSection() {
                 <p className={styles.date.data}>YYYY-MM-DD 의장</p>
             </div>
             <div className={styles.to.ctn}>
-                <Image src="/assets/images/stc/print-logo.png" alt="logo" width={240} height={30} />
+                <Image src="/cms/assets/images/stc/print-logo.png" alt="logo" width={240} height={30} unoptimized />
                 <p className={styles.to.text}>{TO}</p>
             </div>
         </div>

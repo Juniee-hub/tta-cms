@@ -36,10 +36,19 @@ export default function TableSection() {
     const { mutateAsync: registerDocumentForm } = useMutation({
         mutationFn: async (data: any) => {
             const formData = new FormData();
-            formData.append('relateFormDtl', JSON.stringify({
+
+            // relateFormDtl에 파일명 정보 포함
+            const relateFormDtlData: any = {
                 ...data,
                 actMode: 'insert'
-            }));
+            };
+
+            // 파일명이 있으면 포함
+            if (data.fileName) {
+                relateFormDtlData.fileName = data.fileName;
+            }
+
+            formData.append('relateFormDtl', JSON.stringify(relateFormDtlData));
 
             if (data.file) {
                 formData.append('file', data.file);
@@ -57,7 +66,7 @@ export default function TableSection() {
     });
 
     function onClickListButton() {
-        router.push('/stc/dataYard/documentForm');
+        router.push('/apps/STC/dataYard/documentForm');
     }
 
     async function onClickRegisterButton() {
@@ -73,7 +82,7 @@ export default function TableSection() {
 
                 alert(response.header.message)
 
-                router.push('/stc/dataYard/documentForm');
+                router.push('/apps/STC/dataYard/documentForm');
             } catch (error) {
                 alert('등록에 실패했습니다.')
             }
