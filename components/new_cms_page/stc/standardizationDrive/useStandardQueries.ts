@@ -26,3 +26,29 @@ export function usePrepareDraftChoanUpdateMutate() {
         }
     })
 }
+
+
+/**
+ * @description 과제제안접수처리 수정/삭제 Mutation
+ */
+
+interface AcceptanceAssignmentProposalsUpdateData {
+    "actMode": "delete" | "update"
+    "proposeNo": string
+    "primarykeyField": string,
+    "dealingName": string
+    "chuchuDate": string
+    "content": string
+    "etcMemo": string
+    "fileName": string
+    "dealingCode": string
+    "userName": string
+}
+export function useAcceptanceAssignmentProposalsUpdateMutate() {
+    return useMutation({
+        mutationFn: async (data: AcceptanceAssignmentProposalsUpdateData) => {
+            const response = axios.post(`${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/dtl/save`, data)
+            return (await response).data;
+        }
+    })
+}

@@ -6,9 +6,10 @@ import Button from '@/components/ui/new-cms/Button';
 interface Props {
     onClose: React.Dispatch<SetStateAction<boolean>>;
     selectedRows: string[];
+    onDelete: () => void
 }
 
-export default function DeleteModal({ onClose, selectedRows }: Props) {
+export default function DeleteModal({ onClose, selectedRows, onDelete }: Props) {
     const styles = {
         text: `font-semibold text-[17px] text-center text-[#1e2124]`,
     };
@@ -20,6 +21,7 @@ export default function DeleteModal({ onClose, selectedRows }: Props) {
     const handleDelete = (selectedRows: string[]) => {
         if (selectedRows.length > 0) {
             //TODO: 선택된 데이터 삭제 이벤트 추가
+            onDelete();
         } else {
             window.alert('항목을 선택해 주세요.');
         }

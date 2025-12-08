@@ -224,11 +224,11 @@ export default function MainTableSection({ prepareDraftDetail, refetch }: Props)
             [
                 {
                     title: { width: 'w-[210px]', title: `대분류` },
-                    content: <Input name="대분류" />,
+                    content: <Input name="대분류" value={prepareDraftDetail?.kind1 || ''} />,
                 },
                 {
                     title: { width: 'w-[210px]', title: `소분류` },
-                    content: <Input name="소분류" />,
+                    content: <Input name="소분류" value={prepareDraftDetail?.kind2 || ''} />,
                 },
             ],
             {

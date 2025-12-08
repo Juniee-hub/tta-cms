@@ -23,7 +23,7 @@ export default function AcceptanceAssignmentProposalsDetail() {
     const {
         data: proposalDetail,
     } = useQuery({
-        queryKey: ['standard-submit-proposal-detail', pk, proposeNo],
+        queryKey: ['standard', 'submit-proposal', 'detail', pk, proposeNo],
         queryFn: async () => {
             const apiUrl = `${process.env.NEXT_PUBLIC_STC_API_URL}/standard/submit-proposal/dtl`;
             const response = await axios.post(apiUrl, {

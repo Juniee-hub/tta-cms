@@ -14,9 +14,10 @@ interface Props {
     ids: string[];
     onClickSelectAllButton: (ids: string[]) => void;
     onClickUnSelectAllButton: () => void;
+    onDelete: () => void
 }
 
-const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, onClickSelectAllButton, onClickUnSelectAllButton, renderCount }: Props) => {
+const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, ids, onClickSelectAllButton, onClickUnSelectAllButton, renderCount, onDelete }: Props) => {
     const router = useRouter();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const onClickDeleteButton = () => {
@@ -74,7 +75,7 @@ const BottomSection = ({ totalCount, currentPage, onPageChange, selectedRows, id
                 }}
             />
 
-            {isModalOpen && <DeleteModal onClose={setIsModalOpen} selectedRows={selectedRows} />}
+            {isModalOpen && <DeleteModal onClose={setIsModalOpen} selectedRows={selectedRows} onDelete={onDelete} />}
         </>
     );
 };

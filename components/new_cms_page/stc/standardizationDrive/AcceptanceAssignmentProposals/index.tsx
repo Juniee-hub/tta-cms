@@ -9,6 +9,7 @@ import BottomSection from './BottomSection';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import axios from '@/lib/axios';
 import LoadingDialog from '@/components/common/form/Loading';
+import { useAcceptanceAssignmentProposalsUpdateMutate } from '../useStandardQueries';
 
 export interface SearchType {
     searchValue: string;
@@ -99,6 +100,8 @@ const AcceptanceAssignmentProposals = () => {
         },
     });
 
+    const { mutateAsync: updateProposalDetail } = useAcceptanceAssignmentProposalsUpdateMutate();
+
 
     const onClickSelectAllButton = (ids: string[]) => {
         setSelectedRows(ids);
@@ -127,6 +130,28 @@ const AcceptanceAssignmentProposals = () => {
     const onPageChange = (pageNumber: number) => {
         router.push(`/apps/STC/standardizationDrive/acceptanceAssignmentProposals?page=${pageNumber}`);
     };
+
+    const onDelete = async () => {
+        const list = (standardSubmitProposalApiResponse ?? []).filter((item) => selectedRows.includes(item.pk)).map((item) => ({
+            "actMode": "delete",
+            "proposeNo": item.proposeNo,
+            "primarykeyField": item.pk,
+            "dealingName": item.dealingName,
+            "chuchuDate": item.chuchuDate,
+            "content": item.content,
+            "etcMemo": item.etcMemo,
+            "fileName": item.fileName,
+            "dealingCode": item.dealingCode,
+            "userName": item.entryName,
+        }))
+
+        await Promise.all(list.map((item) => updateProposalDetail(item)).catch((error) => {
+            window.alert('처리 중 오류가 발생했습니다.');
+            console.error(error);
+            return Promise.reject(error);
+        }));
+
+    }
 
     const ids = (standardSubmitProposalApiResponse ?? []).map((item) => item.pk);
 
@@ -157,6 +182,7 @@ const AcceptanceAssignmentProposals = () => {
                 ids={ids}
                 onClickSelectAllButton={onClickSelectAllButton}
                 onClickUnSelectAllButton={onClickUnSelectAllButton}
+                onDelete={onDelete}
             />
         </>
     );

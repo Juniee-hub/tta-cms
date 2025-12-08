@@ -6,6 +6,7 @@ import Button from '@/components/ui/new-cms/Button';
 import Image from 'next/image';
 import { DragFileInput } from '@/components/new_cms/stc/input';
 import WrongFileModal from '@/components/new_cms/stc/modal/WrongFileModal';
+import { UploadExcelData } from '.';
 
 const styles = {
     ctn: `flex flex-col justify-center gap-3 grow bg-white px-6 py-5 border-b border-[#cdd1d0]`,
@@ -34,9 +35,11 @@ const FileForm = () => {
 };
 
 interface UploadFormType {
+    uploadExcelData: UploadExcelData;
+    setUploadExcelData: React.Dispatch<SetStateAction<UploadExcelData>>;
     setIsModalOpen: React.Dispatch<SetStateAction<boolean>>;
 }
-const UploadForm = ({ setIsModalOpen }: UploadFormType) => {
+const UploadForm = ({ uploadExcelData, setUploadExcelData, setIsModalOpen }: UploadFormType) => {
     const CONTENT_TITLE = `작성한 양식 업로드`;
     const CONTENT_INNER_TITLE = `(다운로드한 양식만 업로드 가능)`;
 
@@ -45,17 +48,29 @@ const UploadForm = ({ setIsModalOpen }: UploadFormType) => {
             <p className={cn(styles.title)}>
                 {CONTENT_TITLE} {CONTENT_INNER_TITLE && <span className={cn(styles.innerTitle)}>{CONTENT_INNER_TITLE}</span>}
             </p>
-            <DragFileInput multiple={false} innerClassName="p-6" onFiles={(files) => console.log(files)} accept=".xls,.xlsx" setIsModalOpen={setIsModalOpen} />
+            <DragFileInput multiple={false} innerClassName="p-6" onFiles={(files) => {
+                setUploadExcelData({
+                    ...uploadExcelData,
+                    uploadExcel: files[0]
+                })
+            }} accept=".xls,.xlsx" setIsModalOpen={setIsModalOpen} />
         </div>
     );
 };
-const UploadFile = () => {
+
+
+const UploadFile = ({ uploadExcelData, setUploadExcelData }: Omit<UploadFormType, 'setIsModalOpen'>) => {
     const CONTENT_TITLE = `제안서 관련 첨부 파일 업로드`;
 
     return (
         <div className={cn(styles.ctn)}>
             <p className={cn(styles.title)}>{CONTENT_TITLE}</p>
-            <DragFileInput multiple={false} innerClassName="p-6" onFiles={(files) => console.log(files)} />
+            <DragFileInput multiple={false} innerClassName="p-6" onFiles={(files) => {
+                setUploadExcelData({
+                    ...uploadExcelData,
+                    file: [...files]
+                })
+            }} />
         </div>
     );
 };
@@ -78,7 +93,13 @@ const Info = () => {
     );
 };
 
-export default function MaintenanceSection() {
+
+interface Props {
+    uploadExcelData: UploadExcelData;
+    setUploadExcelData: React.Dispatch<SetStateAction<UploadExcelData>>;
+}
+
+export default function MaintenanceSection({ uploadExcelData, setUploadExcelData }: Props) {
     const SECTION_TITLE = `과제 제안 일괄 업로드(유지보수)`;
     const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -87,8 +108,8 @@ export default function MaintenanceSection() {
             <div>
                 <SectionTitle>{SECTION_TITLE}</SectionTitle>
                 <FileForm />
-                <UploadForm setIsModalOpen={setIsModalOpen} />
-                <UploadFile />
+                <UploadForm uploadExcelData={uploadExcelData} setUploadExcelData={setUploadExcelData} setIsModalOpen={setIsModalOpen} />
+                <UploadFile uploadExcelData={uploadExcelData} setUploadExcelData={setUploadExcelData} />
                 <Info />
             </div>
             {isModalOpen && <WrongFileModal onClose={setIsModalOpen} />}
